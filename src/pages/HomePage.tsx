@@ -427,12 +427,14 @@ export function HomePage({
         <section className="hero-window-banner" aria-label="Crazy Tours Travel Showcase">
           {/* Ambient Video Background */}
           <video
+            key={headers.hero_video?.kicker || heroVideoConfig.videoUrl}
             src={headers.hero_video?.kicker || heroVideoConfig.videoUrl}
             poster={headers.hero_video?.title || heroVideoConfig.posterUrl}
             autoPlay
             loop
             muted={isHeroMuted}
             playsInline
+            preload="metadata"
             className="hero-video-bg"
           />
           <div className="hero-window-scrim" />
