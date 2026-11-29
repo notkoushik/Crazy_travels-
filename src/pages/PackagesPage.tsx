@@ -189,11 +189,6 @@ export function PackagesPage({
                       <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#072f2b] text-[11px] font-bold">
                         {durationChip} · {pkg.duration}
                       </span>
-                      {pkg.discount && (
-                        <span className="px-2.5 py-1 rounded-full bg-[#ef4934] text-white text-[11px] font-bold">
-                          {pkg.discount}
-                        </span>
-                      )}
                     </div>
                     <button
                       type="button"
@@ -245,22 +240,15 @@ export function PackagesPage({
                   </div>
                 </div>
 
-                {/* Price & Action Footer */}
+                {/* Action Footer */}
                 <div className="p-6 pt-4 border-t border-gray-100 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] text-gray-500 block uppercase font-bold">
-                      From · {perUnit}
+                      {perUnit}
                     </span>
-                    <div className="flex items-baseline gap-2">
-                      <strong className="text-xl font-bold text-[#0b4941]">
-                        {formatPrice(amount, currency)}
-                      </strong>
-                      {pkg.originalPrice && (
-                        <span className="text-xs text-gray-400 line-through">
-                          {pkg.originalPrice}
-                        </span>
-                      )}
-                    </div>
+                    <strong className="text-sm font-bold text-[#0b4941]">
+                      Request Quote
+                    </strong>
                   </div>
                   <div className="flex items-center gap-2">
                     <button

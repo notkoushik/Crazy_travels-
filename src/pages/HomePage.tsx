@@ -60,7 +60,7 @@ function HomePackageCard({ trip, currency, navigate, onViewAll }: {
           {trip.reviewCount > 0 && trip.rating > 0 && <span>{trip.rating} ★ ({trip.reviewCount})</span>}
         </div>
         <div className="package-price">
-          <span>From <strong>{formatPrice(trip.priceNum, currency)}</strong> per traveller</span>
+          <span>{trip.duration} · Tailored quote</span>
           <button type="button" onClick={() => navigate(`package/${trip.id}`)} aria-label={`View ${trip.title}`}>
             <Icon name="arrow" size={18} />
           </button>
@@ -693,10 +693,10 @@ export function HomePage({
                       <div className="flex items-end justify-between gap-2">
                         <div>
                           <span className="block text-[10px] uppercase tracking-wider text-white/70 mb-0.5">
-                            Journeys from
+                            {destination.duration || 'Custom duration'}
                           </span>
-                          <strong className="text-white text-base font-bold font-sans">
-                            {formatPrice(destination.priceNum, currency)}
+                          <strong className="text-white text-sm font-bold font-sans">
+                            Explore itineraries
                           </strong>
                         </div>
 

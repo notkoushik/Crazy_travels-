@@ -643,10 +643,10 @@ export function PackageCategoryCards({
                       <div className="mt-auto pt-4 border-t border-[#eae4d9] flex items-end justify-between gap-3">
                         <div>
                           <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6f817c]">
-                            Starting from · {perUnit}
+                            {perUnit}
                           </span>
-                          <strong className="font-jakarta text-xl font-bold text-[#072f2b]">
-                            {formatPrice(amount, currency)}
+                          <strong className="font-jakarta text-sm font-bold text-[#072f2b]">
+                            Custom Quote
                           </strong>
                         </div>
                         <button

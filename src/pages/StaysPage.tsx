@@ -136,9 +136,9 @@ export function StaysPage({ navigate, onBook, currency }: StaysPageProps) {
 
               <div className="p-6 pt-0 border-t border-gray-100 flex items-center justify-between mt-4">
                 <div>
-                  <span className="text-[10px] text-gray-400 block uppercase font-bold">Nightly rate from</span>
-                  <strong className="text-xl font-bold text-[#0b4941]">
-                    {formatPrice(stay.priceNum, currency)}
+                  <span className="text-[10px] text-gray-400 block uppercase font-bold">Boutique Stay</span>
+                  <strong className="text-sm font-bold text-[#0b4941]">
+                    Request Availability
                   </strong>
                 </div>
                 <button
