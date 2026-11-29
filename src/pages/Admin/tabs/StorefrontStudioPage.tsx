@@ -16,6 +16,7 @@ import {
 } from '../../../types/travel'
 import { Icon } from '../../../components/Icon'
 import { ImageDropzone } from '../../../components/ImageDropzone'
+import { VideoDropzone } from '../../../components/VideoDropzone'
 import { CatalogPhoto } from '../../../components/CatalogPhoto'
 
 interface StorefrontStudioPageProps {
@@ -442,43 +443,37 @@ export function StorefrontStudioPage({
                   </select>
                 </div>
 
-                <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Hero Video URL (MP4)</label>
-                  <input
-                    type="text"
-                    value={headers.hero_video?.kicker ?? '/Video/optimized/destination_kedarnath.mp4'}
-                    onChange={(e) =>
-                      setHeaders((prev) => ({
-                        ...prev,
-                        hero_video: {
-                          ...(prev.hero_video || { title: '/Video/optimized/destination_kedarnath_poster.jpg' }),
-                          kicker: e.target.value,
-                        },
-                      }))
-                    }
-                    placeholder="/Video/optimized/destination_kedarnath.mp4"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  />
-                </div>
+                <VideoDropzone
+                  label="Hero Video (Upload from device or paste MP4 URL)"
+                  value={headers.hero_video?.kicker ?? '/Video/optimized/destination_kedarnath.mp4'}
+                  onChange={(url) =>
+                    setHeaders((prev) => ({
+                      ...prev,
+                      hero_video: {
+                        ...(prev.hero_video || { title: '/Video/optimized/destination_kedarnath_poster.jpg' }),
+                        kicker: url,
+                      },
+                    }))
+                  }
+                  onUploadingChange={setSaving}
+                  helperText="Upload an MP4/WebM from your device (up to 60 MB) or choose a preset above."
+                />
 
-                <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Hero Poster Image URL</label>
-                  <input
-                    type="text"
-                    value={headers.hero_video?.title ?? '/Video/optimized/destination_kedarnath_poster.jpg'}
-                    onChange={(e) =>
-                      setHeaders((prev) => ({
-                        ...prev,
-                        hero_video: {
-                          ...(prev.hero_video || { kicker: '/Video/optimized/destination_kedarnath.mp4' }),
-                          title: e.target.value,
-                        },
-                      }))
-                    }
-                    placeholder="/Video/optimized/destination_kedarnath_poster.jpg"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  />
-                </div>
+                <ImageDropzone
+                  label="Hero Poster Image (Fallback before video starts)"
+                  value={headers.hero_video?.title ?? '/Video/optimized/destination_kedarnath_poster.jpg'}
+                  onChange={(url) =>
+                    setHeaders((prev) => ({
+                      ...prev,
+                      hero_video: {
+                        ...(prev.hero_video || { kicker: '/Video/optimized/destination_kedarnath.mp4' }),
+                        title: url,
+                      },
+                    }))
+                  }
+                  onUploadingChange={setSaving}
+                  helperText="Upload a poster image from your device or paste an image link."
+                />
 
                 <div>
                   <label className="block text-slate-700 font-semibold mb-1">Eyebrow Line</label>

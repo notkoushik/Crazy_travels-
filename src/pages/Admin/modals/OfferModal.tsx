@@ -1,6 +1,7 @@
 import React from 'react'
 import { OfferItem } from '../../../types/travel'
 import { Icon } from '../../../components/Icon'
+import { ImageDropzone } from '../../../components/ImageDropzone'
 
 interface OfferModalProps {
   offer: OfferItem
@@ -110,33 +111,26 @@ export function OfferModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-slate-700 font-semibold mb-1 font-inter-tight">
-                Minimum Booking Condition
-              </label>
-              <input
-                type="text"
-                required
-                value={offer.minBooking}
-                onChange={(e) => onChange({ ...offer, minBooking: e.target.value })}
-                placeholder="e.g. Min booking ₹25,000"
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
-              />
-            </div>
-            <div>
-              <label className="block text-slate-700 font-semibold mb-1 font-inter-tight">
-                Photo Image URL
-              </label>
-              <input
-                type="url"
-                required
-                value={offer.image}
-                onChange={(e) => onChange({ ...offer, image: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-200 text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
-              />
-            </div>
+          <div>
+            <label className="block text-slate-700 font-semibold mb-1 font-inter-tight">
+              Minimum Booking Condition
+            </label>
+            <input
+              type="text"
+              required
+              value={offer.minBooking}
+              onChange={(e) => onChange({ ...offer, minBooking: e.target.value })}
+              placeholder="e.g. Min booking ₹25,000"
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+            />
           </div>
+
+          <ImageDropzone
+            label="Offer Cover Photo"
+            value={offer.image}
+            onChange={(url) => onChange({ ...offer, image: url })}
+            helperText="Upload a photo from your device or paste an image link."
+          />
 
           <div>
             <label className="block text-slate-700 font-semibold mb-1 font-inter-tight">

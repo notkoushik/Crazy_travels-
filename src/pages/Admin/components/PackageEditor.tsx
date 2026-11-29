@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Icon } from '../../../components/Icon'
 import { ImageDropzone, validateCoverPhoto } from '../../../components/ImageDropzone'
+import { PdfDropzone } from '../../../components/PdfDropzone'
 import { catalogPhotoUrls, getStarterPackagePhoto } from '../../../data/catalogPhotos'
 import { useDynamicStore } from '../../../services/dataStore'
 import type {
@@ -94,6 +95,8 @@ export function PackageEditor({
   const [id] = useState(() => pkg?.id ?? `pkg-${crypto.randomUUID()}`)
   const [image, setImage] = useState(pkg?.image ?? '')
   const [uploading, setUploading] = useState(false)
+  const [brochurePdfUrl, setBrochurePdfUrl] = useState(pkg?.brochurePdfUrl ?? '')
+  const [pdfBusy, setPdfBusy] = useState(false)
   const [gallery, setGallery] = useState(() =>
     catalogPhotoUrls(image, pkg?.gallery).slice(image.trim() ? 1 : 0)
   )
@@ -304,7 +307,6 @@ export function PackageEditor({
 
     const categoryValue = textValue(form, 'category') as PackageCategory | ''
     const routeSummaryValue = textValue(form, 'routeSummary')
-    const brochurePdfValue = textValue(form, 'brochurePdfUrl')
 
     await onSave({
       ...pkg,
@@ -328,7 +330,7 @@ export function PackageEditor({
       nightsCount: resolvedNightsCount,
       routeSummary: routeSummaryValue || undefined,
       summary: summaryText || undefined,
-      brochurePdfUrl: brochurePdfValue || undefined,
+      brochurePdfUrl: brochurePdfUrl.trim() || undefined,
       pricingTiers: pricingTiersPayload,
       priceNum: rate,
       price: rupees(rate),
@@ -359,7 +361,7 @@ export function PackageEditor({
       sections={sections}
       onBack={onBack}
       onSave={save}
-      uploading={uploading || galleryBusy}
+      uploading={uploading || galleryBusy || pdfBusy}
     >
       <EditorSection id="package-details" title="Tour details">
         <Field
@@ -438,13 +440,11 @@ export function PackageEditor({
             placeholder="e.g. 2N Manali • 1N Kasol • 1N Shimla"
             hint="Displayed as the route pill strip on the package detail page."
           />
-          <Field
-            label="Brochure PDF URL"
-            name="brochurePdfUrl"
-            defaultValue={pkg?.brochurePdfUrl}
-            maxLength={500}
-            placeholder="e.g. /Packages/HONEYMOON MANALI 3D-2N.pdf"
-            hint="Relative /Packages/... path or external PDF download link."
+          <PdfDropzone
+            label="Brochure PDF"
+            value={brochurePdfUrl}
+            onChange={setBrochurePdfUrl}
+            onUploadingChange={setPdfBusy}
           />
         </div>
         <TextArea

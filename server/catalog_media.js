@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import multer from 'multer'
 
 const maxUploadBytes = 4 * 1024 * 1024
+const maxPdfBytes = 10 * 1024 * 1024
 const imageTypes = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -9,10 +10,16 @@ const imageTypes = {
   'image/avif': 'avif',
   'image/gif': 'gif',
 }
+const allowedMediaTypes = new Set([...Object.keys(imageTypes), 'application/pdf'])
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: maxUploadBytes + 1, files: 10, fields: 0 },
+})
+
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: maxPdfBytes + 1, files: 1, fields: 0 },
 })
 
 const collectImages = (middleware) => (req, res, next) => {
@@ -119,6 +126,44 @@ export function registerCatalogMedia(app, pool, requireAdminAuth) {
   app.post('/api/upload', requireAdminAuth, collectImages(upload.single('file')), save(false))
   app.post('/api/upload-multiple', requireAdminAuth, collectImages(upload.array('files', 10)), save(true))
 
+  app.post('/api/upload-pdf', requireAdminAuth, (req, res) => {
+    pdfUpload.single('file')(req, res, async (err) => {
+      if (err) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return res.status(413).json({ error: 'The uploaded PDF must be 10 MB or smaller.' })
+        }
+        return res.status(400).json({ error: 'Choose a PDF file and try uploading it again.' })
+      }
+      const file = req.file
+      if (!file?.buffer?.length) {
+        return res.status(400).json({ error: 'Choose a PDF file to upload.' })
+      }
+      if (file.buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+        return res.status(415).json({ error: 'The file could not be recognized as a valid PDF.' })
+      }
+      const id = randomUUID()
+      const insert = () =>
+        pool.query('INSERT INTO catalog_images (id, content_type, content) VALUES ($1, $2, $3)', [
+          id,
+          'application/pdf',
+          file.buffer,
+        ])
+      try {
+        try {
+          await insert()
+        } catch (dbErr) {
+          if (dbErr.code !== '42P01') throw dbErr
+          await initializeSchema()
+          await insert()
+        }
+        res.json({ success: true, url: `/api/media/${id}`, size: file.size })
+      } catch (storeErr) {
+        console.error('PDF upload failed:', storeErr)
+        res.status(500).json({ error: 'The PDF could not be stored. Try uploading it again.' })
+      }
+    })
+  })
+
   app.get('/api/media/:id', async (req, res) => {
     const { id } = req.params
     if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) return res.sendStatus(404)
@@ -127,9 +172,12 @@ export function registerCatalogMedia(app, pool, requireAdminAuth) {
       const { rows } = await pool.query('SELECT content_type, content FROM catalog_images WHERE id = $1', [
         id,
       ])
-      if (!rows.length || !Object.hasOwn(imageTypes, rows[0].content_type)) return res.sendStatus(404)
+      if (!rows.length || !allowedMediaTypes.has(rows[0].content_type)) return res.sendStatus(404)
       res.set('Cache-Control', 'public, max-age=31536000, immutable')
       res.set('X-Content-Type-Options', 'nosniff')
+      if (rows[0].content_type === 'application/pdf') {
+        res.set('Content-Disposition', 'inline')
+      }
       res.type(rows[0].content_type).send(Buffer.from(rows[0].content))
     } catch (error) {
       if (error.code === '42P01') return res.sendStatus(404)

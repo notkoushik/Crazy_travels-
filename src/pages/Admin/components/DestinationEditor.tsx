@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Icon } from '../../../components/Icon'
 import { ImageDropzone, validateCoverPhoto } from '../../../components/ImageDropzone'
+import { VideoDropzone } from '../../../components/VideoDropzone'
 import { catalogPhotoUrls } from '../../../data/catalogPhotos'
 import type { DestinationCustomizationStop, DestinationItem } from '../../../types/travel'
 import { GalleryEditor } from './GalleryEditor'
@@ -136,6 +137,8 @@ export function DestinationEditor({
   const slug = useRef(destination?.slug)
   const [image, setImage] = useState(destination?.image ?? '')
   const [uploading, setUploading] = useState(false)
+  const [videoUrl, setVideoUrl] = useState(destination?.videoUrl ?? '')
+  const [videoBusy, setVideoBusy] = useState(false)
   const [gallery, setGallery] = useState(() => catalogPhotoUrls(image, destination?.gallery).slice(image.trim() ? 1 : 0))
   const [galleryBusy, setGalleryBusy] = useState(false)
   const [permitRequired, setPermitRequired] = useState(destination?.permitRequired ?? false)
@@ -246,7 +249,7 @@ export function DestinationEditor({
       season: textValue(form, 'season'),
       duration: requiredText(form, 'duration', 'Suggested trip length'),
       tagline: textValue(form, 'tagline'),
-      videoUrl: textValue(form, 'videoUrl'),
+      videoUrl: videoUrl.trim(),
       description: destination
         ? textValue(form, 'description')
         : requiredText(form, 'description', 'Destination overview'),
@@ -290,7 +293,7 @@ export function DestinationEditor({
       sections={sections}
       onBack={onBack}
       onSave={save}
-      uploading={uploading || galleryBusy}
+      uploading={uploading || galleryBusy || videoBusy}
     >
       <EditorSection id="destination-details" title="Destination details">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -347,12 +350,12 @@ export function DestinationEditor({
           defaultValue={destination?.tagline}
           placeholder="A short line for the destination card"
         />
-        <Field
-          label="Hero Video URL (optional MP4 or WebM)"
-          name="videoUrl"
-          defaultValue={destination?.videoUrl}
-          placeholder="e.g. /Video/optimized/destination_kerala.mp4 or https://..."
-          hint="If provided, a cinematic rolling video will play at the top of this destination's page."
+        <VideoDropzone
+          label="Hero Video (optional MP4 or WebM)"
+          value={videoUrl}
+          onChange={setVideoUrl}
+          onUploadingChange={setVideoBusy}
+          helperText="Upload an MP4/WebM from your device (up to 60 MB) or paste a link. Plays at the top of this destination's page."
         />
         <TextArea
           label="Destination overview"
