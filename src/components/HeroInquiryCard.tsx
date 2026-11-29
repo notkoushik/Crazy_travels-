@@ -1,5 +1,6 @@
 ﻿import { useRef, useState, type FormEvent } from 'react'
 import { dataStore } from '../services/dataStore'
+import { buildTelUrl, buildWhatsAppUrl, formatDisplayPhone } from '../utils/contactPhone'
 import { Icon } from './Icon'
 import {
   TravelDatePicker,
@@ -215,6 +216,33 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
           >
             {busy ? 'Sending…' : 'Request a tailored itinerary'} <Icon name="arrow" size={16} />
           </button>
+          {(context.contactName || context.contactPhone) && (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#dce7e0] bg-[#f7faf8] px-3 py-2 text-[11px] text-[#355148]">
+              <div className="min-w-0">
+                <p className="font-bold text-[#072f2b] truncate">
+                  {context.contactName || 'Dedicated Tour Specialist'}
+                </p>
+                <a
+                  href={buildTelUrl(context.contactPhone)}
+                  className="font-medium text-[#0b4941] hover:underline"
+                >
+                  {formatDisplayPhone(context.contactPhone)}
+                </a>
+              </div>
+              <a
+                href={buildWhatsAppUrl(
+                  context.contactPhone,
+                  `Hi${context.contactName ? ` ${context.contactName}` : ''}, I would like details on ${context.title || destination || 'this package'}.`
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1c8a53] px-2.5 py-1.5 font-bold text-white hover:bg-[#157042]"
+              >
+                <Icon name="whatsapp" size={13} />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          )}
         </form>
       )}
     </div>

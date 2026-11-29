@@ -4,6 +4,7 @@ import { ImageDropzone, validateCoverPhoto } from '../../../components/ImageDrop
 import { PdfDropzone } from '../../../components/PdfDropzone'
 import { catalogPhotoUrls, getStarterPackagePhoto } from '../../../data/catalogPhotos'
 import { dataStore, useDynamicStore } from '../../../services/dataStore'
+import { formatDisplayPhone, normalizeWhatsAppNumber } from '../../../utils/contactPhone'
 import type {
   DestinationItem,
   ItineraryDay,
@@ -107,6 +108,7 @@ export function PackageEditor({
   const [destinationSlug, setDestinationSlug] = useState(pkg?.destinationSlug ?? '')
   const [place, setPlace] = useState(pkg?.place ?? '')
   const [stateName, setStateName] = useState(pkg?.state ?? '')
+  const [contactPhone, setContactPhone] = useState(pkg?.contactPhone ?? '')
 
   const oldNights = pkg?.duration?.match(/(\d+)\s*nights?/i)?.[1]
   const [dayCount, setDayCount] = useState(pkg?.daysCount?.toString() ?? '')
@@ -418,6 +420,8 @@ export function PackageEditor({
       cancellationPolicy: lineValues(form, 'cancellationPolicy'),
       itinerary,
       ...googleReviews(form),
+      contactName: textValue(form, 'contactName') || undefined,
+      contactPhone: contactPhone.trim() || undefined,
     })
   }
 
@@ -593,6 +597,45 @@ export function PackageEditor({
             onChange={setBrochurePdfUrl}
             onUploadingChange={setPdfBusy}
           />
+        </div>
+
+        {/* Package Handler / WhatsApp Contact */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                Package Handler &amp; WhatsApp Contact
+              </p>
+              <p className="text-xs text-slate-600">
+                All WhatsApp buttons, inquiry popups, and the right-side contact card on this package will route to this person.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+              <Icon name="whatsapp" size={13} />
+              {contactPhone.trim()
+                ? `wa.me/${normalizeWhatsAppNumber(contactPhone)} (${formatDisplayPhone(contactPhone)})`
+                : 'Default: +91 88949 98808'}
+            </span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Handler / Specialist name"
+              name="contactName"
+              defaultValue={pkg?.contactName}
+              maxLength={120}
+              placeholder="e.g. Rahul Sharma (Himachal Expert)"
+              hint="Shown on the contact panel and WhatsApp concierge tooltip."
+            />
+            <Field
+              label="WhatsApp / Contact number"
+              name="contactPhone"
+              value={contactPhone}
+              onChange={(event) => setContactPhone(event.target.value)}
+              maxLength={30}
+              placeholder="e.g. +91 98765 43210 or 9876543210"
+              hint="10-digit numbers automatically get +91. Leave blank to use the main office number."
+            />
+          </div>
         </div>
         <TextArea
           label="Package summary"

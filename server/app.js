@@ -521,7 +521,9 @@ const ensurePackagesSchema = () => {
         ADD COLUMN IF NOT EXISTS brochure_pdf_url TEXT,
         ADD COLUMN IF NOT EXISTS pricing_tiers JSONB,
         ADD COLUMN IF NOT EXISTS things_to_carry JSONB DEFAULT '[]'::jsonb,
-        ADD COLUMN IF NOT EXISTS cancellation_policy JSONB DEFAULT '[]'::jsonb
+        ADD COLUMN IF NOT EXISTS cancellation_policy JSONB DEFAULT '[]'::jsonb,
+        ADD COLUMN IF NOT EXISTS contact_name TEXT,
+        ADD COLUMN IF NOT EXISTS contact_phone TEXT
     `)
     .catch((error) => {
       packagesSchemaReady = undefined
@@ -570,6 +572,8 @@ app.get('/api/packages', async (req, res) => {
       googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
       googleReviewsCount: r.google_reviews_count ?? undefined,
       googleMapsUrl: r.google_maps_url ?? undefined,
+      contactName: r.contact_name ?? undefined,
+      contactPhone: r.contact_phone ?? undefined,
     }))
     res.json(formatted)
   } catch (err) {
@@ -613,6 +617,9 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
             ? 'Friends & bachelors'
             : null)
 
+    const contactName = typeof p.contactName === 'string' && p.contactName.trim() ? p.contactName.trim().slice(0, 120) : null
+    const contactPhone = typeof p.contactPhone === 'string' && p.contactPhone.trim() ? p.contactPhone.replace(/[^\d+\-\s()]/g, '').trim().slice(0, 30) || null : null
+
     const save = () =>
       pool.query(
         `INSERT INTO packages (
@@ -621,7 +628,8 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
           pricing_tiers, things_to_carry, cancellation_policy,
           price, price_num, original_price, discount,
           rating, review_count, image, overview, highlights, inclusions, exclusions, itinerary,
-          theme, featured, google_rating, google_reviews_count, google_maps_url, gallery
+          theme, featured, google_rating, google_reviews_count, google_maps_url, gallery,
+          contact_name, contact_phone
         )
         VALUES (
           $1, $2, $3, $4, $5, $6, $7, $8,
@@ -629,7 +637,8 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
           $15, $16, $17,
           $18, $19, $20, $21,
           $22, $23, $24, $25, $26, $27, $28, $29,
-          $30, $31, $32, $33, $34, $35
+          $30, $31, $32, $33, $34, $35,
+          $36, $37
         )
         ON CONFLICT (id) DO UPDATE SET
           slug = EXCLUDED.slug,
@@ -665,7 +674,9 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
           google_rating = EXCLUDED.google_rating,
           google_reviews_count = EXCLUDED.google_reviews_count,
           google_maps_url = EXCLUDED.google_maps_url,
-          gallery = EXCLUDED.gallery`,
+          gallery = EXCLUDED.gallery,
+          contact_name = EXCLUDED.contact_name,
+          contact_phone = EXCLUDED.contact_phone`,
         [
           id, slug, p.title, p.place, p.state, p.duration || `${daysCount}D/${nightsCount}N`, daysCount, nightsCount,
           p.category || null, p.destinationSlug || null, derivedTravellerGroup, p.routeSummary || null, p.summary || null, p.brochurePdfUrl || null,
@@ -674,7 +685,8 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
           p.rating ?? 0, p.reviewCount ?? 0, p.image, p.overview || p.summary || '',
           highlights, inclusions, exclusions, itinerary,
           theme, p.featured ?? false,
-          p.googleRating ?? null, p.googleReviewsCount ?? null, p.googleMapsUrl || null, gallery
+          p.googleRating ?? null, p.googleReviewsCount ?? null, p.googleMapsUrl || null, gallery,
+          contactName, contactPhone
         ]
       )
 
@@ -953,6 +965,8 @@ app.get('/api/stays', async (req, res) => {
       googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
       googleReviewsCount: r.google_reviews_count ?? undefined,
       googleMapsUrl: r.google_maps_url ?? undefined,
+      contactName: r.contact_name ?? undefined,
+      contactPhone: r.contact_phone ?? undefined,
     }))
     res.json(formatted)
   } catch (err) {

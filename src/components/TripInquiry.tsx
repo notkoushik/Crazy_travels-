@@ -10,6 +10,8 @@ export interface InquiryContext {
   destination?: string
   heading: string
   description: string
+  contactName?: string
+  contactPhone?: string
 }
 
 export function TripInquiry({ context, paused, destinations }: {
@@ -124,7 +126,16 @@ export function TripInquiry({ context, paused, destinations }: {
       >
         <HeroInquiryCard context={context} popularDestinations={suggestions} onClose={minimize} />
       </aside>
-      <WhatsAppFloat placement="dock" />
+      <WhatsAppFloat
+        placement="dock"
+        phoneNumber={context.contactPhone}
+        specialistName={context.contactName}
+        defaultMessage={
+          context.title
+            ? `Hi${context.contactName ? ` ${context.contactName}` : ' Crazy Tours Travel'}, I would like to enquire about ${context.title}.`
+            : undefined
+        }
+      />
     </div>
   )
 }

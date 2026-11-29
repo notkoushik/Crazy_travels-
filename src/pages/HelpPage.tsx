@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { RouteName } from '../types/travel'
 import { Icon } from '../components/Icon'
+import { buildWhatsAppUrl } from '../utils/contactPhone'
 import { faqs } from '../data/travelData'
 
 interface HelpPageProps {
@@ -198,7 +199,7 @@ export function HelpPage({ navigate, onToast }: HelpPageProps) {
                 Our WhatsApp Concierge is available 24/7 for travelers currently on the road.
               </p>
               <a
-                href="https://wa.me/918047112112"
+                href={buildWhatsAppUrl(undefined, 'Hi Crazy Tours Travels, I need help with my trip.')}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-block px-5 py-2 rounded-xl bg-green-600 text-white font-bold text-xs hover:bg-green-700"

@@ -124,6 +124,8 @@ export interface PackageItem {
   googleRating?: number
   googleReviewsCount?: number
   googleMapsUrl?: string
+  contactName?: string
+  contactPhone?: string
 }
 
 export interface DestinationCustomizationStop {
@@ -200,6 +202,8 @@ export interface StayItem {
   googleRating?: number
   googleReviewsCount?: number
   googleMapsUrl?: string
+  contactName?: string
+  contactPhone?: string
 }
 
 export interface RoadTripItem {

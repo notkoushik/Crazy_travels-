@@ -16,6 +16,7 @@ import {
   instagramReels,
 } from '../data/travelData'
 import { dataStore, useDynamicStore } from '../services/dataStore'
+import { buildTelUrl, buildWhatsAppUrl, formatDisplayPhone } from '../utils/contactPhone'
 import type {
   Currency,
   DestinationCustomizationStop,
@@ -250,9 +251,11 @@ export function PackageDetailPage({
       selectedCustomStops.length > 0
         ? `\nCustom Route: ${notepadFormula} (${totalDurationLabel})`
         : `\nDuration: ${durationChip}`
-    const msg = `Hi Crazy Tours Travels! I'm interested in:\nPackage: ${packageItem.title} (${category})${customLine}\nTier: ${activeTier?.name || 'Standard'} (${seasonLabel})\nEstimated Price: ${formatPrice(finalPrice, currency)} ${perUnitLabel}`
-    return `https://wa.me/918894998808?text=${encodeURIComponent(msg)}`
+    const msg = `Hi${packageItem.contactName ? ` ${packageItem.contactName}` : ' Crazy Tours Travels'}! I'm interested in:\nPackage: ${packageItem.title} (${category})${customLine}\nTier: ${activeTier?.name || 'Standard'} (${seasonLabel})\nEstimated Price: ${formatPrice(finalPrice, currency)} ${perUnitLabel}`
+    return buildWhatsAppUrl(packageItem.contactPhone, msg)
   }, [
+    packageItem.contactName,
+    packageItem.contactPhone,
     selectedSeason,
     selectedCustomStops.length,
     notepadFormula,
@@ -1621,6 +1624,25 @@ export function PackageDetailPage({
               >
                 Customize Stops Below ↓
               </button>
+            </div>
+
+            {/* Assigned Package Handler / Direct Contact */}
+            <div className="rounded-xl border border-[#dce7e0] bg-[#f7faf8] px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#587068]">
+                  Package Specialist
+                </span>
+                <p className="text-xs font-bold text-[#072f2b] truncate">
+                  {packageItem.contactName || 'Crazy Tours Concierge'}
+                </p>
+              </div>
+              <a
+                href={buildTelUrl(packageItem.contactPhone)}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#c4d6cc] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#072f2b] hover:border-[#0b4941]"
+              >
+                <Icon name="phone" size={12} />
+                <span>{formatDisplayPhone(packageItem.contactPhone)}</span>
+              </a>
             </div>
 
             {/* Callback Phone Form */}

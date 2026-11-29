@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { RouteName } from '../types/travel'
 import { Icon } from '../components/Icon'
+import { buildWhatsAppUrl } from '../utils/contactPhone'
 import { officeLocations } from '../data/travelData'
 
 interface ContactPageProps {
@@ -89,7 +90,7 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
                 <p className="text-xs text-[#dce9e6]">Available Monday to Saturday, 9:00 AM to 8:00 PM IST</p>
               </div>
               <a
-                href="https://wa.me/918047112112?text=Hello%20Crazy%20Tours%20Travels"
+                href={buildWhatsAppUrl(undefined, 'Hello Crazy Tours Travels')}
                 target="_blank"
                 rel="noreferrer"
                 className="px-6 py-3 rounded-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center gap-2 shadow-lg flex-none"

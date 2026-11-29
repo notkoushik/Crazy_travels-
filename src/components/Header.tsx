@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Currency, RouteName } from '../types/travel'
 import { Icon } from './Icon'
+import { buildWhatsAppUrl } from '../utils/contactPhone'
 import { CrazyToursLogo } from './CrazyToursLogo'
 
 const navigation = [
@@ -120,7 +121,7 @@ export function Header({
           <button type="button" onClick={() => handleNav('help')}>Help Centre</button>
           <button type="button" onClick={() => handleNav('admin')}>Admin Operations Portal</button>
           <a
-            href="https://wa.me/918894998808?text=Hi%20Crazy%20Tours%20Travels,%20I%20would%20like%20to%20plan%20a%20trip"
+            href={buildWhatsAppUrl(undefined, 'Hi Crazy Tours Travels, I would like to plan a trip')}
             target="_blank"
             rel="noreferrer"
           >

@@ -88,7 +88,15 @@ export default function App() {
   const inquiryContext: InquiryContext = routeDestination
     ? { page: route, title: routeDestination.city, destination: routeDestination.city, heading: `Plan a trip to ${routeDestination.city}`, description: `Tell us when you’d like to visit and we’ll help plan your ${routeDestination.city} itinerary.` }
     : routePackage
-      ? { page: route, title: routePackage.title, destination: routePackage.place, heading: `Enquire about ${routePackage.title}`, description: 'Share your travel timing and group size for a quote on this package.' }
+      ? {
+          page: route,
+          title: routePackage.title,
+          destination: routePackage.place,
+          heading: `Enquire about ${routePackage.title}`,
+          description: 'Share your travel timing and group size for a quote on this package.',
+          contactName: routePackage.contactName,
+          contactPhone: routePackage.contactPhone,
+        }
       : { page: route, title: route === 'packages' ? 'Holidays & Packages' : undefined, heading: route === 'packages' ? 'Find your holiday package' : 'Where would you like to travel?', description: route === 'packages' ? 'Share your destination and travel dates so we can suggest matching packages.' : 'Tell us where and when you’d like to travel for a tailored itinerary.' }
   const otherPanelOpen = authModalOpen || savedDrawerOpen || currencyModalOpen || liveChatOpen || storyViewerOpen
 
