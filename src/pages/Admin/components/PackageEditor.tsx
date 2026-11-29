@@ -3,7 +3,7 @@ import { Icon } from '../../../components/Icon'
 import { ImageDropzone, validateCoverPhoto } from '../../../components/ImageDropzone'
 import { PdfDropzone } from '../../../components/PdfDropzone'
 import { catalogPhotoUrls, getStarterPackagePhoto } from '../../../data/catalogPhotos'
-import { useDynamicStore } from '../../../services/dataStore'
+import { dataStore, useDynamicStore } from '../../../services/dataStore'
 import type {
   DestinationItem,
   ItineraryDay,
@@ -34,7 +34,9 @@ const themes = ['Heritage', 'Honeymoon', 'Family', 'Adventure', 'Scenic', 'Wildl
 const categories: readonly PackageCategory[] = ['Couple', 'Family', 'Bachelors', 'Adventure']
 const perUnitOptions = ['Per Couple', 'Per Person'] as const
 const durationPresets = [
+  { label: '2D / 1N', days: 2, nights: 1 },
   { label: '3D / 2N', days: 3, nights: 2 },
+  { label: '3D / 4N', days: 3, nights: 4 },
   { label: '4D / 3N', days: 4, nights: 3 },
   { label: '5D / 4N', days: 5, nights: 4 },
   { label: '6D / 5N', days: 6, nights: 5 },
@@ -117,6 +119,13 @@ export function PackageEditor({
   const [startingPrice, setStartingPrice] = useState(pkg?.priceNum ? String(pkg.priceNum) : '')
   const originalPriceText = pkg?.originalPrice?.replace(/[₹,\s]/g, '') ?? ''
   const originalPrice = /^\d+$/.test(originalPriceText) ? originalPriceText : ''
+  const [regularPrice, setRegularPrice] = useState(originalPrice)
+  const [addingDest, setAddingDest] = useState(false)
+  const [newDestCity, setNewDestCity] = useState('')
+  const [newDestState, setNewDestState] = useState('')
+  const [newDestCountry, setNewDestCountry] = useState('India')
+  const [savingDest, setSavingDest] = useState(false)
+  const [destError, setDestError] = useState('')
 
   // Dynamic Pricing Tiers state
   const [tiersEnabled, setTiersEnabled] = useState(() => Boolean(pkg?.pricingTiers?.tiers?.length))
@@ -146,11 +155,71 @@ export function PackageEditor({
   const initialDays = useRef(days)
 
   const handleDestinationChange = (nextSlug: string) => {
+    if (nextSlug === '__add_new__') {
+      setAddingDest(true)
+      setDestError('')
+      return
+    }
+    setAddingDest(false)
     setDestinationSlug(nextSlug)
     const match = destinations.find((d) => d.slug === nextSlug)
     if (!match) return
     if (!place.trim()) setPlace(match.city)
     if (!stateName.trim()) setStateName(match.state)
+  }
+
+  const handleCreateInlineDestination = async () => {
+    const city = newDestCity.trim()
+    const state = newDestState.trim()
+    const country = newDestCountry.trim() || 'India'
+    if (!city || !state) {
+      setDestError('Enter both a destination/area name and its state or region.')
+      return
+    }
+    setDestError('')
+    setSavingDest(true)
+    try {
+      const baseSlug = city
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 80)
+      const slugValue = destinations.some((d) => d.slug === baseSlug)
+        ? `${baseSlug}-${crypto.randomUUID().slice(0, 6)}`
+        : baseSlug || `dest-${crypto.randomUUID().slice(0, 6)}`
+      const starterImg = '/catalog-photos/destinations/himalays.jpg'
+      await dataStore.saveDestination({
+        slug: slugValue,
+        city,
+        state,
+        country,
+        region: state,
+        price: '₹9,999',
+        priceNum: 9999,
+        image: starterImg,
+        season: 'Year-round',
+        duration: '4 days',
+        tagline: `Handcrafted stays and local routes in ${city}.`,
+        description: `Explore ${city} in ${state} with private transfers, curated stays, and customizable stops.`,
+        highlights: [`Curated sightseeing across ${city}`],
+        gallery: [starterImg],
+        bestTimeToVisit: 'October to June',
+        idealFor: 'Couples, Families & Friends',
+        isTrending: true,
+        displayOrder: destinations.length + 1,
+      })
+      setDestinationSlug(slugValue)
+      if (!place.trim()) setPlace(city)
+      if (!stateName.trim()) setStateName(state)
+      setAddingDest(false)
+      setNewDestCity('')
+      setNewDestState('')
+    } catch (err) {
+      setDestError(err instanceof Error ? err.message : 'Could not save the new destination.')
+    } finally {
+      setSavingDest(false)
+    }
   }
 
   const applyDurationPreset = (presetDays: number, presetNights: number) => {
@@ -207,7 +276,7 @@ export function PackageEditor({
 
   const save = async (form: FormData) => {
     const daysCount = requiredNumber(form, 'daysCount', 'Number of days', 1)
-    const parsedNights = numberValue(form, 'nightsCount', 'Number of nights', 0, daysCount)
+    const parsedNights = numberValue(form, 'nightsCount', 'Number of nights', 0, 30)
     const resolvedNightsCount = parsedNights ?? Math.max(0, daysCount - 1)
 
     const rate = requiredNumber(form, 'price', 'Starting price', 1)
@@ -375,7 +444,19 @@ export function PackageEditor({
 
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="grid content-start gap-1.5 min-w-0 text-sm">
-            <span className="font-medium text-slate-800">Linked destination</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-slate-800">Linked destination</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddingDest((open) => !open)
+                  setDestError('')
+                }}
+                className="text-xs font-semibold text-emerald-800 hover:text-emerald-950"
+              >
+                {addingDest ? 'Close' : '+ New area'}
+              </button>
+            </div>
             <select
               name="destinationSlug"
               value={destinationSlug}
@@ -391,9 +472,10 @@ export function PackageEditor({
                   {dest.city} ({dest.state})
                 </option>
               ))}
+              <option value="__add_new__">+ Add new destination / custom area…</option>
             </select>
             <span className="text-xs leading-relaxed text-slate-600">
-              Connects this package to the Destination storefront page.
+              Link an existing destination or click <strong>+ New area</strong> to add one right here.
             </span>
           </label>
 
@@ -412,6 +494,71 @@ export function PackageEditor({
             options={themes}
           />
         </div>
+
+        {addingDest && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                  Add New Destination / Custom Area
+                </p>
+                <p className="text-xs text-slate-600">
+                  Saves immediately to your Destinations catalog and links it to this package.
+                </p>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="grid gap-1 text-xs">
+                <span className="font-semibold text-slate-700">Destination / Area Name *</span>
+                <input
+                  type="text"
+                  value={newDestCity}
+                  onChange={(e) => setNewDestCity(e.target.value)}
+                  placeholder="e.g. Kashmir, Coorg, Spiti Valley"
+                  className={inputClass}
+                />
+              </label>
+              <label className="grid gap-1 text-xs">
+                <span className="font-semibold text-slate-700">State or Region *</span>
+                <input
+                  type="text"
+                  value={newDestState}
+                  onChange={(e) => setNewDestState(e.target.value)}
+                  placeholder="e.g. Jammu & Kashmir, Karnataka"
+                  className={inputClass}
+                />
+              </label>
+              <label className="grid gap-1 text-xs">
+                <span className="font-semibold text-slate-700">Country</span>
+                <input
+                  type="text"
+                  value={newDestCountry}
+                  onChange={(e) => setNewDestCountry(e.target.value)}
+                  placeholder="India"
+                  className={inputClass}
+                />
+              </label>
+            </div>
+            {destError && <p className="text-xs font-medium text-rose-700">{destError}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setAddingDest(false)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={savingDest}
+                onClick={handleCreateInlineDestination}
+                className="rounded-lg bg-emerald-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+              >
+                {savingDest ? 'Saving…' : 'Save & Link Destination'}
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
@@ -484,60 +631,98 @@ export function PackageEditor({
       <EditorSection
         id="package-pricing"
         title="Pricing & duration"
-        description="Set the trip days & nights, starting price, and optional Off-Season / Season tier rates."
+        description="Pick a duration preset (e.g. 3D / 2N, 3D / 4N, 4D / 3N) or adjust days & nights, then set starting and seasonal tier rates."
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">Quick duration presets:</span>
-          {durationPresets.map((preset) => {
-            const active =
-              Number(dayCount) === preset.days && Number(nightsCount) === preset.nights
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => applyDurationPreset(preset.days, preset.nights)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'border-emerald-800 bg-emerald-50 text-emerald-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                {preset.label}
-              </button>
-            )
-          })}
-        </div>
+        {/* Clean 2-Card Duration & Pricing Layout */}
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Card 1: Trip Duration */}
+          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                1. Trip Duration
+              </span>
+              {Number(dayCount) > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-900">
+                  {Number(dayCount)}D / {nightsCount !== '' ? Number(nightsCount) : Math.max(0, Number(dayCount) - 1)}N
+                </span>
+              )}
+            </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <NumberField
-            label="Number of days"
-            name="daysCount"
-            value={dayCount}
-            onChange={(event) => setDayCount(event.target.value)}
-            required
-            placeholder="e.g. 4"
-          />
-          <NumberField
-            label="Number of nights"
-            name="nightsCount"
-            value={nightsCount}
-            onChange={(event) => setNightsCount(event.target.value)}
-            placeholder="e.g. 3"
-          />
-          <NumberField
-            label="Starting price (₹)"
-            name="price"
-            value={startingPrice}
-            onChange={(event) => setStartingPrice(event.target.value)}
-            required
-            placeholder="e.g. 18999"
-          />
-          <NumberField
-            label="Regular price (₹)"
-            name="originalPrice"
-            defaultValue={originalPrice}
-            placeholder="Optional"
-          />
+            <div className="flex flex-wrap gap-1.5">
+              {durationPresets.map((preset) => {
+                const active =
+                  Number(dayCount) === preset.days && Number(nightsCount) === preset.nights
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => applyDurationPreset(preset.days, preset.nights)}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-emerald-800 bg-emerald-900 text-white shadow-2xs'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <NumberField
+                label="Days"
+                name="daysCount"
+                value={dayCount}
+                onChange={(event) => setDayCount(event.target.value)}
+                required
+                placeholder="e.g. 3"
+              />
+              <NumberField
+                label="Nights"
+                name="nightsCount"
+                value={nightsCount}
+                onChange={(event) => setNightsCount(event.target.value)}
+                placeholder="e.g. 4"
+              />
+            </div>
+          </div>
+
+          {/* Card 2: Base Pricing & Discount Preview */}
+          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                2. Base Pricing
+              </span>
+              {Number(regularPrice) > Number(startingPrice) && Number(startingPrice) > 0 && (
+                <span className="inline-flex items-center rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-bold text-rose-700">
+                  {Math.round(((Number(regularPrice) - Number(startingPrice)) / Number(regularPrice)) * 100)}% OFF
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <NumberField
+                label="Starting price (₹)"
+                name="price"
+                value={startingPrice}
+                onChange={(event) => setStartingPrice(event.target.value)}
+                required
+                placeholder="e.g. 12999"
+              />
+              <NumberField
+                label="Regular / Strike price (₹)"
+                name="originalPrice"
+                value={regularPrice}
+                onChange={(event) => setRegularPrice(event.target.value)}
+                placeholder="Optional"
+              />
+            </div>
+
+            <p className="text-[11px] text-slate-500">
+              Tip: If Regular price is higher than Starting price, the discount badge appears automatically on the package card.
+            </p>
+          </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
