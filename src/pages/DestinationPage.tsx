@@ -171,7 +171,7 @@ export function DestinationPage({
             {(destination.season || destination.peakSeason) && (
               <span>{destination.season || destination.peakSeason}</span>
             )}
-            <span>Tailored itineraries</span>
+            <span>From {formatPrice(destination.priceNum, currency)}</span>
           </div>
         </div>
       ) : (
@@ -219,7 +219,7 @@ export function DestinationPage({
             {(destination.season || destination.peakSeason) && (
               <span>{destination.season || destination.peakSeason}</span>
             )}
-            <span>Tailored itineraries</span>
+            <span>From {formatPrice(destination.priceNum, currency)}</span>
           </div>
         </CatalogPhotoCarousel>
       )}

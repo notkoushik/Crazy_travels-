@@ -106,9 +106,9 @@ export function RoadTripsPage({ navigate, onBook, currency }: RoadTripsPageProps
 
               <div className="p-6 pt-0 border-t border-gray-100 flex items-center justify-between mt-4">
                 <div>
-                  <span className="text-[10px] text-gray-400 block uppercase font-bold">Private Expedition</span>
-                  <strong className="text-sm font-bold text-[#0b4941]">
-                    Tailored Quote
+                  <span className="text-[10px] text-gray-400 block uppercase font-bold">Trip Package from</span>
+                  <strong className="text-xl font-bold text-[#0b4941]">
+                    {formatPrice(34500, currency)}
                   </strong>
                 </div>
                 <button

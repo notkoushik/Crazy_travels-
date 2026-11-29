@@ -65,6 +65,8 @@ function PackageCard({ destination, currency, group, pkg }: {
   const features: [IconName, string][] = pkg ? inclusionTypes
     .filter(([pattern]) => pkg.inclusions.some((item) => pattern.test(item) && !/\b(optional|extra|excluded|not included)\b/i.test(item)))
     .map(([, icon, label]) => [icon, label]) : custom!.preferences
+  const regularPrice = Number(pkg?.originalPrice?.replace(/[^\d.]/g, ''))
+  const discounted = !!pkg && regularPrice > pkg.priceNum
   const href = pkg ? `#/package/${pkg.id}` : `#/custom-trip/${encodeURIComponent(destination.slug)}?group=${encodeURIComponent(group!)}`
 
   return (
@@ -91,7 +93,8 @@ function PackageCard({ destination, currency, group, pkg }: {
       )}
       <div className="destination-package-rate">
         <div>
-          {pkg ? <><strong>Custom quote</strong><small>{pkg.duration || 'Tailored for your group'}</small></>
+          {discounted && <div className="destination-package-offer"><s>{formatPrice(regularPrice, currency)}</s>{pkg.discount && <span>{pkg.discount}</span>}</div>}
+          {pkg ? <><strong>{formatPrice(pkg.priceNum, currency)}</strong><small>Starting price per traveller</small></>
             : <><strong>Tailored quote</strong><small>For your group</small></>}
         </div>
         <a href={href} aria-label={`${pkg ? 'View package' : 'Plan a trip'} – ${title} in ${destination.city}`}>

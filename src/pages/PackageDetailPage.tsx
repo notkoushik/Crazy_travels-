@@ -231,11 +231,7 @@ export function PackageDetailPage({
   const totalDays = baseDays + extraDays
   const totalNights = baseNights + extraNights
   const totalDurationLabel = `${totalDays}D/${totalNights}N`
-  const extraPriceDelta = selectedCustomStops.reduce(
-    (sum, s) => sum + (Number(s.priceDelta) || 0),
-    0,
-  )
-  const finalPrice = activePrice + extraPriceDelta
+  const finalPrice = activePrice
   const notepadFormula =
     selectedCustomStops.length > 0
       ? `${durationChip} + ${selectedCustomStops.map((s) => s.name).join(' + ')}`
@@ -251,7 +247,7 @@ export function PackageDetailPage({
       selectedCustomStops.length > 0
         ? `\nCustom Route: ${notepadFormula} (${totalDurationLabel})`
         : `\nDuration: ${durationChip}`
-    const msg = `Hi${packageItem.contactName ? ` ${packageItem.contactName}` : ' Crazy Tours Travels'}! I'm interested in:\nPackage: ${packageItem.title} (${category})${customLine}\nTier: ${activeTier?.name || 'Standard'} (${seasonLabel})\nPlease share a tailored quote.`
+    const msg = `Hi${packageItem.contactName ? ` ${packageItem.contactName}` : ' Crazy Tours Travels'}! I'm interested in:\nPackage: ${packageItem.title} (${category})${customLine}\nTier: ${activeTier?.name || 'Standard'} (${seasonLabel})\nEstimated Base Price: ${formatPrice(finalPrice, currency)} ${perUnitLabel}`
     return buildWhatsAppUrl(packageItem.contactPhone, msg)
   }, [
     packageItem.contactName,
@@ -336,9 +332,9 @@ export function PackageDetailPage({
         sourcePage: `package/${packageItem.id}`,
         sourceTitle: customizedBookingTitle,
         travelersCount: minPax ? `${minPax}+ Pax (${perUnitLabel})` : perUnitLabel,
-        budgetPerPerson: 'On Request',
+        budgetPerPerson: formatPrice(finalPrice, currency),
         tripType: `${category} · Package Callback`,
-        notes: `Package: ${packageItem.title} | Route: ${notepadFormula} (${totalDurationLabel}) | Tier: ${activeTier?.name || 'Standard'} | Season: ${selectedSeason === 'season' ? 'Season' : 'Off-Season'}`,
+        notes: `Package: ${packageItem.title} | Route: ${notepadFormula} (${totalDurationLabel}) | Tier: ${activeTier?.name || 'Standard'} | Season: ${selectedSeason === 'season' ? 'Season' : 'Off-Season'} | Base Price: ${formatPrice(finalPrice, currency)}`,
         status: 'New',
         createdAt: new Date().toISOString(),
       })
@@ -497,6 +493,11 @@ export function PackageDetailPage({
               <span className="inline-flex items-center gap-1 rounded-full bg-[#f3e9d8] px-3.5 py-1 text-xs font-bold text-[#0b4941]">
                 {category} Package
               </span>
+              {packageItem.discount && (
+                <span className="rounded-full bg-[#ef4934] px-3 py-1 text-xs font-bold text-white">
+                  {packageItem.discount}
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -678,14 +679,14 @@ export function PackageDetailPage({
 
                   <div className="text-left sm:text-right">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-[#51645d]">
-                      Total Duration ({perUnitLabel})
+                      Base Package ({perUnitLabel})
                     </span>
                     <strong className="font-jakarta text-2xl font-bold text-[#072f2b]">
-                      {totalDurationLabel}
+                      {formatPrice(finalPrice, currency)}
                     </strong>
                     {selectedCustomStops.length > 0 && (
                       <span className="block text-[11px] font-semibold text-[#c25132]">
-                        Base {durationChip} + {selectedCustomStops.length} custom stop{selectedCustomStops.length > 1 ? 's' : ''}
+                        + {selectedCustomStops.length} custom stop{selectedCustomStops.length > 1 ? 's' : ''} (quoted on request)
                       </span>
                     )}
                   </div>
@@ -1377,10 +1378,10 @@ export function PackageDetailPage({
                               {tier.name}
                             </td>
                             <td className="py-3.5 px-4 font-bold text-[#0b4941]">
-                              Available
+                              {formatPrice(tier.offSeasonPrice, currency)}
                             </td>
                             <td className="py-3.5 pl-4 font-bold text-[#c25132]">
-                              Available
+                              {formatPrice(tier.seasonPrice, currency)}
                             </td>
                           </tr>
                         ))}
@@ -1390,10 +1391,10 @@ export function PackageDetailPage({
                 ) : (
                   <div className="rounded-2xl bg-[#fbfaf7] border border-[#ece6da] p-4 flex items-center justify-between">
                     <span className="text-sm font-semibold text-[#51645d]">
-                      Standard Package ({perUnitLabel})
+                      Standard Package Tariff ({perUnitLabel})
                     </span>
-                    <strong className="text-base font-bold text-[#072f2b]">
-                      Custom Quote on Request
+                    <strong className="text-xl font-bold text-[#072f2b]">
+                      {formatPrice(packageItem.priceNum, currency)}
                     </strong>
                   </div>
                 )}
@@ -1436,7 +1437,7 @@ export function PackageDetailPage({
                   onClick={() => onBook(customizedBookingTitle, finalPrice)}
                   className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-[#ef4934] px-6 py-3 text-sm font-bold text-white hover:bg-[#d83e2a] shadow-lg"
                 >
-                  <span>Request Custom Quote</span>
+                  <span>Book for {formatPrice(finalPrice, currency)}</span>
                   <Icon name="arrow" size={16} />
                 </button>
               </div>
@@ -1534,7 +1535,7 @@ export function PackageDetailPage({
                           </span>
                         </div>
                         <span className="text-xs font-bold text-[#0b4941]">
-                          {isSelected ? 'Selected' : 'Select'}
+                          {formatPrice(tierPrice, currency)}
                         </span>
                       </button>
                     )
@@ -1571,11 +1572,18 @@ export function PackageDetailPage({
               </div>
               <div className="mt-1.5 flex items-baseline gap-2.5">
                 <span className="package-booking-price text-[#072f2b]">
-                  {totalDurationLabel}
+                  {formatPrice(finalPrice, currency)}
                 </span>
+                {packageItem.originalPrice && selectedCustomStops.length === 0 && (
+                  <del className="text-xs text-[#73827e]">
+                    {packageItem.originalPrice}
+                  </del>
+                )}
               </div>
               <p className="mt-1 text-[11px] text-[#51645d]">
-                Includes stays, transfers, sightseeing &amp; 24/7 Telugu CC.
+                {selectedCustomStops.length > 0
+                  ? 'Base package price shown; add-on stops are quoted on request.'
+                  : 'Includes stays, transfers, sightseeing & 24/7 Telugu CC.'}
               </p>
             </div>
 

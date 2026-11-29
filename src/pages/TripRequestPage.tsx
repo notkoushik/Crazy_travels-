@@ -248,7 +248,13 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 <div><dt>Travellers</dt><dd>{guests}</dd></div>
                 <div><dt>Stay preference</dt><dd>{accommodationOptions.find(([value]) => value === hotelType)?.[1]}</dd></div>
               </dl>
-              <p className="quote-help">Your specialist will confirm availability and share a tailored itinerary quote. There’s no payment at this step.</p>
+              {hasRate && (
+                <div className="quote-pricing">
+                  <p>{estimate ? 'Starting estimate for your group' : request.perTraveller ? 'Listed rate per traveller' : 'Listed starting rate'}</p>
+                  <strong>{formatPrice(estimate || request.price, currency)}</strong>
+                </div>
+              )}
+              <p className="quote-help">Your specialist will confirm availability and final pricing. There’s no payment at this step.</p>
             </div>
           </aside>
         </div>
