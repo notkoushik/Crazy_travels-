@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { CatalogPhoto } from '../components/CatalogPhoto'
+import { PhotoGalleryModal } from '../components/PhotoGalleryModal'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
 import { Icon } from '../components/Icon'
 import {
@@ -448,7 +449,7 @@ export function PackageDetailPage({
 
               <button
                 type="button"
-                onClick={() => setLightboxIndex(Math.min(3, mosaicPhotos.length - 1))}
+                onClick={() => setLightboxIndex(-1)}
                 className="pkg-mosaic-tile group relative"
                 aria-label={`View all ${mosaicPhotos.length} photos`}
               >
@@ -458,7 +459,7 @@ export function PackageDetailPage({
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <span className="absolute inset-0 flex items-center justify-center bg-[#072f2b]/45 text-xs font-bold text-white backdrop-blur-[1px] transition-colors group-hover:bg-[#072f2b]/60">
-                  + View Gallery ({mosaicPhotos.length})
+                  View all ({mosaicPhotos.length})
                 </span>
               </button>
             </div>
@@ -1707,103 +1708,14 @@ export function PackageDetailPage({
         subtitle={`Real ${category.toLowerCase()} traveler reviews from @crazytourstravels. Click any video to watch in full screen.`}
       />
 
-      {/* Lightbox / Carousel Modal */}
+      {/* View All Grid & Lightbox Modal */}
       {lightboxIndex !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${packageItem.title} photo gallery`}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#041b18]/95 p-4 sm:p-8 backdrop-blur-md"
-          onClick={() => setLightboxIndex(null)}
-        >
-          <div
-            className="relative w-full max-w-5xl flex flex-col gap-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between text-white">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[#ffd0c7]">
-                  {packageItem.place} · {totalDurationLabel}
-                </p>
-                <h2 className="font-serif text-xl text-white">
-                  {packageItem.title}
-                </h2>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-bold text-white/80">
-                  {lightboxIndex + 1} / {mosaicPhotos.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setLightboxIndex(null)}
-                  className="grid size-10 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"
-                  aria-label="Close gallery"
-                >
-                  <Icon name="x" size={20} />
-                </button>
-              </div>
-            </div>
-
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-black/40">
-              <CatalogPhoto
-                src={mosaicPhotos[lightboxIndex]}
-                alt={`${packageItem.title} photo ${lightboxIndex + 1}`}
-                className="w-full h-full object-contain"
-              />
-              {mosaicPhotos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLightboxIndex(
-                        (lightboxIndex - 1 + mosaicPhotos.length) %
-                          mosaicPhotos.length,
-                      )
-                    }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 grid size-11 place-items-center rounded-full bg-black/60 text-white hover:bg-white hover:text-[#072f2b]"
-                    aria-label="Previous photo"
-                  >
-                    <Icon name="chevron" size={20} className="rotate-180" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLightboxIndex((lightboxIndex + 1) % mosaicPhotos.length)
-                    }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 grid size-11 place-items-center rounded-full bg-black/60 text-white hover:bg-white hover:text-[#072f2b]"
-                    aria-label="Next photo"
-                  >
-                    <Icon name="chevron" size={20} />
-                  </button>
-                </>
-              )}
-            </div>
-
-            {mosaicPhotos.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1 justify-center">
-                {mosaicPhotos.map((photoUrl, idx) => (
-                  <button
-                    key={`${photoUrl}-${idx}`}
-                    type="button"
-                    onClick={() => setLightboxIndex(idx)}
-                    className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
-                      idx === lightboxIndex
-                        ? 'border-[#ef4934] opacity-100 scale-105'
-                        : 'border-transparent opacity-60 hover:opacity-100'
-                    }`}
-                    aria-label={`View photo ${idx + 1}`}
-                  >
-                    <CatalogPhoto
-                      src={photoUrl}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <PhotoGalleryModal
+          title={`${packageItem.title} (${packageItem.place} · ${totalDurationLabel})`}
+          photos={mosaicPhotos}
+          initialIndex={lightboxIndex === -1 ? null : lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
     </main>
   )

@@ -1,5 +1,8 @@
 import React, { type CSSProperties, FormEvent, useEffect, useRef, useState } from 'react'
 import { CatalogPhoto } from '../components/CatalogPhoto'
+import { CatalogPhotoCarousel } from '../components/CatalogPhotoCarousel'
+import { PhotoGalleryModal } from '../components/PhotoGalleryModal'
+import { catalogPhotoUrls } from '../data/catalogPhotos'
 import { CustomizationGroupCard, type CustomizationGroupCardData } from '../components/CustomizationGroupCard'
 import { heroVideoConfig } from '../data/destinationVideos'
 import { Currency, DestinationItem, InstagramReelItem, PackageItem, RouteName } from '../types/travel'
@@ -28,16 +31,26 @@ interface HomePageProps {
   onOpenStory: (story: any, index?: number) => void
 }
 
-function HomePackageCard({ trip, currency, navigate }: {
+function HomePackageCard({ trip, currency, navigate, onViewAll }: {
   trip: PackageItem
   currency: Currency
   navigate: HomePageProps['navigate']
+  onViewAll: (title: string, photos: string[]) => void
 }) {
+  const photos = catalogPhotoUrls(trip.image, trip.gallery)
   return (
     <article className="package-card">
       <div className="package-image">
-        <CatalogPhoto src={trip.image} alt="" loading="lazy" />
-        <span>{trip.duration}</span>
+        <CatalogPhotoCarousel
+          card
+          title={trip.title}
+          cover={trip.image}
+          gallery={trip.gallery}
+          className="h-full"
+          frameClassName="h-full"
+          onViewAll={() => onViewAll(trip.title, photos)}
+        />
+        <span className="z-20 pointer-events-none">{trip.duration}</span>
       </div>
       <div className="package-body">
         <p>{trip.place}</p>
@@ -236,6 +249,7 @@ export function HomePage({
   const rankedPackages = [...displayPackages].sort((left, right) => Number(!!right.featured) - Number(!!left.featured))
   const recommendedPackages = rankedPackages.slice(0, 3)
   const [isHeroMuted, setIsHeroMuted] = useState(true)
+  const [galleryModal, setGalleryModal] = useState<{ title: string; photos: string[] } | null>(null)
 
   const openDestinationPackages = () => {
     navigate('destination/manali')
@@ -859,7 +873,13 @@ export function HomePage({
             </div>
             <div className="package-grid package-browse" tabIndex={0} role="group" aria-label="Browse holiday package cards">
               {displayPackages.map((trip) => (
-                <HomePackageCard key={trip.id} trip={trip} currency={currency} navigate={navigate} />
+                <HomePackageCard
+                  key={trip.id}
+                  trip={trip}
+                  currency={currency}
+                  navigate={navigate}
+                  onViewAll={(title, photos) => setGalleryModal({ title, photos })}
+                />
               ))}
             </div>
           </section>
@@ -871,7 +891,13 @@ export function HomePage({
               </div>
               <div className="package-grid">
                 {recommendedPackages.map((trip) => (
-                  <HomePackageCard key={trip.id} trip={trip} currency={currency} navigate={navigate} />
+                  <HomePackageCard
+                    key={trip.id}
+                    trip={trip}
+                    currency={currency}
+                    navigate={navigate}
+                    onViewAll={(title, photos) => setGalleryModal({ title, photos })}
+                  />
                 ))}
               </div>
             </div>
@@ -1100,6 +1126,13 @@ export function HomePage({
           </div>
         </div>
       </section>
+      {galleryModal && (
+        <PhotoGalleryModal
+          title={galleryModal.title}
+          photos={galleryModal.photos}
+          onClose={() => setGalleryModal(null)}
+        />
+      )}
     </main>
   )
 }

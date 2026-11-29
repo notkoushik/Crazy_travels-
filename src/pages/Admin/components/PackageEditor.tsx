@@ -1074,14 +1074,14 @@ export function PackageEditor({
 
       <EditorSection
         id="package-photos"
-        title="Location gallery photos"
-        description="Upload a cover image and curated location photos shown in the Package Detail photo mosaic."
+        title="Cover & carousel gallery photos"
+        description="Photo #1 is the primary cover, and all gallery photos below automatically scroll as a cover carousel on package cards and open in the View all gallery."
       >
         <ImageDropzone
           value={image}
           onChange={setImage}
           onUploadingChange={setUploading}
-          label="Cover photo *"
+          label="Primary cover photo *"
         />
         <GalleryEditor
           cover={image}

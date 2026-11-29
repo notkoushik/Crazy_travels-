@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
-import { CatalogPhoto } from '../components/CatalogPhoto'
+import { CatalogPhotoCarousel } from '../components/CatalogPhotoCarousel'
+import { PhotoGalleryModal } from '../components/PhotoGalleryModal'
+import { catalogPhotoUrls } from '../data/catalogPhotos'
 import { Currency, PackageCategory, PackageItem, RouteName } from '../types/travel'
 import { Icon } from '../components/Icon'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
@@ -41,6 +43,7 @@ export function PackagesPage({
   const [selectedCategory, setSelectedCategory] = useState<'All' | PackageCategory>('All')
   const [selectedDuration, setSelectedDuration] = useState<string>('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const [galleryModal, setGalleryModal] = useState<{ title: string; photos: string[] } | null>(null)
 
   const filtered = catalog.filter((pkg) => {
     const pkgCategory = getPackageCategory(pkg)
@@ -170,15 +173,19 @@ export function PackagesPage({
                 className="bg-white rounded-3xl overflow-hidden border border-[#e6dfd3] shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group"
               >
                 <div>
-                  {/* Package Image & Badges */}
+                  {/* Package Image Carousel & Badges */}
                   <div className="relative h-64 overflow-hidden">
-                    <CatalogPhoto
-                      src={pkg.image}
-                      alt={pkg.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    <CatalogPhotoCarousel
+                      card
+                      title={pkg.title}
+                      cover={pkg.image}
+                      gallery={pkg.gallery}
+                      className="h-64"
+                      frameClassName="h-64"
+                      onViewAll={() => setGalleryModal({ title: pkg.title, photos: catalogPhotoUrls(pkg.image, pkg.gallery) })}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-                    <div className="absolute left-4 right-16 top-4 flex flex-wrap gap-2">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none" />
+                    <div className="absolute left-4 right-16 top-4 flex flex-wrap gap-2 pointer-events-none z-10">
                       <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#072f2b] text-[11px] font-bold">
                         {durationChip} · {pkg.duration}
                       </span>
@@ -191,7 +198,7 @@ export function PackagesPage({
                     <button
                       type="button"
                       onClick={() => onToggleSave(pkg.id)}
-                      className={`absolute right-4 top-4 grid size-10 place-items-center rounded-full backdrop-blur-xs transition-colors ${
+                      className={`absolute right-4 top-4 z-20 grid size-10 place-items-center rounded-full backdrop-blur-xs transition-colors ${
                         saved.includes(pkg.id)
                           ? 'bg-[#ef4934] text-white'
                           : 'bg-white/80 hover:bg-white text-gray-700'
@@ -201,7 +208,7 @@ export function PackagesPage({
                     >
                       <Icon name="heart" size={17} className={saved.includes(pkg.id) ? 'fill-current' : ''} />
                     </button>
-                    <div className="absolute bottom-4 left-4 right-4 text-white">
+                    <div className="absolute bottom-11 left-4 right-4 text-white pointer-events-none z-10">
                       <span className="text-xs text-[#ffd0c7] font-semibold uppercase tracking-wider block">
                         {pkg.routeSummary || `${pkg.place} · ${pkg.state}`}
                       </span>
@@ -277,6 +284,13 @@ export function PackagesPage({
           })}
         </div>
       </section>
+      {galleryModal && (
+        <PhotoGalleryModal
+          title={galleryModal.title}
+          photos={galleryModal.photos}
+          onClose={() => setGalleryModal(null)}
+        />
+      )}
     </main>
   )
 }

@@ -14,6 +14,7 @@ export function CatalogPhotoCarousel({
   className = '',
   frameClassName,
   card = false,
+  onViewAll,
   children,
 }: {
   title: string
@@ -22,7 +23,8 @@ export function CatalogPhotoCarousel({
   className?: string
   frameClassName: string
   card?: boolean
-  children: ReactNode
+  onViewAll?: () => void
+  children?: ReactNode
 }) {
   const id = useId()
   const track = useRef<HTMLDivElement>(null)
@@ -105,16 +107,30 @@ export function CatalogPhotoCarousel({
         {children}
         {card && count > 1 && !reducedMotion && (
           <button type="button" className="destination-gallery-play" aria-label={playing ? 'Pause photo slideshow' : 'Play photo slideshow'}
-            aria-controls={id} onClick={() => setPlaying((current) => !current)}>
+            aria-controls={id} onClick={(e) => { e.stopPropagation(); setPlaying((current) => !current) }}>
             {playing ? <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M4 2h3v12H4zm5 0h3v12H9z" /></svg> : <Icon name="play" size={14} />}
+          </button>
+        )}
+        {card && onViewAll && count > 1 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              onViewAll()
+            }}
+            className="absolute left-3 bottom-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-black/70 hover:bg-black/90 text-white px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs border border-white/20 shadow-sm transition-colors"
+            aria-label={`View all ${count} photos for ${title}`}
+          >
+            <Icon name="grid" size={11} />
+            <span>View all ({count})</span>
           </button>
         )}
         {card && count > 1 && (
           <div className="destination-gallery-arrows">
-            <button type="button" aria-label="Previous photo" aria-controls={id} disabled={active === 0} onClick={() => move(-1)}>
+            <button type="button" aria-label="Previous photo" aria-controls={id} disabled={active === 0} onClick={(e) => { e.stopPropagation(); move(-1) }}>
               <Icon name="chevron" size={18} className="rotate-180" />
             </button>
-            <button type="button" aria-label="Next photo" aria-controls={id} disabled={active === count - 1} onClick={() => move(1)}>
+            <button type="button" aria-label="Next photo" aria-controls={id} disabled={active === count - 1} onClick={(e) => { e.stopPropagation(); move(1) }}>
               <Icon name="chevron" size={18} />
             </button>
           </div>
