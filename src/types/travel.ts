@@ -75,6 +75,9 @@ export interface PackagePricingTier {
   name: 'Standard' | 'Standard Plus' | 'Premium' | string
   offSeasonPrice: number
   seasonPrice: number
+  tagline?: string
+  stayCategory?: string
+  highlights?: string[]
 }
 
 export interface PackagePricingTiers {

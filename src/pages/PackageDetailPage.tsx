@@ -60,6 +60,65 @@ const FEATURE_STRIP = [
   { label: '24/7 Telugu CC', sub: 'Dedicated support', icon: 'phone' as const },
 ]
 
+interface TierMetaInfo {
+  badge?: string
+  shortLabel: string
+  stayCategory: string
+  roomExperience: string
+  highlights: readonly string[]
+}
+
+function getTierMeta(tier: {
+  name: string
+  tagline?: string
+  stayCategory?: string
+  highlights?: string[]
+}): TierMetaInfo {
+  const key = tier.name.trim().toLowerCase()
+  if (key.includes('standard plus') || key.includes('deluxe')) {
+    return {
+      badge: 'Most Popular',
+      shortLabel: tier.tagline || '3★ Deluxe Stays · Balcony / View',
+      stayCategory: tier.stayCategory || '3★ Deluxe Boutique Hotels',
+      roomExperience: 'Spacious valley-view or balcony rooms',
+      highlights: tier.highlights?.length
+        ? tier.highlights
+        : [
+            'Handpicked 3★ deluxe hotels with warmer mountain interiors',
+            'Upgraded valley-view / balcony rooms (subject to availability)',
+            'Enhanced buffet breakfast & dinner + priority check-in',
+          ],
+    }
+  }
+  if (key.includes('premium') || key.includes('luxury')) {
+    return {
+      badge: 'Luxury Pick',
+      shortLabel: tier.tagline || '4★ Resorts · Prime Locations',
+      stayCategory: tier.stayCategory || '4★ Luxury Resorts & Suites',
+      roomExperience: 'Heated luxury suites near prime scenic ridges',
+      highlights: tier.highlights?.length
+        ? tier.highlights
+        : [
+            'Top-rated 4★ luxury resorts & heritage properties',
+            'Prime locations with heated rooms & scenic mountain views',
+            'Curated dining, priority cab & VIP 24/7 concierge care',
+          ],
+    }
+  }
+  return {
+    shortLabel: tier.tagline || 'Clean 2–3★ Stays · Best Value',
+    stayCategory: tier.stayCategory || 'Verified 2–3★ Comfort Hotels',
+    roomExperience: 'Clean, cozy standard double / triple rooms',
+    highlights: tier.highlights?.length
+      ? tier.highlights
+      : [
+          'Clean, verified 2–3★ mountain hotels or valley camps',
+          'Same complete sightseeing, private cab & Telugu support',
+          'Best-value tariff without compromising safety or comfort',
+        ],
+  }
+}
+
 export function PackageDetailPage({
   packageItem,
   allPackages = staticPackages,
@@ -1340,6 +1399,9 @@ export function PackageDetailPage({
                     <h2 className="font-serif text-2xl font-medium text-[#072f2b] mt-1">
                       Off-Season vs Season Pricing
                     </h2>
+                    <p className="text-xs text-[#51645d] mt-1">
+                      Every tier includes the exact same itinerary, private cab transfers, and sightseeing—rates differ only by your hotel stay category &amp; room comfort.
+                    </p>
                   </div>
                   <span className="rounded-full bg-[#f3e9d8] px-3 py-1 text-xs font-bold text-[#072f2b]">
                     {perUnitLabel}
@@ -1348,45 +1410,104 @@ export function PackageDetailPage({
                 </div>
 
                 {tiers.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-sm">
-                      <thead>
-                        <tr className="border-b border-[#e6dfd3] text-[11px] uppercase tracking-wider text-[#51645d]">
-                          <th className="py-3 pr-4 font-bold">Hotel Tier</th>
-                          <th className="py-3 px-4 font-bold">
-                            Off-Season
-                            {packageItem.pricingTiers?.offSeasonDates && (
-                              <span className="block font-normal normal-case text-[10px] text-[#6f817c]">
-                                {packageItem.pricingTiers.offSeasonDates}
-                              </span>
-                            )}
-                          </th>
-                          <th className="py-3 pl-4 font-bold">
-                            Peak Season
-                            {packageItem.pricingTiers?.seasonDates && (
-                              <span className="block font-normal normal-case text-[10px] text-[#6f817c]">
-                                {packageItem.pricingTiers.seasonDates}
-                              </span>
-                            )}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#f0ebe0]">
-                        {tiers.map((tier) => (
-                          <tr key={tier.name} className="hover:bg-[#fbfaf7]">
-                            <td className="py-3.5 pr-4 font-bold text-[#072f2b]">
-                              {tier.name}
-                            </td>
-                            <td className="py-3.5 px-4 font-bold text-[#0b4941]">
-                              {formatPrice(tier.offSeasonPrice, currency)}
-                            </td>
-                            <td className="py-3.5 pl-4 font-bold text-[#c25132]">
-                              {formatPrice(tier.seasonPrice, currency)}
-                            </td>
+                  <div className="space-y-6">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead>
+                          <tr className="border-b border-[#e6dfd3] text-[11px] uppercase tracking-wider text-[#51645d]">
+                            <th className="py-3 pr-4 font-bold">Hotel Tier &amp; Stay Level</th>
+                            <th className="py-3 px-4 font-bold">
+                              Off-Season
+                              {packageItem.pricingTiers?.offSeasonDates && (
+                                <span className="block font-normal normal-case text-[10px] text-[#6f817c]">
+                                  {packageItem.pricingTiers.offSeasonDates}
+                                </span>
+                              )}
+                            </th>
+                            <th className="py-3 pl-4 font-bold">
+                              Peak Season
+                              {packageItem.pricingTiers?.seasonDates && (
+                                <span className="block font-normal normal-case text-[10px] text-[#6f817c]">
+                                  {packageItem.pricingTiers.seasonDates}
+                                </span>
+                              )}
+                            </th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-[#f0ebe0]">
+                          {tiers.map((tier) => {
+                            const meta = getTierMeta(tier)
+                            return (
+                              <tr key={tier.name} className="hover:bg-[#fbfaf7]">
+                                <td className="py-3.5 pr-4">
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-bold text-[#072f2b]">{tier.name}</span>
+                                    {meta.badge && (
+                                      <span className="rounded-full bg-[#ef4934]/10 px-2 py-0.5 text-[10px] font-bold text-[#c25132]">
+                                        {meta.badge}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span className="block text-[11px] text-[#51645d] mt-0.5">
+                                    {meta.stayCategory}
+                                  </span>
+                                </td>
+                                <td className="py-3.5 px-4 font-bold text-[#0b4941]">
+                                  {formatPrice(tier.offSeasonPrice, currency)}
+                                </td>
+                                <td className="py-3.5 pl-4 font-bold text-[#c25132]">
+                                  {formatPrice(tier.seasonPrice, currency)}
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Why 3 Rates Comparison Cards */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-2">
+                      {tiers.map((tier) => {
+                        const meta = getTierMeta(tier)
+                        const isSelected = activeTier?.name === tier.name
+                        return (
+                          <div
+                            key={tier.name}
+                            className={`rounded-2xl border p-4 transition-all ${
+                              isSelected
+                                ? 'border-[#072f2b] bg-[#072f2b]/[0.03] shadow-xs'
+                                : 'border-[#e6dfd3] bg-[#fbfaf7]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                              <h3 className="font-jakarta text-sm font-bold text-[#072f2b]">
+                                {tier.name}
+                              </h3>
+                              {meta.badge && (
+                                <span className="rounded-full bg-[#ef4934]/10 px-2 py-0.5 text-[10px] font-bold text-[#c25132]">
+                                  {meta.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] font-semibold text-[#0b4941] mb-2.5">
+                              {meta.stayCategory}
+                            </p>
+                            <ul className="space-y-1.5 text-[11px] text-[#51645d] leading-snug">
+                              {meta.highlights.map((point) => (
+                                <li key={point} className="flex items-start gap-1.5">
+                                  <Icon
+                                    name="check"
+                                    size={12}
+                                    className="mt-0.5 shrink-0 text-[#0b4941]"
+                                  />
+                                  <span>{point}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )
+                      })}
+                    </div>
                   </div>
                 ) : (
                   <div className="rounded-2xl bg-[#fbfaf7] border border-[#ece6da] p-4 flex items-center justify-between">
@@ -1496,9 +1617,14 @@ export function PackageDetailPage({
 
             {tiers.length > 0 && (
               <div>
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#51645d] mb-2">
-                  Select Package Tier
-                </span>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[#51645d]">
+                    Select Stay &amp; Comfort Tier
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#6f817c]">
+                    Same route · Upgraded stays
+                  </span>
+                </div>
                 <div className="space-y-2">
                   {tiers.map((tier) => {
                     const tierPrice =
@@ -1506,21 +1632,22 @@ export function PackageDetailPage({
                         ? tier.seasonPrice || tier.offSeasonPrice
                         : tier.offSeasonPrice || tier.seasonPrice
                     const isSelected = activeTier?.name === tier.name
+                    const meta = getTierMeta(tier)
                     return (
                       <button
                         key={tier.name}
                         type="button"
                         onClick={() => setSelectedTierName(tier.name)}
                         aria-pressed={isSelected}
-                        className={`w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                        className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                           isSelected
                             ? 'border-[#072f2b] bg-[#072f2b]/5 ring-1 ring-[#072f2b]'
                             : 'border-[#e6dfd3] bg-[#fbfaf7] hover:border-[#0b4941]/50'
                         }`}
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-start gap-2.5 min-w-0">
                           <span
-                            className={`size-3.5 rounded-full border flex items-center justify-center ${
+                            className={`mt-1 size-3.5 shrink-0 rounded-full border flex items-center justify-center ${
                               isSelected
                                 ? 'border-[#ef4934] bg-[#ef4934]'
                                 : 'border-[#9ab0a8]'
@@ -1530,17 +1657,50 @@ export function PackageDetailPage({
                               <span className="size-1.5 rounded-full bg-white" />
                             )}
                           </span>
-                          <span className="text-xs font-bold text-[#072f2b]">
-                            {tier.name}
-                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-xs font-bold text-[#072f2b]">
+                                {tier.name}
+                              </span>
+                              {meta.badge && (
+                                <span className="rounded-full bg-[#ef4934]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#c25132]">
+                                  {meta.badge}
+                                </span>
+                              )}
+                            </div>
+                            <span className="block text-[10px] text-[#51645d] truncate">
+                              {meta.shortLabel}
+                            </span>
+                          </div>
                         </div>
-                        <span className="text-xs font-bold text-[#0b4941]">
+                        <span className="text-xs font-bold text-[#0b4941] shrink-0">
                           {formatPrice(tierPrice, currency)}
                         </span>
                       </button>
                     )
                   })}
                 </div>
+
+                {/* Active Tier Value Breakdown */}
+                {activeTier && (
+                  <div className="mt-2.5 rounded-xl border border-[#e6dfd3] bg-[#fbfaf7] p-3 space-y-1.5">
+                    <p className="text-[11px] font-bold text-[#072f2b]">
+                      Why choose {activeTier.name}?
+                    </p>
+                    <ul className="space-y-1 text-[11px] text-[#51645d] leading-snug">
+                      {getTierMeta(activeTier).highlights.map((item) => (
+                        <li key={item} className="flex items-start gap-1.5">
+                          <Icon
+                            name="check"
+                            size={12}
+                            className="mt-0.5 shrink-0 text-[#0b4941]"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             )}
 

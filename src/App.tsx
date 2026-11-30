@@ -12,6 +12,7 @@ import { SavedTripsDrawer } from './components/Modals/SavedTripsDrawer'
 import { CurrencyModal } from './components/Modals/CurrencyModal'
 import { LiveChatDrawer } from './components/Modals/LiveChatDrawer'
 import { StoryViewerModal } from './components/Modals/StoryViewerModal'
+import { DestinationCallbackModal } from './components/Modals/DestinationCallbackModal'
 import { TripInquiry, type InquiryContext } from './components/TripInquiry'
 
 // Pages
@@ -73,6 +74,7 @@ export default function App() {
   const [currencyModalOpen, setCurrencyModalOpen] = useState(false)
   const [liveChatOpen, setLiveChatOpen] = useState(false)
   const [storyViewerOpen, setStoryViewerOpen] = useState(false)
+  const [callbackPopupOpen, setCallbackPopupOpen] = useState(false)
   const [activeStory, setActiveStory] = useState<any>(null)
   const [activeReelIndex, setActiveReelIndex] = useState(0)
   const [activeStoryReels, setActiveStoryReels] = useState<InstagramReelItem[] | null>(null)
@@ -84,6 +86,11 @@ export default function App() {
   const destinationId = rawDestinationId === 'himachal' ? 'manali' : rawDestinationId
   const routePackage = catalogPackages.find(({ id }) => id === packageId)
   const routeDestination = catalogDestinations.find(({ slug }) => slug === destinationId)
+  const activeDetailKey = routePackage
+    ? `package:${routePackage.id}`
+    : routeDestination
+      ? `destination:${routeDestination.slug}`
+      : ''
   const tripRequest: TripRequestIntent | undefined = route === 'trip-request' ? window.history.state?.tripRequest : undefined
   const inquiryContext: InquiryContext = routeDestination
     ? { page: route, title: routeDestination.city, destination: routeDestination.city, heading: `Plan a trip to ${routeDestination.city}`, description: `Tell us when you’d like to visit and we’ll help plan your ${routeDestination.city} itinerary.` }
@@ -98,7 +105,19 @@ export default function App() {
           contactPhone: routePackage.contactPhone,
         }
       : { page: route, title: route === 'packages' ? 'Holidays & Packages' : undefined, heading: route === 'packages' ? 'Find your holiday package' : 'Where would you like to travel?', description: route === 'packages' ? 'Share your destination and travel dates so we can suggest matching packages.' : 'Tell us where and when you’d like to travel for a tailored itinerary.' }
-  const otherPanelOpen = authModalOpen || savedDrawerOpen || currencyModalOpen || liveChatOpen || storyViewerOpen
+  const otherPanelOpen = authModalOpen || savedDrawerOpen || currencyModalOpen || liveChatOpen || storyViewerOpen || callbackPopupOpen
+
+  useEffect(() => {
+    if (!activeDetailKey) {
+      setCallbackPopupOpen(false)
+      return
+    }
+    setCallbackPopupOpen(false)
+    const timer = window.setTimeout(() => {
+      setCallbackPopupOpen(true)
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [activeDetailKey])
 
   // Sync hash changes
   useEffect(() => {
@@ -414,6 +433,18 @@ export default function App() {
         reels={activeStoryReels ?? catalogReels}
         currentIndex={activeReelIndex}
         onChangeIndex={setActiveReelIndex}
+      />
+
+      {/* Destination / Package Entry Callback Popup */}
+      <DestinationCallbackModal
+        isOpen={callbackPopupOpen && Boolean(routeDestination || routePackage)}
+        onClose={() => setCallbackPopupOpen(false)}
+        destination={routeDestination}
+        packageItem={routePackage}
+        destinations={catalogDestinations}
+        currency={currency}
+        navigate={navigate}
+        onToast={showToast}
       />
 
       {route !== 'trip-request' && route !== 'manage-booking' && (

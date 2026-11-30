@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,400..800;1,400..800&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Playfair+Display:ital,wght@0,500..700;1,400..700&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&family=Outfit:wght@400..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=DM+Sans:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,400..800;1,400..800&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Kaushan+Script&family=Oswald:wght@600;700&family=Pacifico&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&family=Outfit:wght@400..800&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&display=swap');
 @import 'tailwindcss';
 
 @font-face {
@@ -19,22 +19,6 @@
 }
 
 @font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 400 750;
-  font-display: swap;
-  src: url('./assets/fonts/fraunces-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 400 750;
-  font-display: swap;
-  src: url('./assets/fonts/fraunces-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
   font-family: 'Manrope';
   font-style: normal;
   font-weight: 500 800;
@@ -52,7 +36,8 @@
 }
 
 @theme inline {
-  --font-serif: var(--travel-heading-font);
+  --font-sans: 'Source Sans 3', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Manrope', 'Source Sans 3', system-ui, sans-serif;
 }
 
 /* Typography System */
@@ -86,9 +71,9 @@
 }
 
 :root {
-  --brand-display-font: 'Instrument Sans', var(--travel-interface-font);
-  --travel-heading-font: 'Fraunces', Georgia, serif;
-  --travel-interface-font: 'Manrope', 'Inter', system-ui, sans-serif;
+  --brand-display-font: 'Manrope', var(--travel-interface-font);
+  --travel-heading-font: 'Manrope', 'Source Sans 3', system-ui, sans-serif;
+  --travel-interface-font: 'Source Sans 3', 'Inter', system-ui, sans-serif;
   --admin-heading-font: 'Manrope', 'Inter', system-ui, sans-serif;
   --ink: #173631;
   --forest: #0b4941;
@@ -102,7 +87,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); }
+  body { font-family: var(--travel-interface-font); background: var(--cream); color: var(--ink); }
   button, a { transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
   button { cursor: pointer; }
   h1, h2, h3, p { margin: 0; }
@@ -461,7 +446,7 @@
 .hero-content > p { margin-top: 25px; max-width: 500px; color: #edf7f4; font-size: 17px; line-height: 1.55; }
 .hero-note { position: absolute; z-index: 2; right: 5%; bottom: 65px; padding-left: 19px; border-left: 2px solid var(--coral); display: flex; flex-direction: column; }
 .hero-note span { color: #dce9e6; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
-.hero-note strong { margin-top: 4px; font-family: var(--travel-heading-font); font-size: 18px; font-weight: 400; }
+.hero-note strong { margin-top: 4px; font-family: var(--travel-heading-font); font-size: 18px; font-weight: 600; }
 .hero-arrow { position: absolute; z-index: 5; top: 50%; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; background: rgba(5,38,34,.22); color: white; backdrop-filter: blur(8px); }
 .hero-arrow:hover { background: white; color: var(--forest); }
 .hero-arrow-left { left: 24px; transform: translateY(-50%) rotate(180deg); }
@@ -498,7 +483,7 @@
 
 .section { padding-block: 95px; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 35px; }
-.section-heading h2, .planner h2, .newsletter h2 { margin-top: 9px; font-family: var(--travel-heading-font); font-size: clamp(35px, 3.6vw, 50px); line-height: 1.07; font-weight: 400; letter-spacing: -.025em; }
+.section-heading h2, .planner h2, .newsletter h2 { margin-top: 9px; font-family: var(--travel-heading-font); font-size: clamp(35px, 3.6vw, 50px); line-height: 1.07; font-weight: 650; letter-spacing: -.025em; }
 .region-toggle { display: flex; padding: 4px; border-radius: 30px; background: #eef0ec; }
 .region-toggle button { padding: 9px 16px; border-radius: 24px; color: #687975; font-size: 11px; font-weight: 600; }
 .region-toggle button.active { background: var(--forest); color: white; box-shadow: 0 4px 10px rgba(9,70,62,.15); }
@@ -519,21 +504,19 @@
 .destination-track::-webkit-scrollbar { display: none; }
 .destination-card {
   position: relative;
-  flex: 0 0 238px;
-  width: 238px;
-  height: 418px;
+  flex: 0 0 216px;
+  width: 216px;
+  height: 368px;
   overflow: hidden;
-  border-radius: 119px 119px 22px 22px;
+  border-radius: 9999px;
   color: white;
   scroll-snap-align: start;
-  box-shadow: 0 14px 36px rgba(7, 47, 43, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  transition: transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s ease, border-color .3s ease;
-  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+  transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease;
 }
 .destination-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 24px 50px rgba(7, 47, 43, 0.26), 0 0 24px rgba(239, 73, 52, 0.2);
-  border-color: rgba(239, 73, 52, 0.7);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
 }
 .catalog-photo-placeholder {
   display: grid;
@@ -546,22 +529,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   transition: transform .7s cubic-bezier(.2,0,.2,1);
 }
 .destination-card:hover img {
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
-.destination-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(5, 35, 31, 0.82) 0%,
-    rgba(5, 35, 31, 0.38) 26%,
-    transparent 45%,
-    rgba(5, 35, 31, 0.45) 72%,
-    rgba(5, 35, 31, 0.95) 100%
-  );
+.destination-pill-label {
+  position: relative;
+  z-index: 10;
   pointer-events: none;
 }
 .destination-heading-note { max-width: 380px; color: #788884; font-size: 13px; line-height: 1.6; text-align: right; }
@@ -644,11 +620,11 @@
 .customization-title {
   margin: 0;
   color: #173631;
-  font-family: 'Playfair Display', var(--travel-heading-font), Georgia, serif;
+  font-family: var(--travel-heading-font);
   font-size: clamp(34px, 3.6vw, 48px);
-  font-weight: 500;
+  font-weight: 650;
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 .customization-title-accent {
   position: relative;
@@ -839,12 +815,12 @@
 .custom-group-copy h3 {
   margin: 0;
   color: #ffffff;
-  font-family: 'Playfair Display', var(--travel-heading-font), Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
+  font-family: var(--travel-heading-font);
+  font-style: normal;
+  font-weight: 650;
   font-size: clamp(23px, 2.2vw, 29px);
   line-height: 1.08;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 .custom-group-card.compact .custom-group-copy h3 {
   font-size: clamp(21px, 1.9vw, 25px);

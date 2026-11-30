@@ -198,6 +198,74 @@ function ReelVideoCard({
   )
 }
 
+interface DestinationCardTheme {
+  capsuleImage?: string
+  fontFamily: string
+  titleClass: string
+  textColor: string
+  skyGradient?: string
+  textShadow?: string
+}
+
+const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
+  manali: {
+    capsuleImage: '/catalog-photos/destinations/manali-capsule.jpg',
+    fontFamily: "'Oswald', sans-serif",
+    titleClass: 'text-[40px] font-bold uppercase tracking-[0.02em] leading-none',
+    textColor: '#1d4ed8',
+  },
+  kasol: {
+    capsuleImage: '/catalog-photos/destinations/kasol-capsule.jpg',
+    fontFamily: "'Pacifico', cursive",
+    titleClass: 'text-[40px] font-normal leading-[1.06]',
+    textColor: '#ffffff',
+    textShadow: '0 2px 10px rgba(7, 47, 107, 0.22)',
+  },
+  shimla: {
+    capsuleImage: '/catalog-photos/destinations/shimla-capsule.jpg',
+    fontFamily: "'Berkshire Swash', serif",
+    titleClass: 'text-[40px] font-normal leading-[1.06]',
+    textColor: '#15803d',
+  },
+}
+
+const FALLBACK_DESTINATION_THEMES: readonly DestinationCardTheme[] = [
+  {
+    fontFamily: "'Kaushan Script', cursive",
+    titleClass: 'text-[36px] font-normal leading-[1.08]',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, #0284c7 0%, rgba(2, 132, 199, 0.88) 26%, rgba(2, 132, 199, 0) 52%)',
+    textShadow: '0 2px 10px rgba(7, 47, 107, 0.25)',
+  },
+  {
+    fontFamily: "'Oswald', sans-serif",
+    titleClass: 'text-[36px] font-bold uppercase tracking-[0.03em] leading-none',
+    textColor: '#dc2626',
+    skyGradient: 'linear-gradient(180deg, #fee2e2 0%, rgba(254, 226, 226, 0.92) 26%, rgba(254, 226, 226, 0) 52%)',
+  },
+  {
+    fontFamily: "'Berkshire Swash', serif",
+    titleClass: 'text-[36px] font-normal leading-[1.06]',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, #1d4ed8 0%, rgba(29, 78, 216, 0.88) 26%, rgba(29, 78, 216, 0) 52%)',
+    textShadow: '0 2px 10px rgba(15, 23, 42, 0.25)',
+  },
+]
+
+function getDestinationTheme(slug: string, index: number): DestinationCardTheme {
+  const key = slug.toLowerCase().trim()
+  return (
+    DESTINATION_THEMES_BY_SLUG[key] ??
+    FALLBACK_DESTINATION_THEMES[index % FALLBACK_DESTINATION_THEMES.length]
+  )
+}
+
+function getPrimaryDestinationLabel(city: string): string {
+  const cleaned = city.trim()
+  const ampIndex = cleaned.indexOf('&')
+  return ampIndex > 0 ? cleaned.slice(0, ampIndex).trim() : cleaned
+}
+
 export function HomePage({
   navigate,
   saved,
@@ -648,19 +716,26 @@ export function HomePage({
 
           <div className="destination-carousel">
             <div className="destination-track" ref={destinationTrack}>
-              {trendingDestinations.map((destination) => {
-                const isSaved = saved.includes(destination.city)
+              {trendingDestinations.map((destination, index) => {
+                const theme = getDestinationTheme(destination.slug, index)
+                const primaryLabel = getPrimaryDestinationLabel(destination.city)
                 return (
                   <article className="destination-card group" key={destination.slug}>
                     <CatalogPhoto
-                      src={destination.image}
+                      src={theme.capsuleImage || destination.image}
                       alt={`${destination.city}, ${destination.country}`}
                     />
-                    <div className="destination-scrim" />
+                    {theme.skyGradient && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{ background: theme.skyGradient }}
+                      />
+                    )}
                     <a
                       href={`#/destination/${destination.slug}`}
                       aria-label={`Explore ${destination.city}`}
-                      className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+                      className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#0b4941]"
                       onClick={(event) => {
                         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
                         event.preventDefault()
@@ -668,56 +743,19 @@ export function HomePage({
                       }}
                     />
 
-                    {/* Top Arch Center: State & City Title (Rajasthan Fort Window style) */}
-                    <div className="absolute top-10 inset-x-5 z-10 text-center pointer-events-none">
-                      <p className="text-[10px] font-bold tracking-[0.24em] uppercase text-[#ffd0c7] drop-shadow-sm mb-0.5">
-                        {destination.country}
-                      </p>
-                      <h3 className="font-serif text-[28px] font-normal text-white leading-tight drop-shadow-md group-hover:text-[#ffd0c7] transition-colors">
-                        {destination.city}
+                    {/* Top Sky Wordmark (Thomas Cook capsule style) */}
+                    <div className="destination-pill-label absolute top-11 inset-x-4 text-center">
+                      <h3
+                        aria-label={destination.city}
+                        className={theme.titleClass}
+                        style={{
+                          fontFamily: theme.fontFamily,
+                          color: theme.textColor,
+                          textShadow: theme.textShadow,
+                        }}
+                      >
+                        {primaryLabel}
                       </h3>
-                    </div>
-
-                    <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 flex flex-col justify-end p-4 sm:p-5">
-                      {/* Google Verified Rating Badge */}
-                      <div className="mb-2.5">
-                        <GoogleVerifiedBadge
-                          rating={destination.googleRating}
-                          reviewsCount={destination.googleReviewsCount}
-                          mapsUrl={destination.googleMapsUrl}
-                          size="sm"
-                          className="pointer-events-auto bg-white/95 text-slate-800 shadow-sm"
-                        />
-                      </div>
-
-                      <div className="flex items-end justify-between gap-2">
-                        <div>
-                          <span className="block text-[10px] uppercase tracking-wider text-white/70 mb-0.5">
-                            Journeys from
-                          </span>
-                          <strong className="text-white text-base font-bold font-sans">
-                            {formatPrice(destination.priceNum, currency)}
-                          </strong>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
-                            type="button"
-                            className={`pointer-events-auto grid size-10 place-items-center rounded-full border border-white/45 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${isSaved ? 'bg-[#c83c2c] text-white' : 'bg-white text-[#072f2b] hover:bg-[#f9eee8] hover:text-[#c83c2c]'}`}
-                            onClick={() => {
-                              onToggleSave(destination.city)
-                              onToast(isSaved ? `Removed ${destination.city} from saved trips.` : `Saved ${destination.city} to your wishlist.`)
-                            }}
-                            aria-label={`Save ${destination.city}`}
-                            aria-pressed={isSaved}
-                          >
-                            <Icon name="heart" size={16} className={isSaved ? 'fill-current' : ''} />
-                          </button>
-                          <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-inset ring-white/60 transition-colors group-hover:bg-white group-hover:text-[#072f2b]">
-                            <Icon name="arrow" size={17} />
-                          </span>
-                        </div>
-                      </div>
                     </div>
                   </article>
                 )
