@@ -200,6 +200,198 @@ function ReelVideoCard({
   )
 }
 
+interface DestinationCardTheme {
+  capsuleImage?: string
+  fontFamily: string
+  titleClass: string
+  textColor: string
+  skyGradient?: string
+  textShadow?: string
+  variant: 'alpine' | 'valley' | 'heritage'
+}
+
+const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
+  manali: {
+    capsuleImage: '/catalog-photos/destinations/manali-capsule.jpg',
+    fontFamily: "'Oswald', sans-serif",
+    titleClass: 'text-[38px] font-bold uppercase tracking-[0.04em] leading-none',
+    textColor: '#103c78',
+    variant: 'alpine',
+  },
+  kasol: {
+    capsuleImage: '/catalog-photos/destinations/kasol-capsule.jpg',
+    fontFamily: "'Pacifico', cursive",
+    titleClass: 'text-[38px] font-normal leading-[1.06]',
+    textColor: '#ffffff',
+    textShadow: '0 2px 10px rgba(7, 47, 107, 0.28)',
+    variant: 'valley',
+  },
+  shimla: {
+    capsuleImage: '/catalog-photos/destinations/shimla-capsule.jpg',
+    fontFamily: "'Cinzel', serif",
+    titleClass: 'text-[34px] font-bold tracking-[0.05em] leading-[1.04]',
+    textColor: '#115e38',
+    variant: 'heritage',
+  },
+}
+
+const FALLBACK_DESTINATION_THEMES: readonly DestinationCardTheme[] = [
+  {
+    fontFamily: "'Kaushan Script', cursive",
+    titleClass: 'text-[34px] font-normal leading-[1.08]',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, #0284c7 0%, rgba(2, 132, 199, 0.88) 26%, rgba(2, 132, 199, 0) 52%)',
+    textShadow: '0 2px 10px rgba(7, 47, 107, 0.25)',
+    variant: 'valley',
+  },
+  {
+    fontFamily: "'Oswald', sans-serif",
+    titleClass: 'text-[34px] font-bold uppercase tracking-[0.04em] leading-none',
+    textColor: '#dc2626',
+    skyGradient: 'linear-gradient(180deg, #fee2e2 0%, rgba(254, 226, 226, 0.92) 26%, rgba(254, 226, 226, 0) 52%)',
+    variant: 'alpine',
+  },
+  {
+    fontFamily: "'Cinzel', serif",
+    titleClass: 'text-[30px] font-bold tracking-[0.05em] leading-[1.06]',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, #1d4ed8 0%, rgba(29, 78, 216, 0.88) 26%, rgba(29, 78, 216, 0) 52%)',
+    textShadow: '0 2px 10px rgba(15, 23, 42, 0.25)',
+    variant: 'heritage',
+  },
+]
+
+function DestinationWordmark({
+  slug,
+  label,
+  theme,
+}: {
+  slug: string
+  label: string
+  theme: DestinationCardTheme
+}) {
+  const filterId = `wordmark-shadow-${slug.replace(/[^a-z0-9]/gi, '')}`
+  const displayLabel = theme.variant === 'alpine' || theme.variant === 'heritage' ? label.toUpperCase() : label
+
+  return (
+    <div className="flex flex-col items-center justify-center select-none">
+      <svg
+        width="186"
+        height="58"
+        viewBox="0 0 200 62"
+        className="w-full max-w-[186px] h-auto overflow-visible"
+        role="img"
+        aria-label={label}
+      >
+        {theme.textShadow && (
+          <defs>
+            <filter id={filterId} x="-15%" y="-15%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#072f6b" floodOpacity="0.28" />
+            </filter>
+          </defs>
+        )}
+
+        {/* Top subtle vector accent matching the destination's character */}
+        {theme.variant === 'alpine' && (
+          <path
+            d="M74 11 L87 3 L96 9 L104 2 L114 9 L126 11"
+            fill="none"
+            stroke={theme.textColor}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.72"
+          />
+        )}
+        {theme.variant === 'heritage' && (
+          <g opacity="0.72" stroke={theme.textColor} fill="none">
+            <line x1="62" y1="8" x2="92" y2="8" strokeWidth="1.2" strokeLinecap="round" />
+            <polygon points="100,4 104,8 100,12 96,8" fill={theme.textColor} stroke="none" />
+            <line x1="108" y1="8" x2="138" y2="8" strokeWidth="1.2" strokeLinecap="round" />
+          </g>
+        )}
+
+        <text
+          x="100"
+          y={theme.variant === 'valley' ? '40' : '44'}
+          textAnchor="middle"
+          fill={theme.textColor}
+          filter={theme.textShadow ? `url(#${filterId})` : undefined}
+          style={{
+            fontFamily: theme.fontFamily,
+            fontSize:
+              theme.variant === 'alpine'
+                ? '36px'
+                : theme.variant === 'valley'
+                  ? '36px'
+                  : '30px',
+            fontWeight: theme.variant === 'valley' ? 400 : 700,
+            letterSpacing:
+              theme.variant === 'alpine'
+                ? '0.04em'
+                : theme.variant === 'heritage'
+                  ? '0.06em'
+                  : '0.01em',
+          }}
+        >
+          {displayLabel}
+        </text>
+
+        {/* Bottom subtle vector swash / rule */}
+        {theme.variant === 'valley' && (
+          <path
+            d="M54 50 Q 82 56, 100 50 T 146 50"
+            fill="none"
+            stroke={theme.textColor}
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            opacity="0.82"
+            filter={theme.textShadow ? `url(#${filterId})` : undefined}
+          />
+        )}
+        {theme.variant === 'alpine' && (
+          <line
+            x1="68"
+            y1="52"
+            x2="132"
+            y2="52"
+            stroke={theme.textColor}
+            strokeWidth="2"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+        )}
+        {theme.variant === 'heritage' && (
+          <line
+            x1="72"
+            y1="52"
+            x2="128"
+            y2="52"
+            stroke={theme.textColor}
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+        )}
+      </svg>
+    </div>
+  )
+}
+
+function getDestinationTheme(slug: string, index: number): DestinationCardTheme {
+  const key = slug.toLowerCase().trim()
+  return (
+    DESTINATION_THEMES_BY_SLUG[key] ??
+    FALLBACK_DESTINATION_THEMES[index % FALLBACK_DESTINATION_THEMES.length]
+  )
+}
+
+function getPrimaryDestinationLabel(city: string): string {
+  const cleaned = city.trim()
+  const ampIndex = cleaned.indexOf('&')
+  return ampIndex > 0 ? cleaned.slice(0, ampIndex).trim() : cleaned
+}
+
 export function HomePage({
   navigate,
   onSearch,
@@ -648,19 +840,26 @@ export function HomePage({
 
           <div className="destination-carousel">
             <div className="destination-track" ref={destinationTrack}>
-              {trendingDestinations.map((destination) => {
-                const isSaved = saved.includes(destination.city)
+              {trendingDestinations.map((destination, index) => {
+                const theme = getDestinationTheme(destination.slug, index)
+                const primaryLabel = getPrimaryDestinationLabel(destination.city)
                 return (
                   <article className="destination-card group" key={destination.slug}>
                     <CatalogPhoto
-                      src={destination.image}
+                      src={theme.capsuleImage || destination.image}
                       alt={`${destination.city}, ${destination.country}`}
                     />
-                    <div className="destination-scrim" />
+                    {theme.skyGradient && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{ background: theme.skyGradient }}
+                      />
+                    )}
                     <a
                       href={`#/destination/${destination.slug}`}
                       aria-label={`Explore ${destination.city}`}
-                      className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+                      className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#0b4941]"
                       onClick={(event) => {
                         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
                         event.preventDefault()
@@ -668,56 +867,13 @@ export function HomePage({
                       }}
                     />
 
-                    {/* Top Arch Center: State & City Title (Rajasthan Fort Window style) */}
-                    <div className="absolute top-10 inset-x-5 z-10 text-center pointer-events-none">
-                      <p className="text-[10px] font-bold tracking-[0.24em] uppercase text-[#ffd0c7] drop-shadow-sm mb-0.5">
-                        {destination.country}
-                      </p>
-                      <h3 className="font-serif text-[28px] font-normal text-white leading-tight drop-shadow-md group-hover:text-[#ffd0c7] transition-colors">
-                        {destination.city}
-                      </h3>
-                    </div>
-
-                    <div className="pointer-events-none absolute bottom-0 inset-x-0 z-20 flex flex-col justify-end p-4 sm:p-5">
-                      {/* Google Verified Rating Badge */}
-                      <div className="mb-2.5">
-                        <GoogleVerifiedBadge
-                          rating={destination.googleRating}
-                          reviewsCount={destination.googleReviewsCount}
-                          mapsUrl={destination.googleMapsUrl}
-                          size="sm"
-                          className="pointer-events-auto bg-white/95 text-slate-800 shadow-sm"
-                        />
-                      </div>
-
-                      <div className="flex items-end justify-between gap-2">
-                        <div>
-                          <span className="block text-[10px] uppercase tracking-wider text-white/70 mb-0.5">
-                            Journeys from
-                          </span>
-                          <strong className="text-white text-base font-bold font-sans">
-                            {formatPrice(destination.priceNum, currency)}
-                          </strong>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
-                            type="button"
-                            className={`pointer-events-auto grid size-10 place-items-center rounded-full border border-white/45 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${isSaved ? 'bg-[#c83c2c] text-white' : 'bg-white text-[#072f2b] hover:bg-[#f9eee8] hover:text-[#c83c2c]'}`}
-                            onClick={() => {
-                              onToggleSave(destination.city)
-                              onToast(isSaved ? `Removed ${destination.city} from saved trips.` : `Saved ${destination.city} to your wishlist.`)
-                            }}
-                            aria-label={`Save ${destination.city}`}
-                            aria-pressed={isSaved}
-                          >
-                            <Icon name="heart" size={16} className={isSaved ? 'fill-current' : ''} />
-                          </button>
-                          <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-inset ring-white/60 transition-colors group-hover:bg-white group-hover:text-[#072f2b]">
-                            <Icon name="arrow" size={17} />
-                          </span>
-                        </div>
-                      </div>
+                    {/* Top Sky Wordmark (Thomas Cook capsule style) */}
+                    <div className="destination-pill-label absolute top-9 inset-x-3 text-center">
+                      <DestinationWordmark
+                        slug={destination.slug}
+                        label={primaryLabel}
+                        theme={theme}
+                      />
                     </div>
                   </article>
                 )
