@@ -1776,8 +1776,17 @@ footer { padding-top: 115px; background: var(--forest-dark); color: #c5d6d2; }
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
 }
 .hero-logo-mark {
-  margin-bottom: 10px;
-  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
+  margin-bottom: 12px;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.35));
+}
+.hero-logo-mark .crazy-tours-mark {
+  border-radius: 12px;
+  background: #c83c2c;
+  color: #ffffff;
+}
+.hero-logo-mark .crazy-tours-mark svg {
+  width: 57%;
+  height: 57%;
 }
 .hero-eyebrow {
   font-size: 11px;
