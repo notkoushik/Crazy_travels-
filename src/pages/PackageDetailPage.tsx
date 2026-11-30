@@ -1330,18 +1330,18 @@ export function PackageDetailPage({
               </div>
 
               {!!packageItem.thingsToCarry?.length && (
-                <section className="rounded-[24px] border border-[#e6dfd3] bg-white p-6 shadow-xs">
+                <section className="rounded-[24px] border border-blue-200/80 bg-white p-6 shadow-xs">
                   <h2 className="font-serif text-xl font-medium text-[#072f2b] flex items-center gap-2 mb-4">
-                    <Icon name="compass" size={18} className="text-[#ef4934]" />
+                    <Icon name="compass" size={18} className="text-blue-600" />
                     Things to Carry
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {packageItem.thingsToCarry.map((item, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start gap-2.5 rounded-xl border border-[#ece6da] bg-[#fbfaf7] p-3 text-xs font-medium text-[#173631]"
+                        className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/55 p-3 text-xs font-medium text-[#173631]"
                       >
-                        <span className="mt-1 size-1.5 shrink-0 rounded-full bg-[#ef4934]" />
+                        <span className="mt-1 size-1.5 shrink-0 rounded-full bg-blue-600" />
                         <span>{item}</span>
                       </div>
                     ))}

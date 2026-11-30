@@ -320,9 +320,9 @@ export function DestinationPage({
                 )}
 
                 {(destination.nearestAirport || destination.nearestRailway) && (
-                  <div className="rounded-2xl border border-slate-100 bg-[#fbfaf7] p-4">
-                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#0b4941]">
-                      <Icon name="car" size={14} className="text-[#ef4934]" />
+                  <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
+                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-800">
+                      <Icon name="car" size={14} className="text-blue-600" />
                       <span>Connectivity &amp; arrival</span>
                     </div>
                     <p className="mt-1.5 text-sm font-medium leading-snug text-slate-800">
@@ -335,9 +335,9 @@ export function DestinationPage({
                 )}
 
                 {(destination.avgTemp || destination.networkCoverage) && (
-                  <div className="rounded-2xl border border-slate-100 bg-[#fbfaf7] p-4">
-                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#0b4941]">
-                      <Icon name="compass" size={14} className="text-[#ef4934]" />
+                  <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
+                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-800">
+                      <Icon name="compass" size={14} className="text-blue-600" />
                       <span>Climate &amp; mobile network</span>
                     </div>
                     {destination.avgTemp && (

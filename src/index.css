@@ -484,7 +484,7 @@
 .trust-strip { margin-top: 38px; display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
 .trust-strip > div { display: flex; align-items: center; gap: 13px; padding: 21px 25px; font-size: 11px; color: #52635d; }
 .trust-strip > div + div { border-left: 1px solid var(--line); }
-.trust-strip svg { flex: none; color: var(--coral); }
+.trust-strip svg { flex: none; color: #2563eb; }
 .trust-strip strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 12px; }
 
 .section { padding-block: 95px; }

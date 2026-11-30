@@ -55,7 +55,7 @@ export function GoogleVerifiedBadge({
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
-      className={`inline-flex items-center rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all font-inter group ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center rounded-full bg-blue-50/90 backdrop-blur-md border border-blue-200 shadow-2xs hover:shadow-xs hover:border-blue-300 transition-all font-inter group ${sizeClasses[size]} ${className}`}
       title="See reviews on Google Maps"
     >
       {/* Official Google Brand Icon */}
