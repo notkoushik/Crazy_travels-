@@ -1,20 +1,44 @@
-export const DEFAULT_WHATSAPP_DIGITS = '918894998808'
+export const PRIMARY_WHATSAPP_DIGITS = '918688915489'
+export const SECONDARY_WHATSAPP_DIGITS = '917989515104'
+export const DEFAULT_WHATSAPP_DIGITS = PRIMARY_WHATSAPP_DIGITS
 
-/**
- * Normalizes any phone or WhatsApp input into a digits-only number suitable for
- * `https://wa.me/<digits>`. Falls back to the default concierge number when
- * the input is empty or too short to be a valid phone number.
- */
-export function normalizeWhatsAppNumber(raw?: string): string {
+export const SUPPORTED_WHATSAPP_NUMBERS = [
+  { digits: PRIMARY_WHATSAPP_DIGITS, display: '+91 86889 15489' },
+  { digits: SECONDARY_WHATSAPP_DIGITS, display: '+91 79895 15104' },
+] as const
+
+function normalizeSingleNumber(raw?: string): string | null {
   const digits = (raw ?? '').replace(/\D/g, '')
-  if (!digits || digits.length < 10) return DEFAULT_WHATSAPP_DIGITS
+  if (!digits || digits.length < 10) return null
   if (digits.length === 10) return `91${digits}`
   if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`
   return digits
 }
 
 /**
- * Formats a normalized phone number for readable UI display (e.g. `+91 88949 98808`).
+ * Splits a single or comma/newline-separated phone string into unique, normalized
+ * WhatsApp digit strings. Falls back to `[DEFAULT_WHATSAPP_DIGITS]` when empty.
+ */
+export function parseContactPhones(raw?: string): string[] {
+  const parts = (raw ?? '')
+    .split(/[,;\n]+/)
+    .map((part) => normalizeSingleNumber(part))
+    .filter((digits): digits is string => Boolean(digits))
+  const unique = Array.from(new Set(parts))
+  return unique.length > 0 ? unique : [DEFAULT_WHATSAPP_DIGITS]
+}
+
+/**
+ * Normalizes a phone or multi-number WhatsApp input into a single digits-only number
+ * suitable for `https://wa.me/<digits>`. Falls back to the primary concierge number
+ * when the input is empty or too short to be valid.
+ */
+export function normalizeWhatsAppNumber(raw?: string): string {
+  return parseContactPhones(raw)[0]
+}
+
+/**
+ * Formats a normalized phone number for readable UI display (e.g. `+91 86889 15489`).
  */
 export function formatDisplayPhone(raw?: string): string {
   const digits = normalizeWhatsAppNumber(raw)
@@ -33,7 +57,7 @@ export function buildTelUrl(raw?: string): string {
 
 /**
  * Builds a `https://wa.me/<digits>?text=...` URL routed to the package handler's
- * number (or the default concierge number if unset).
+ * primary number (or the default concierge number if unset).
  */
 export function buildWhatsAppUrl(phone: string | undefined, message: string): string {
   const target = normalizeWhatsAppNumber(phone)

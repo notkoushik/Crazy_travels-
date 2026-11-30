@@ -138,10 +138,13 @@ test('admin edits a destination and the destination page updates', async ({ page
 test('admin edits a package and customers see its content, price and contact', async ({ page }) => {
   await go(staff, 'admin/packages/edit/' + runId)
   await staff.locator('[name="title"]').fill(fixture.package + ' updated')
+  await staff.locator('[name="contactPhone"]').fill('8688915489, 7989515104')
   await saveFromPanel('Save package', 'POST', 'packages')
   await go(page, 'package/' + runId)
   await expect(page.getByRole('heading', { name: fixture.package + ' updated', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'WhatsApp This Route', exact: true })).toHaveAttribute('href', /wa\.me\/919000000001/)
+  await expect(page.getByRole('link', { name: 'WhatsApp This Route', exact: true })).toHaveAttribute('href', /wa\.me\/918688915489/)
+  await expect(page.getByRole('link', { name: 'WhatsApp +91 86889 15489', exact: true })).toHaveAttribute('href', /wa\.me\/918688915489/)
+  await expect(page.getByRole('link', { name: 'WhatsApp +91 79895 15104', exact: true })).toHaveAttribute('href', /wa\.me\/917989515104/)
   const closeCallback = page.getByRole('button', { name: 'Close popup' })
   if (await closeCallback.isVisible().catch(() => false) || await closeCallback.waitFor({ state: 'visible', timeout: 1000 }).then(() => true).catch(() => false)) {
     await closeCallback.click()

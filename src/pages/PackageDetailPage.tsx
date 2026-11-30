@@ -15,7 +15,7 @@ import {
   formatPrice,
 } from '../data/travelData'
 import { dataStore, useDynamicStore } from '../services/dataStore'
-import { buildTelUrl, buildWhatsAppUrl, formatDisplayPhone } from '../utils/contactPhone'
+import { buildTelUrl, buildWhatsAppUrl, formatDisplayPhone, parseContactPhones } from '../utils/contactPhone'
 import type {
   Currency,
   DestinationCustomizationStop,
@@ -294,17 +294,17 @@ export function PackageDetailPage({
       ? `${packageItem.title} (${notepadFormula} → ${totalDurationLabel})`
       : packageItem.title
 
-  const whatsappInquiryUrl = useMemo(() => {
+  const packagePhones = useMemo(() => parseContactPhones(packageItem.contactPhone), [packageItem.contactPhone])
+
+  const whatsappMessage = useMemo(() => {
     const seasonLabel = selectedSeason === 'season' ? 'Peak Season' : 'Off-Season'
     const customLine =
       selectedCustomStops.length > 0
         ? `\nCustom Route: ${notepadFormula} (${totalDurationLabel})`
         : `\nDuration: ${durationChip}`
-    const msg = `Hi${packageItem.contactName ? ` ${packageItem.contactName}` : ' Crazy Tours Travels'}! I'm interested in:\nPackage: ${packageItem.title} (${category})${customLine}\nTier: ${activeTier?.name || 'Standard'} (${seasonLabel})\nEstimated Base Price: ${formatPrice(finalPrice, currency)} ${perUnitLabel}`
-    return buildWhatsAppUrl(packageItem.contactPhone, msg)
+    return `Hi${packageItem.contactName ? ` ${packageItem.contactName}` : ' Crazy Tours Travels'}! I'm interested in:\nPackage: ${packageItem.title} (${category})${customLine}\nTier: ${activeTier?.name || 'Standard'} (${seasonLabel})\nEstimated Base Price: ${formatPrice(finalPrice, currency)} ${perUnitLabel}`
   }, [
     packageItem.contactName,
-    packageItem.contactPhone,
     selectedSeason,
     selectedCustomStops.length,
     notepadFormula,
@@ -317,6 +317,11 @@ export function PackageDetailPage({
     currency,
     perUnitLabel,
   ])
+
+  const whatsappInquiryUrl = useMemo(
+    () => buildWhatsAppUrl(packagePhones[0], whatsappMessage),
+    [packagePhones, whatsappMessage]
+  )
 
   const currentDayObj =
     packageItem.itinerary.find((d) => d.day === activeDay) ??
@@ -1772,7 +1777,7 @@ export function PackageDetailPage({
             </div>
 
             {/* Assigned Package Handler / Direct Contact */}
-            <div className="rounded-xl border border-[#dce7e0] bg-[#f7faf8] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="rounded-xl border border-[#dce7e0] bg-[#f7faf8] px-3.5 py-2.5 space-y-2">
               <div className="min-w-0">
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#587068]">
                   Package Specialist
@@ -1781,13 +1786,28 @@ export function PackageDetailPage({
                   {packageItem.contactName || 'Crazy Tours Concierge'}
                 </p>
               </div>
-              <a
-                href={buildTelUrl(packageItem.contactPhone)}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#c4d6cc] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#072f2b] hover:border-[#0b4941]"
-              >
-                <Icon name="phone" size={12} />
-                <span>{formatDisplayPhone(packageItem.contactPhone)}</span>
-              </a>
+              <div className="flex flex-wrap gap-1.5">
+                {packagePhones.map((digits) => (
+                  <div key={digits} className="inline-flex items-center gap-1 rounded-lg border border-[#c4d6cc] bg-white p-0.5">
+                    <a
+                      href={buildTelUrl(digits)}
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-[#072f2b] hover:text-[#0b4941]"
+                    >
+                      <Icon name="phone" size={11} />
+                      <span>{formatDisplayPhone(digits)}</span>
+                    </a>
+                    <a
+                      href={buildWhatsAppUrl(digits, whatsappMessage)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`WhatsApp ${formatDisplayPhone(digits)}`}
+                      className="inline-flex items-center justify-center rounded-md bg-[#eef6f0] px-1.5 py-1 text-[#128C7E] hover:bg-[#dff0e4]"
+                    >
+                      <Icon name="whatsapp" size={12} />
+                    </a>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Callback Phone Form */}

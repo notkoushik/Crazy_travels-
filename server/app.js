@@ -517,7 +517,7 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
             : null)
 
     const contactName = typeof p.contactName === 'string' && p.contactName.trim() ? p.contactName.trim().slice(0, 120) : null
-    const contactPhone = typeof p.contactPhone === 'string' && p.contactPhone.trim() ? p.contactPhone.replace(/[^\d+\-\s()]/g, '').trim().slice(0, 30) || null : null
+    const contactPhone = typeof p.contactPhone === 'string' && p.contactPhone.trim() ? p.contactPhone.replace(/[^\d+\-\s(),]/g, '').trim().slice(0, 120) || null : null
 
     const save = () =>
       pool.query(

@@ -1,10 +1,14 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../../components/Icon'
 import { ImageDropzone, validateCoverPhoto } from '../../../components/ImageDropzone'
 import { PdfDropzone } from '../../../components/PdfDropzone'
 import { catalogPhotoUrls, getStarterPackagePhoto } from '../../../data/catalogPhotos'
 import { dataStore, useDynamicStore } from '../../../services/dataStore'
-import { formatDisplayPhone, normalizeWhatsAppNumber } from '../../../utils/contactPhone'
+import {
+  SUPPORTED_WHATSAPP_NUMBERS,
+  formatDisplayPhone,
+  parseContactPhones,
+} from '../../../utils/contactPhone'
 import type {
   DestinationItem,
   ItineraryDay,
@@ -109,6 +113,18 @@ export function PackageEditor({
   const [place, setPlace] = useState(pkg?.place ?? '')
   const [stateName, setStateName] = useState(pkg?.state ?? '')
   const [contactPhone, setContactPhone] = useState(pkg?.contactPhone ?? '')
+
+  useEffect(() => {
+    setContactPhone(pkg?.contactPhone ?? '')
+  }, [pkg?.id, pkg?.contactPhone])
+
+  const selectedPhones = contactPhone.trim() ? parseContactPhones(contactPhone) : []
+  const togglePresetPhone = (digits: string) => {
+    const next = selectedPhones.includes(digits)
+      ? selectedPhones.filter((entry) => entry !== digits)
+      : [...selectedPhones, digits]
+    setContactPhone(next.map((entry) => formatDisplayPhone(entry)).join(', '))
+  }
 
   const oldNights = pkg?.duration?.match(/(\d+)\s*nights?/i)?.[1]
   const [dayCount, setDayCount] = useState(pkg?.daysCount?.toString() ?? '')
@@ -613,9 +629,30 @@ export function PackageEditor({
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
               <Icon name="whatsapp" size={13} />
               {contactPhone.trim()
-                ? `wa.me/${normalizeWhatsAppNumber(contactPhone)} (${formatDisplayPhone(contactPhone)})`
-                : 'Default: +91 88949 98808'}
+                ? selectedPhones.map((digits) => formatDisplayPhone(digits)).join(' · ')
+                : 'Default: +91 86889 15489'}
             </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-600">Quick assign:</span>
+            {SUPPORTED_WHATSAPP_NUMBERS.map((item) => {
+              const active = selectedPhones.includes(item.digits)
+              return (
+                <button
+                  key={item.digits}
+                  type="button"
+                  onClick={() => togglePresetPhone(item.digits)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    active
+                      ? 'border-[#0b4941] bg-[#0b4941] text-white'
+                      : 'border-slate-300 bg-white text-slate-700 hover:border-[#0b4941]'
+                  }`}
+                >
+                  <Icon name="whatsapp" size={12} />
+                  {item.display}
+                </button>
+              )
+            })}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
@@ -627,13 +664,13 @@ export function PackageEditor({
               hint="Shown on the contact panel and WhatsApp concierge tooltip."
             />
             <Field
-              label="WhatsApp / Contact number"
+              label="WhatsApp / Contact numbers"
               name="contactPhone"
               value={contactPhone}
               onChange={(event) => setContactPhone(event.target.value)}
-              maxLength={30}
-              placeholder="e.g. +91 98765 43210 or 9876543210"
-              hint="10-digit numbers automatically get +91. Leave blank to use the main office number."
+              maxLength={120}
+              placeholder="e.g. +91 86889 15489, +91 79895 15104"
+              hint="Add one or multiple comma-separated numbers (10-digit numbers automatically get +91). Leave blank to use +91 86889 15489."
             />
           </div>
         </div>
