@@ -46,8 +46,10 @@ const lazyPage = <T extends React.ComponentType<any>>(
       })
       .catch((error) => {
         try {
-          if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
-            sessionStorage.setItem(CHUNK_RELOAD_KEY, '1')
+          const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || '0')
+          const now = Date.now()
+          if (!Number.isFinite(lastReload) || now - lastReload > 10_000) {
+            sessionStorage.setItem(CHUNK_RELOAD_KEY, String(now))
             window.location.reload()
             return new Promise<never>(() => {})
           }
