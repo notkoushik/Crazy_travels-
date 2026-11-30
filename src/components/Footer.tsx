@@ -1,57 +1,29 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { RouteName } from '../types/travel'
 import { Icon } from './Icon'
 import { CrazyToursLogo } from './CrazyToursLogo'
 
 interface FooterProps {
   navigate: (route: RouteName) => void
-  onToast: (msg: string) => void
 }
 
-export function Footer({ navigate, onToast }: FooterProps) {
-  const [email, setEmail] = useState('')
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email) return
-    onToast('Thank you! You are now subscribed to Crazy Tours Travel exclusive postcards & secret offers.')
-    setEmail('')
-  }
-
+export function Footer({ navigate }: FooterProps) {
   return (
     <footer className="site-footer bg-[#072f2b] text-[#dce9e6] pt-16 pb-12 border-t border-[#0b4941]">
       <div className="shell">
-        {/* Top Newsletter & Assurance Bar */}
         <div className="bg-[#0b4941]/60 rounded-3xl p-8 mb-16 border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-xl text-center lg:text-left">
-            <span className="text-[#ffb4a5] font-semibold text-xs flex items-center justify-center lg:justify-start gap-2 mb-2">
-              <Icon name="sparkle" size={14} /> Secret travel postcards &amp; flash deals
-            </span>
             <h3 className="footer-newsletter-title text-white mb-2">
-              Stay curious. Let us bring India to your inbox.
+              Plan your trip with a travel specialist
             </h3>
             <p className="text-sm leading-relaxed text-[#c3d7d1]">
-              Unpublished itineraries, seasonal departure discounts, and slow travel notes. Never spam.
+              Request a callback for help choosing an itinerary, stay, or departure date.
             </p>
           </div>
-          <form onSubmit={handleSubscribe} className="flex w-full flex-col min-[480px]:flex-row lg:w-auto max-w-md gap-2">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
-              aria-label="Email address for travel postcards"
-              required
-              className="min-w-0 flex-1 px-4 py-3 rounded-xl bg-white/10 text-white placeholder-white/50 border border-white/20 text-sm focus:outline-none focus:border-[#ef4934]"
-            />
-            <button
-              type="submit"
-              className="px-6 py-3 rounded-xl bg-[#c83c2c] hover:bg-[#ae3224] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all flex-none"
-            >
-              <span>Join the club</span>
-              <Icon name="arrow" size={16} />
-            </button>
-          </form>
+          <button type="button" onClick={() => navigate('contact')}
+            className="px-6 py-3 rounded-xl bg-[#c83c2c] hover:bg-[#ae3224] text-white font-semibold text-sm flex items-center gap-2">
+            Request a callback <Icon name="arrow" size={16} />
+          </button>
         </div>
 
         {/* 5-Column Navigation Grid */}

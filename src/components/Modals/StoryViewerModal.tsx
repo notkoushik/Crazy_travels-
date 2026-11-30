@@ -165,6 +165,9 @@ export function StoryViewerModal({
     >
       {/* Modal Container */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Trip reel"
         className="relative w-full max-w-[390px] h-[88vh] max-h-[780px] rounded-3xl overflow-hidden shadow-2xl bg-zinc-950 flex flex-col justify-between border border-white/10 select-none"
         onClick={(e) => e.stopPropagation()}
       >
@@ -322,14 +325,14 @@ export function StoryViewerModal({
           {/* Customer Review Card */}
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/10 space-y-1.5 shadow-lg">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Icon key={i} name="star" size={12} className="fill-amber-400" />
-                ))}
-                <span className="text-[11px] font-bold text-white ml-1">5.0</span>
-              </div>
+              {activeReel && (
+                <div className="flex items-center gap-1 text-amber-400">
+                  <Icon name="star" size={12} className="fill-amber-400" />
+                  <span className="text-[11px] font-bold text-white ml-1">{Number(activeReel.rating).toFixed(1)} out of 5</span>
+                </div>
+              )}
               <span className="text-[10px] font-medium tracking-wide uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                {activeReel?.category ? `${activeReel.category} Traveler` : 'Verified Traveler'}
+                {activeReel?.category ? `${activeReel.category} traveler` : 'Traveler story'}
               </span>
             </div>
 

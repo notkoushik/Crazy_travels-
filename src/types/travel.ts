@@ -126,6 +126,7 @@ export interface PackageItem {
   googleMapsUrl?: string
   contactName?: string
   contactPhone?: string
+  homeSpotlightOrder?: number
 }
 
 export interface DestinationCustomizationStop {
@@ -204,6 +205,8 @@ export interface StayItem {
   googleMapsUrl?: string
   contactName?: string
   contactPhone?: string
+  isHomeFeatured?: boolean
+  homeDisplayOrder?: number
 }
 
 export interface RoadTripItem {
@@ -238,6 +241,7 @@ export interface OfferItem {
   discountText: string
   tag: string
   validTill: string
+  expiresOn?: string | null
   description: string
   minBooking: string
   image: string
@@ -287,6 +291,13 @@ export interface CurrencyConfig {
   code: Currency
   symbol: string
   rate: number // Rate relative to INR
+}
+
+export interface TravelSearch {
+  destination: string
+  departure: string
+  adults: number
+  children: number
 }
 
 export type RouteName =

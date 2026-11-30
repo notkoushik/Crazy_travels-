@@ -93,7 +93,7 @@
   --ink: #173631;
   --forest: #0b4941;
   --forest-dark: #072f2b;
-  --coral: #ef4934;
+  --coral: #bd3b2b;
   --sand: #f3e9d8;
   --cream: #fbfaf7;
   --line: #dfe5df;
@@ -239,6 +239,10 @@
 }
 .inquiry-dock-launcher:hover { background: #edf3ef; }
 .inquiry-dock-launcher[data-expanded='true'] { visibility: hidden; }
+@media (max-width: 639px) {
+  .inquiry-dock[data-hide-mobile-launcher='true'] .inquiry-dock-launcher,
+  .inquiry-dock[data-hide-mobile-launcher='true'] .inquiry-dock-prompt { display: none; }
+}
 .inquiry-dock-prompt {
   display: flex; width: min(300px, calc(100dvw - 32px)); align-items: center; gap: 4px; padding: 5px 8px 5px 4px;
   border: 1px solid #dbe5dd; border-radius: 16px; background: #fffefa; color: var(--forest-dark);
@@ -491,7 +495,7 @@
 .search-button:hover { transform: translateY(-2px); background: #df6048; box-shadow: 0 10px 24px rgba(240,111,85,.34); }
 .search-message { margin-top: 18px; padding: 10px 14px; border-radius: 9px; background: #eef7f4; color: var(--forest); font-size: 12px; }
 .trust-strip { margin-top: 38px; display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
-.trust-strip > div { display: flex; align-items: center; gap: 13px; padding: 21px 25px; font-size: 11px; color: #788984; }
+.trust-strip > div { display: flex; align-items: center; gap: 13px; padding: 21px 25px; font-size: 11px; color: #52635d; }
 .trust-strip > div + div { border-left: 1px solid var(--line); }
 .trust-strip svg { flex: none; color: var(--coral); }
 .trust-strip strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 12px; }
@@ -892,7 +896,7 @@
 .package-body h3 { margin: 8px 0 17px; font-family: var(--travel-heading-font); font-size: 24px; line-height: 1.1; font-weight: 400; }
 .package-meta { display: flex; justify-content: space-between; margin-top: auto; padding-bottom: 16px; border-bottom: 1px solid var(--line); color: #51645d; font-size: 11px; }
 .package-meta b { color: #e9a120; }
-.package-price { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; color: #73827e; font-size: 10px; }
+.package-price { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; color: #52635d; font-size: 10px; }
 .package-price strong { color: var(--ink); font-size: 16px; }
 .package-price button { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--forest); color: white; }
 
@@ -974,12 +978,12 @@
 .review-card > div { margin-top: auto; display: flex; align-items: center; gap: 11px; }
 .review-card > div > span { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--sand); color: var(--forest); font-family: var(--travel-heading-font); font-size: 18px; }
 .review-card > div p { display: flex; flex-direction: column; font-size: 11px; }
-.review-card small { margin-top: 2px; color: #8b9995; font-size: 9px; }
+.review-card small { margin-top: 2px; color: #52635d; font-size: 9px; }
 
 .social-section { padding-block: 95px; overflow: hidden; background: white; }
 .social-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; align-items: center; }
 .social-intro h2 { margin-top: 13px; font-family: var(--travel-heading-font); font-size: 48px; font-weight: 400; line-height: 1.03; }
-.social-intro p { margin-top: 18px; color: #6d7d79; font-size: 12px; line-height: 1.6; }
+.social-intro p { margin-top: 18px; color: #52635d; font-size: 12px; line-height: 1.6; }
 .social-reel-controls { display: flex; gap: 6px; }
 .social-reel-controls button {
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
@@ -1004,7 +1008,7 @@
 .faq-heading { margin: 0 auto 39px; max-width: 590px; text-align: center; }
 .faq-heading .kicker { justify-content: center; }
 .faq-heading h2 { margin-top: 10px; font-family: var(--travel-heading-font); font-size: 48px; font-weight: 400; }
-.faq-heading p { margin-top: 10px; color: #7b8a86; font-size: 12px; }
+.faq-heading p { margin-top: 10px; color: #52635d; font-size: 12px; }
 .faq-list { max-width: 890px; margin: auto; display: flex; flex-direction: column; gap: 10px; }
 .faq-item { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: #fff; transition: background .2s, border-color .2s; }
 .faq-item > button { width: 100%; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--ink); text-align: left; font-size: 13px; font-weight: 700; }
@@ -1019,10 +1023,10 @@
 .directory-section { background: #edf3f3; }
 .directory-section .section { display: grid; grid-template-columns: 290px 1fr; gap: 70px; }
 .directory-copy h2 { margin-top: 11px; font-family: var(--travel-heading-font); font-size: 43px; font-weight: 400; line-height: 1.05; }
-.directory-copy p { margin-top: 17px; color: #687a76; font-size: 11px; line-height: 1.65; }
+.directory-copy p { margin-top: 17px; color: #52635d; font-size: 11px; line-height: 1.65; }
 .directory-browser { display: grid; grid-template-columns: 180px 1fr; gap: 30px; }
 .directory-tabs { display: flex; flex-direction: column; border-right: 1px solid #cbd9d7; }
-.directory-tabs button { position: relative; padding: 14px 20px 14px 0; display: flex; align-items: center; justify-content: space-between; color: #657773; text-align: left; font-size: 11px; font-weight: 700; }
+.directory-tabs button { position: relative; padding: 14px 20px 14px 0; display: flex; align-items: center; justify-content: space-between; color: #52635d; text-align: left; font-size: 11px; font-weight: 700; }
 .directory-tabs button:after { content: ''; position: absolute; right: -1px; inset-block: 8px; width: 2px; background: transparent; }
 .directory-tabs button.active { color: var(--forest); }
 .directory-tabs button.active:after { background: var(--coral); }
@@ -1856,7 +1860,7 @@ footer { padding-top: 115px; background: var(--forest-dark); color: #c5d6d2; }
   gap: 8px;
   padding: 13px 26px;
   border-radius: 9999px;
-  background: #d84935;
+  background: #bd3b2b;
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -1949,7 +1953,7 @@ footer { padding-top: 115px; background: var(--forest-dark); color: #c5d6d2; }
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #d84935;
+  background: #bd3b2b;
   color: #ffffff;
   display: flex;
   align-items: center;

@@ -70,14 +70,12 @@ export function DashboardTab({
           <div className="text-2xl font-bold text-slate-900 mt-2 tracking-tight tabular-nums font-inter-tight">
             ₹{totalRevenue.toLocaleString('en-IN')}
           </div>
-          <div className="text-xs text-emerald-600 mt-2 flex items-center gap-1 font-medium">
-            <Icon name="trendingUp" size={14} /> +28.4% monthly growth
-          </div>
+          <div className="text-xs text-slate-600 mt-2">Recorded estimates for confirmed and completed bookings</div>
         </div>
 
         <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Active Bookings</span>
+            <span>Quote Requests &amp; Bookings</span>
             <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600">
               <Icon name="calendar" size={16} />
             </div>
@@ -92,7 +90,7 @@ export function DashboardTab({
 
         <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Custom Trip Leads</span>
+            <span>Customer Inquiries</span>
             <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600">
               <Icon name="messageSquare" size={16} />
             </div>
@@ -116,7 +114,7 @@ export function DashboardTab({
             {destinationsCount} active
           </div>
           <div className="text-xs text-slate-500 mt-2">
-            Rajasthan Fort Arch shape featured
+            Published destination listings
           </div>
         </div>
       </div>

@@ -1,24 +1,20 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Currency, InstagramReelItem, RouteName } from './types/travel'
-import { allPackages, heroSlides, instagramReels, nationalDestinations } from './data/travelData'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Currency, InstagramReelItem, PackageCategory, RouteName, TravelSearch } from './types/travel'
+import { allPackages, heroSlides, nationalDestinations } from './data/travelData'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { Icon } from './components/Icon'
 import { shouldPlaySignatureIntro, SignatureLogoIntro } from './components/SignatureLogo'
 
 // Modals & Drawers
-import { AuthModal } from './components/Modals/AuthModal'
 import { SavedTripsDrawer } from './components/Modals/SavedTripsDrawer'
 import { CurrencyModal } from './components/Modals/CurrencyModal'
-import { LiveChatDrawer } from './components/Modals/LiveChatDrawer'
 import { StoryViewerModal } from './components/Modals/StoryViewerModal'
 import { TripInquiry, type InquiryContext } from './components/TripInquiry'
 
 // Pages
 import { HomePage } from './pages/HomePage'
 import { PackagesPage } from './pages/PackagesPage'
-import { PackageDetailPage } from './pages/PackageDetailPage'
-import { DestinationPage } from './pages/DestinationPage'
 import { StaysPage } from './pages/StaysPage'
 import { RoadTripsPage } from './pages/RoadTripsPage'
 import { StoriesPage } from './pages/StoriesPage'
@@ -30,9 +26,25 @@ import { ManageBookingPage } from './pages/ManageBookingPage'
 import { TripRequestPage, type TripRequestIntent } from './pages/TripRequestPage'
 import { LegalPage } from './pages/LegalPage'
 import { useDynamicStore } from './services/dataStore'
+import { doesPackageMatchDestination, getPackageCategory, getPackageLowestPrice } from './components/PackageCategoryCards'
+
+function readSavedTrips(): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem('crazy-tours-saved') ?? '[]')
+    return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
 
 const AdminPage = React.lazy(() =>
   import('./pages/AdminPage').then((module) => ({ default: module.AdminPage }))
+)
+const PackageDetailPage = React.lazy(() =>
+  import('./pages/PackageDetailPage').then((module) => ({ default: module.PackageDetailPage }))
+)
+const DestinationPage = React.lazy(() =>
+  import('./pages/DestinationPage').then((module) => ({ default: module.DestinationPage }))
 )
 
 function normalizeRoute(raw: string): RouteName {
@@ -62,23 +74,23 @@ export default function App() {
   const finishIntro = useCallback(() => setIntroStage('done'), [])
   const showIntro = route === 'home' && introStage !== 'done'
   const introPlaying = showIntro && introStage === 'pending'
-  const [saved, setSaved] = useState<string[]>([])
+  const [saved, setSaved] = useState(readSavedTrips)
   const [currency, setCurrency] = useState<Currency>('INR')
-  const [user, setUser] = useState<{ name: string; email: string } | null>(null)
   const [toastMessage, setToastMessage] = useState<string>('')
+  const toastTimer = useRef<number | undefined>(undefined)
 
   // Modals state
-  const [authModalOpen, setAuthModalOpen] = useState(false)
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false)
   const [currencyModalOpen, setCurrencyModalOpen] = useState(false)
-  const [liveChatOpen, setLiveChatOpen] = useState(false)
   const [storyViewerOpen, setStoryViewerOpen] = useState(false)
   const [activeStory, setActiveStory] = useState<any>(null)
   const [activeReelIndex, setActiveReelIndex] = useState(0)
   const [activeStoryReels, setActiveStoryReels] = useState<InstagramReelItem[] | null>(null)
+  const [homeSearchVisible, setHomeSearchVisible] = useState(true)
   const catalogPackages = store.packagesLoaded || store.isLoading ? store.packages : allPackages
   const catalogDestinations = store.destinationsLoaded || store.isLoading ? store.destinations : nationalDestinations
-  const catalogReels = store.reels.length > 0 ? store.reels : instagramReels
+  const catalogReels = store.reels
+  const travelSearch = window.history.state?.travelSearch as TravelSearch | undefined
   const packageId = route.startsWith('package/') ? route.slice(8) : undefined
   const rawDestinationId = route.startsWith('destination/') ? route.slice(12) : undefined
   const destinationId = rawDestinationId === 'himachal' ? 'manali' : rawDestinationId
@@ -98,7 +110,11 @@ export default function App() {
           contactPhone: routePackage.contactPhone,
         }
       : { page: route, title: route === 'packages' ? 'Holidays & Packages' : undefined, heading: route === 'packages' ? 'Find your holiday package' : 'Where would you like to travel?', description: route === 'packages' ? 'Share your destination and travel dates so we can suggest matching packages.' : 'Tell us where and when you’d like to travel for a tailored itinerary.' }
-  const otherPanelOpen = authModalOpen || savedDrawerOpen || currencyModalOpen || liveChatOpen || storyViewerOpen
+  const otherPanelOpen = savedDrawerOpen || currencyModalOpen || storyViewerOpen
+
+  useEffect(() => {
+    try { localStorage.setItem('crazy-tours-saved', JSON.stringify(saved)) } catch { /* Storage can be disabled. */ }
+  }, [saved])
 
   // Sync hash changes
   useEffect(() => {
@@ -111,14 +127,20 @@ export default function App() {
   }, [])
 
   const navigate = (next: RouteName) => {
-    window.location.hash = next === 'home' ? '/' : `/${next}`
+    const hash = next === 'home' ? '#/' : `#/${next}`
+    if (travelSearch && (next.startsWith('package/') || (route === 'trip-request' && next === tripRequest?.returnTo))) {
+      window.history.pushState({ travelSearch }, '', hash)
+    } else {
+      window.location.hash = hash
+    }
     setRoute(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const showToast = (msg: string) => {
+    window.clearTimeout(toastTimer.current)
     setToastMessage(msg)
-    window.setTimeout(() => setToastMessage(''), 4500)
+    toastTimer.current = window.setTimeout(() => setToastMessage(''), 4500)
   }
 
   const toggleSaved = (id: string) => {
@@ -126,23 +148,47 @@ export default function App() {
   }
 
   const openRequestRoute = (next: 'trip-request' | 'manage-booking', state: object) => {
-    window.history.pushState(state, '', `#/${next}`)
+    window.history.pushState({ ...state, travelSearch }, '', `#/${next}`)
     setRoute(next)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
-  const handleOpenBooking = (title: string, price: number) => {
-    const pkg = routePackage?.title === title
-      ? routePackage
-      : catalogPackages.find((item) => item.title === title && item.priceNum === price)
+  const searchTrips = (criteria: TravelSearch) => {
+    window.history.pushState({ travelSearch: criteria }, '', '#/packages')
+    setRoute('packages')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  const customizeTrip = (category?: PackageCategory) => {
+    const ordered = catalogDestinations.filter(({ slug }) => slug === 'manali')
+      .concat(catalogDestinations.filter(({ slug }) => slug !== 'manali'))
+    const matching = category ? ordered.find((destination) =>
+      (category !== 'Adventure' || destination.adventureEnabled) &&
+      catalogPackages.some((pkg) => getPackageCategory(pkg) === category && doesPackageMatchDestination(pkg, destination)),
+    ) : undefined
+    const target = matching ?? ordered[0]
+    if (!target) {
+      navigate('packages')
+      return
+    }
+    const next: RouteName = `destination/${target.slug}`
+    window.history.pushState({ focusPackages: true, packageCategory: matching ? category : undefined }, '', '#/' + next)
+    setRoute(next)
+  }
+
+  const handleOpenBooking = (title: string, price: number, selectedPackageId?: string) => {
+    const pkg = selectedPackageId
+      ? catalogPackages.find((item) => item.id === selectedPackageId)
+      : undefined
     const request: TripRequestIntent = {
       entryId: crypto.randomUUID(),
       title,
       price,
       returnTo: route,
-      perTraveller: !!pkg,
+      priceUnit: pkg ? getPackageLowestPrice(pkg).perUnit : undefined,
       image: pkg?.image ?? routeDestination?.image,
       detail: pkg?.duration ?? routeDestination?.city,
+      travelSearch,
     }
     setSavedDrawerOpen(false)
     openRequestRoute('trip-request', { tripRequest: request })
@@ -184,6 +230,7 @@ export default function App() {
       return (
         <PackagesPage
           packages={catalogPackages}
+          search={travelSearch}
           navigate={navigate}
           onBook={handleOpenBooking}
           saved={saved}
@@ -202,7 +249,7 @@ export default function App() {
           destinations={catalogDestinations}
           reels={catalogReels}
           navigate={navigate}
-          onBook={handleOpenBooking}
+          onBook={(title, price) => handleOpenBooking(title, price, pkg.id)}
           onOpenStory={handleOpenStory}
           saved={saved.includes(pkg.id)}
           onToggleSave={() => toggleSaved(pkg.id)}
@@ -216,7 +263,10 @@ export default function App() {
       const dest = routeDestination
       return (
         <DestinationPage
+          key={route}
           destination={dest}
+          initialCategory={window.history.state?.packageCategory}
+          focusPackages={window.history.state?.focusPackages}
           packages={catalogPackages}
           reels={catalogReels}
           navigate={navigate}
@@ -234,7 +284,7 @@ export default function App() {
     }
 
     if (route === 'road-trips') {
-      return <RoadTripsPage navigate={navigate} onBook={handleOpenBooking} currency={currency} />
+      return <RoadTripsPage navigate={navigate} onBook={handleOpenBooking} />
     }
 
     if (route === 'stories') {
@@ -256,11 +306,11 @@ export default function App() {
     }
 
     if (route === 'contact') {
-      return <ContactPage navigate={navigate} onToast={showToast} />
+      return <ContactPage />
     }
 
     if (route === 'help') {
-      return <HelpPage navigate={navigate} onToast={showToast} />
+      return <HelpPage />
     }
 
     if (route === 'manage-booking') {
@@ -278,6 +328,9 @@ export default function App() {
     // Default fallback to home
     return (
       <HomePage
+        onSearch={searchTrips}
+        onSearchVisibilityChange={setHomeSearchVisible}
+        onCustomize={customizeTrip}
         navigate={navigate}
         saved={saved}
         onToggleSave={toggleSaved}
@@ -332,17 +385,19 @@ export default function App() {
         navigate={navigate}
         savedCount={saved.length}
         onOpenSaved={() => setSavedDrawerOpen(true)}
-        onOpenAuth={() => setAuthModalOpen(true)}
         onOpenCurrency={() => setCurrencyModalOpen(true)}
         currentCurrency={currency}
-        user={user}
       />
 
       {/* Main Routed Page Content */}
-      <div className="flex-1">{renderCurrentPage()}</div>
+      <div className="flex-1">
+        <React.Suspense fallback={<p role="status" className="shell py-16">Loading journey…</p>}>
+          {renderCurrentPage()}
+        </React.Suspense>
+      </div>
 
       {/* Global Branded Footer */}
-      <Footer navigate={navigate} onToast={showToast} />
+      <Footer navigate={navigate} />
 
       {/* High-Quality WhatsApp Live Concierge Button */}
 
@@ -360,16 +415,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Auth / Account Modal */}
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        user={user}
-        onLogin={setUser}
-        onLogout={() => setUser(null)}
-        onToast={showToast}
-      />
-
       {/* Saved Trips Drawer */}
       <SavedTripsDrawer
         isOpen={savedDrawerOpen}
@@ -380,8 +425,8 @@ export default function App() {
           setSaved([])
           showToast('Wishlist cleared.')
         }}
-        destinations={store.destinations}
-        packages={store.packages}
+        destinations={catalogDestinations}
+        packages={catalogPackages}
         navigate={navigate}
         currency={currency}
         onBook={handleOpenBooking}
@@ -393,13 +438,6 @@ export default function App() {
         onClose={() => setCurrencyModalOpen(false)}
         currentCurrency={currency}
         onSelectCurrency={setCurrency}
-        onToast={showToast}
-      />
-
-      {/* Live Concierge Chat Drawer */}
-      <LiveChatDrawer
-        isOpen={liveChatOpen}
-        onClose={() => setLiveChatOpen(false)}
         onToast={showToast}
       />
 
@@ -418,6 +456,7 @@ export default function App() {
 
       {route !== 'trip-request' && route !== 'manage-booking' && (
         <TripInquiry key={route} context={inquiryContext} paused={otherPanelOpen}
+          hideMobileLauncher={route === 'home' && homeSearchVisible}
           destinations={store.destinations} />
       )}
     </div>

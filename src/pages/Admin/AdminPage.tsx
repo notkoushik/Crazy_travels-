@@ -85,7 +85,7 @@ function AdminDashboardContent({
   const [bookingFilter, setBookingFilter] = useState<string>('ALL')
 
   // Computed statistics
-  const totalRevenue = store.bookings.reduce((sum, b) => sum + (b.totalPrice || 0), 0)
+  const totalRevenue = store.stats.totalRevenueINR
   const confirmedBookingsCount = store.bookings.filter(
     (b) => b.status === 'Confirmed' || b.status === 'Voucher Issued'
   ).length
@@ -174,7 +174,7 @@ function AdminDashboardContent({
       title: 'Summer Palace Retreat',
       discountText: '15% Off Heritage Bookings',
       tag: 'Limited Time',
-      validTill: '31 Aug 2026',
+      validTill: '',
       description: 'Exclusive seasonal concession for couples and family departures.',
       minBooking: 'Min. Booking ₹40,000',
       image:
@@ -216,14 +216,8 @@ function AdminDashboardContent({
   }
 
   const handleResetData = async () => {
-    if (
-      window.confirm(
-        'Reload and sync all destinations, packages, stays, bookings and inquiries directly from PostgreSQL 18?'
-      )
-    ) {
-      await store.refresh()
-      onToast('Synced latest data from PostgreSQL 18.')
-    }
+    const updated = await store.refresh()
+    if (!updated.isDatabaseConnected) throw new Error('The database is unavailable.')
   }
 
   const renderInventoryEditor = () => {
@@ -350,7 +344,7 @@ function AdminDashboardContent({
 
           {activeTab === 'offers' && (
             <OffersTab
-              offers={store.offers}
+              offers={store.adminOffers}
               onAddNewOffer={handleOpenNewOffer}
               onEditOffer={(offer) => {
                 setEditingOffer(offer)
@@ -395,8 +389,9 @@ function AdminDashboardContent({
               staysCount={store.stays.length}
               bookingsCount={store.bookings.length}
               inquiriesCount={store.inquiries.length}
-              offersCount={store.offers.length}
+              offersCount={store.adminOffers.length}
               onRefresh={handleResetData}
+              lastSyncedAt={store.lastSyncedAt}
             />
           )}
         </main>
@@ -435,16 +430,22 @@ function AdminDashboardContent({
 
 export function AdminPage({ route, navigate, onToast }: AdminPageProps) {
   const store = useDynamicStore()
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => store.isAdminAuthenticated())
+  const [authenticated, setIsAuthenticated] = useState<boolean>(() => store.isAdminAuthenticated())
+  const isAuthenticated = authenticated && store.isAdminAuthenticated()
 
-  // Synchronize admin customer data on authentication
   useEffect(() => {
-    if (isAuthenticated) {
-      store.fetchAdminData().catch((err) => {
-        console.warn('Initial admin data hydration:', err)
-      })
+    if (!isAuthenticated) return
+    const sync = () => {
+      store.fetchAdminData().catch((err) => console.warn('Admin data sync:', err.message))
     }
-  }, [isAuthenticated])
+    sync()
+    window.addEventListener('focus', sync)
+    const refresh = window.setInterval(sync, 30_000)
+    return () => {
+      window.removeEventListener('focus', sync)
+      window.clearInterval(refresh)
+    }
+  }, [isAuthenticated, route])
 
   // If not authenticated, render secure Authorization Gate
   if (!isAuthenticated) {

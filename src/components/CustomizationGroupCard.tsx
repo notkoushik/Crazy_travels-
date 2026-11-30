@@ -51,21 +51,9 @@ export function CustomizationGroupCard({
     }
   }, [slideCount, isPaused, staggerOffsetMs])
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      onSelect(card.travelStyle)
-    }
-  }
-
   return (
     <article
-      role="button"
-      tabIndex={0}
       className={`custom-group-card ${variant}`}
-      aria-label={`${card.title} — ${card.subtitle}`}
-      onClick={() => onSelect(card.travelStyle)}
-      onKeyDown={handleKeyDown}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
@@ -86,27 +74,26 @@ export function CustomizationGroupCard({
 
       <div className="custom-group-scrim" aria-hidden="true" />
 
+      <button type="button" aria-label={'Explore ' + card.title} onClick={() => onSelect(card.travelStyle)}
+        className="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white" />
+
       {/* Top Row: Frosted Badge + Minimal Carousel Dots */}
-      <div className="custom-group-top">
+      <div className="custom-group-top pointer-events-none z-20">
         <span className="custom-group-pill">
           {card.icon}
           <span>{card.badge}</span>
         </span>
 
         {slideCount > 1 && (
-          <div className="custom-group-dots" role="tablist" aria-label={`${card.title} photo switcher`}>
+          <div className="custom-group-dots pointer-events-auto" role="group" aria-label={`${card.title} photo switcher`}>
             {card.images.map((src, idx) => (
               <button
                 key={src}
                 type="button"
-                role="tab"
-                aria-selected={idx === activeIndex}
+                aria-pressed={idx === activeIndex}
                 aria-label={`Show photo ${idx + 1} of ${slideCount} for ${card.title}`}
                 className={`custom-group-dot ${idx === activeIndex ? 'active' : ''}`}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  setActiveIndex(idx)
-                }}
+                onClick={() => setActiveIndex(idx)}
               />
             ))}
           </div>
@@ -114,7 +101,7 @@ export function CustomizationGroupCard({
       </div>
 
       {/* Bottom Copy & Peach Circular Arrow */}
-      <div className="custom-group-footer">
+      <div className="custom-group-footer pointer-events-none z-20">
         <div className="custom-group-copy">
           <h3>{card.title}</h3>
           <p>{card.subtitle}</p>

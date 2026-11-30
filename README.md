@@ -1,92 +1,56 @@
-# Crazy Tours Travel ✈️
+﻿# Crazy Tours Travel
 
-> **Enterprise Travel Management & Handcrafted Indian Journeys**  
-> A high-performance, modern fullstack travel experience built with **React 19**, **Vite**, **Tailwind CSS v4**, **Node.js/Express**, and **PostgreSQL (Supabase)**.
+Travel storefront and operations console built with React, Express, and PostgreSQL. Customers can browse the catalog, save trips on their device, request a private quote, and track a request using its reference and the full phone number they supplied. Staff publish catalog changes and follow up on quotes, trip inquiries, callbacks, and support tickets.
 
----
+## Run locally
 
-## 🌟 Key Features
+Use Node 22.12 or later and a running local PostgreSQL server. On PowerShell, use `npm.cmd` in place of `npm` if script execution is restricted.
 
-### 1. Signature Homepage Intro
-- A 2.3-second SVG flight traces the CT monogram, morphs the airplane into the logo's arrowhead, and reveals the Crazy Tours Travel wordmark.
-- The intro plays before the homepage hero once per browser tab session. Visitors who prefer reduced motion go straight to the homepage.
+1. Run `npm ci`.
+2. Create a local PostgreSQL database named `crazy_tours_db`, for example with `createdb -h 127.0.0.1 -U postgres crazy_tours_db`. Use your local role and password.
+3. Copy `.env.example` to `.env.development.local` and fill in the local database credentials. Generate a unique admin passphrase of at least 16 characters and a separate signing secret of at least 32 characters. Keep this file out of version control. The local scripts read this file explicitly and require `DATABASE_URL` to be unset for setup.
+4. Run `npm run setup:local`. This creates the schema and imports the repository catalog, including the 18 brochure packages, destinations, stays, reels, and Storefront Studio defaults. Setup preserves existing catalog edits and creates no sample customer records.
+5. In one terminal run `npm run server`. In a second terminal run `npm run dev -- --port 8443 --strictPort` if the preview is not already running. The API listens on `127.0.0.1:5000`. Open [the storefront](http://127.0.0.1:8443/) or [the admin console](http://127.0.0.1:8443/#/admin). Sign in using the admin passphrase from the local environment file.
 
-### 2. Deep 18-Dimension Tourism Logistics & Cultural Explorer
-- Comprehensive destination profiles beyond simple photos:
-  - **Transport Logistics**: Nearest Airport with IATA code & distance, Nearest Railway Junction.
-  - **Weather & Season**: Recommended stay duration, peak travel months, average temperatures.
-  - **Permits & Regulations**: Inner Line Permits (ILP), Protected Area Permits (PAP), border advisories.
-  - **Culture & Clothing**: Seasonal attire guides, cultural modesty notes, regional culinary specialties.
-  - **Connectivity**: Live cellular network coverage (Jio, Airtel 5G availability).
+The portal is available directly at `/#/admin`. If the page loads with fixture catalog entries but submissions fail, verify that [the local API health check](http://127.0.0.1:8443/api/health) returns `{"status":"online"}` and that PostgreSQL and the API are running.
 
-### 3. Native Google Maps & Rating Integration (100% Free / Zero API Cost)
-- Real Google Maps review badges (e.g. `4.9 ★ (1,420 Google Reviews)`).
-- Direct Google Maps deep-links for instant navigation and verified location view.
+## Operations handoff
 
-### 4. Admin Operations Console
-- Executive analytics dashboard with real-time PostgreSQL metrics.
-- Destinations management with fort-arch image cards and live preview.
-- Tour Packages, Stays & Havelis inventory.
-- Booking & Voucher pipeline management.
-- Custom Trip Inquiry CRM with status workflow (`New`, `Contacted`, `Quote Sent`, `Closed`).
+| Admin section | Customer effect |
+| --- | --- |
+| Destinations, Packages, Stays | Published listing edits appear on the corresponding customer pages. Add photos or a brochure before saving. A package can route WhatsApp to its specialist. |
+| Offers | Customers see active offers. Use an ISO expiry date such as `2027-12-31` for automatic expiration and `Year-Round` or seasonal terms for recurring offers. Staff can still review expired records. |
+| Reels | Published video, poster, review details, and rating appear in the customer reel viewer. |
+| Storefront Studio | Edit hero copy and media, trending destinations, customization cards and categories, recommended packages, the editorial feature, featured stays, brand pillars, and milestones. Save each module, then refresh the homepage to preview the result. |
+| Bookings & Vouchers | Quote submissions start as Pending and Unpaid. Staff review availability, arrange payment separately, and update booking status. Customers can see the updated status using their reference and full phone number. |
+| Custom Trip CRM | Check this queue for trip inquiries, callback requests, and support tickets. Use the stored source and contact details to follow up and update the status. |
+| Dashboard and Database Sync | Review the current booking and inquiry counts. Database Sync checks the connection and reloads records. |
 
----
+The app records requests in PostgreSQL. Staff follow up through the CRM using the published phone or WhatsApp contact. An order reference is a quote receipt. There is no online payment collection or automated email/SMS delivery. Saved trips are stored in the customer's browser.
 
-## 🛠️ Tech Stack
+Photo and PDF uploads accept files up to 4 MB. Reels support MP4 and WebM. Review customer-facing copy, prices, moderation permissions, and approved media before publishing.
 
-- **Frontend**: React 19, TypeScript, Tailwind CSS v4 (`@tailwindcss/vite`), Vite 8, Inter & Inter Tight typography.
-- **Backend**: Node.js, Express 5, Multer, `pg` (node-postgres).
-- **Database**: PostgreSQL 15 / 16 (Compatible with Supabase and Neon).
-- **Hosting / Production**: Vercel (Frontend & SPA edge routing), Supabase (Database & Storage).
+## Verification
 
----
+With the API and frontend running against your dedicated local database:
 
-## 🚀 Quick Start (Development)
-
-### 1. Clone the repository
 ```bash
-git clone https://github.com/notkoushik/Crazy_travels-.git
-cd Crazy_travels-
+npm run typecheck
+npm run build
+node ./node_modules/playwright/cli.js install chromium
+npm run test:local
 ```
 
-### 2. Install dependencies
-```bash
-npm install
-```
+The Playwright suite changes local QA fixtures and restores them afterward. It verifies customer and admin flows in separate browser sessions. For a different local preview port set `CT_TEST_URL`. For an existing Chromium executable set `CT_CHROMIUM_PATH`. Use `npm run test:privacy` for the admin access subset.
 
-### 3. Setup Environment
-Copy the example environment file:
-```bash
-cp .env.example .env
-```
-Configure your PostgreSQL credentials or paste your Supabase connection string into `DATABASE_URL`.
+## Supabase and production rollout
 
-### 4. Seed Database (Optional)
-```bash
-node server/seed.js
-node server/migrate_tourism_and_media.js
-```
+Prepare a staging database before switching the live connection. Back up existing tables first and apply reviewed, additive migrations, including the Storefront Studio tables and row-level security on customer records. The older `server/supabase_schema_and_seed.sql` rebuilds tables and is intended only for a disposable database.
 
-### 5. Run the servers
-Start the Express API:
-```bash
-node server/index.js
-```
-In a separate terminal, start the Vite dev server:
-```bash
-npm run dev
-```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Set the production `DATABASE_URL`, `ADMIN_PASSWORD`, and `JWT_SECRET` in the hosting environment. Use a dedicated database role, verify the provider TLS certificate, and verify that Supabase Data API roles have no direct access to booking and inquiry records. Configure production proxy trust and shared rate limiting for login and lookup before publicly exposing them. The build currently disables search indexing through `.figma/make/site.json`. Enable it on the public domain once staging is approved.
 
----
+On staging, repeat the customer submission, staff update, and customer lookup workflow. Confirm host routing, approved catalogs and contact details, large media on the chosen hosting plan, and backup/restore ownership before cutover.
 
-## ☁️ Production Deployment (Vercel + Supabase)
+## License
 
-1. **Database**: Open [Supabase](https://supabase.com), create a new project, go to **SQL Editor**, and run `server/supabase_schema_and_seed.sql`.
-2. **Frontend on Vercel**: Import this GitHub repository into Vercel. Vercel automatically detects the Vite configuration.
-3. **Environment Variables**: Add `DATABASE_URL` in your production environment settings.
-
----
-
-## 📄 License
-Private & Proprietary — © Crazy Tours Travel. All Rights Reserved.
+Private and proprietary. © Crazy Tours Travel.

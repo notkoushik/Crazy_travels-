@@ -10,25 +10,25 @@ import { pool } from './db.js'
 // ==============================================================================
 // DATA PRIVACY & ACCESS CONTROL CONFIGURATION
 // ==============================================================================
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Crazy_2026'
-const JWT_SECRET = process.env.JWT_SECRET || 'crazytours_session_signing_secret_998877_secure_key'
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD
+const JWT_SECRET = process.env.JWT_SECRET
+const adminConfigured = (ADMIN_PASSWORD?.length ?? 0) >= 16 && (JWT_SECRET?.length ?? 0) >= 32
 
 // ==============================================================================
 // IN-MEMORY RATE LIMITING (Anti-scraping, Anti-brute force, Anti-enumeration)
 // ==============================================================================
 const rateLimitStores = new Map()
 
-function createRateLimiter({ windowMs = 15 * 60 * 1000, maxRequests = 10, message }) {
+function createRateLimiter({ windowMs = 15 * 60 * 1000, maxRequests = 10, message, countSuccessful = true }) {
   return (req, res, next) => {
-    const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || req.socket.remoteAddress || 'unknown'
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown'
     const key = `${req.path}:${clientIp}`
     const now = Date.now()
 
     let record = rateLimitStores.get(key)
     if (!record || now > record.resetTime) {
-      record = { count: 1, resetTime: now + windowMs }
+      record = { count: 0, resetTime: now + windowMs }
       rateLimitStores.set(key, record)
-      return next()
     }
 
     record.count += 1
@@ -36,6 +36,11 @@ function createRateLimiter({ windowMs = 15 * 60 * 1000, maxRequests = 10, messag
       return res.status(429).json({
         error: 'Too Many Requests',
         message: message || 'Request limit exceeded. Please wait a few moments before trying again.',
+      })
+    }
+    if (!countSuccessful) {
+      res.once('finish', () => {
+        if (res.statusCode < 400 && rateLimitStores.get(key) === record) record.count -= 1
       })
     }
     next()
@@ -54,6 +59,7 @@ setInterval(() => {
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   maxRequests: 5,
+  countSuccessful: false,
   message: 'Too many admin authorization attempts. IP temporarily throttled for 15 minutes.',
 })
 
@@ -86,18 +92,18 @@ function generateAdminToken() {
 }
 
 function verifyAdminToken(token) {
-  if (!token || typeof token !== 'string') return null
+  if (!adminConfigured || typeof token !== 'string' || token.length > 1024) return null
   const parts = token.split('.')
   if (parts.length !== 3) return null
   const [header, payload, signature] = parts
   const expectedSig = crypto.createHmac('sha256', JWT_SECRET).update(`${header}.${payload}`).digest('base64url')
 
-  if (signature.length !== expectedSig.length) return null
+  if (!/^[A-Za-z0-9_-]{43}$/.test(signature)) return null
   if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) return null
 
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
-    if (data.exp && data.exp < Math.floor(Date.now() / 1000)) {
+    if (data?.role !== 'admin' || !Number.isInteger(data.exp) || data.exp <= Math.floor(Date.now() / 1000)) {
       return null
     }
     return data
@@ -126,33 +132,33 @@ function requireAdminAuth(req, res, next) {
   }
 
   req.adminUser = decoded
+  res.set('Cache-Control', 'no-store')
   next()
 }
 
 // ==============================================================================
 // PII MASKING & DATA SANITIZATION UTILITIES
 // ==============================================================================
-function maskEmail(email) {
-  if (!email || typeof email !== 'string' || !email.includes('@')) return '***@***.com'
-  const [local, domain] = email.split('@')
-  if (local.length <= 2) return `${local[0] || '*'}***@${domain}`
-  const visiblePrefix = local.slice(0, 2)
-  const visibleSuffix = local.slice(-1)
-  return `${visiblePrefix}****${visibleSuffix}@${domain}`
-}
-
-function maskPhone(phone) {
-  if (!phone || typeof phone !== 'string') return '+91 **********'
-  const digits = phone.replace(/\D/g, '')
-  if (digits.length < 4) return '******'
-  const last4 = digits.slice(-4)
-  return `+91 ******${last4}`
+function normalizeBookingPhone(phone) {
+  const digits = typeof phone === 'string' ? phone.replace(/\D/g, '') : ''
+  if (typeof phone === 'string' && /^\s*(?:\+|00)/.test(phone)) {
+    const international = digits.replace(/^00/, '')
+    return /^[1-9]\d{7,14}$/.test(international) ? international : ''
+  }
+  if (digits.length === 10) return '91' + digits
+  if (digits.length === 11 && digits.startsWith('0')) return '91' + digits.slice(1)
+  return /^[1-9]\d{10,14}$/.test(digits) ? digits : ''
 }
 
 function sanitizeText(str) {
   if (typeof str !== 'string') return ''
   return str.replace(/<[^>]*>?/gm, '').trim()
 }
+
+const localToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+const bookingStatuses = new Set(['Pending', 'Confirmed', 'Voucher Issued', 'Completed', 'Cancelled'])
+const paymentStatuses = new Set(['Unpaid', 'Deposit Paid', 'Fully Paid', 'Refunded'])
+const inquiryStatuses = new Set(['New', 'Contacted', 'Quoted', 'Converted', 'Closed'])
 
 const app = express()
 
@@ -175,15 +181,11 @@ registerStorefrontRoutes(app, pool, requireAdminAuth)
 // Health check
 app.get('/api/health', async (req, res) => {
   try {
-    const result = await pool.query('SELECT NOW() as current_time, current_database() as db')
-    res.json({
-      status: 'online',
-      database: 'PostgreSQL 18',
-      dbName: result.rows[0].db,
-      timestamp: result.rows[0].current_time,
-    })
+    await pool.query('SELECT 1')
+    res.json({ status: 'online' })
   } catch (err) {
-    res.status(500).json({ status: 'error', message: err.message })
+    console.error('Database health check failed:', err.code)
+    res.status(503).json({ status: 'unavailable' })
   }
 })
 
@@ -192,6 +194,7 @@ app.get('/api/health', async (req, res) => {
 // ========================================================
 app.post('/api/admin/login', loginLimiter, (req, res) => {
   try {
+    if (!adminConfigured) return res.status(503).json({ error: 'Admin sign-in is unavailable. Contact the site administrator.' })
     const { password } = req.body || {}
     if (!password || typeof password !== 'string') {
       return res.status(400).json({ error: 'Admin passphrase is required' })
@@ -207,7 +210,7 @@ app.post('/api/admin/login', loginLimiter, (req, res) => {
     if (!isMatch) {
       return res.status(401).json({
         error: 'Invalid Credentials',
-        message: 'Incorrect admin authorization key. Attempt logged for security monitoring.',
+        message: 'Incorrect admin passphrase.',
       })
     }
 
@@ -226,6 +229,9 @@ app.get('/api/admin/verify', requireAdminAuth, (req, res) => {
   res.json({
     success: true,
     authenticated: true,
+    localDatabase: !process.env.DATABASE_URL &&
+      ['localhost', '127.0.0.1'].includes(process.env.PGHOST || 'localhost') &&
+      (process.env.PGDATABASE || 'crazy_tours_db') === 'crazy_tours_db',
     user: req.adminUser,
   })
 })
@@ -244,12 +250,12 @@ app.post('/api/bookings/lookup', lookupLimiter, async (req, res) => {
     }
 
     const cleanInputId = String(bookingId).trim().toUpperCase()
-    const cleanInputPhone = String(phone).replace(/\D/g, '').replace(/^91/, '').replace(/^0/, '')
+    const cleanInputPhone = normalizeBookingPhone(phone)
 
-    if (cleanInputPhone.length < 6) {
+    if (!cleanInputPhone) {
       return res.status(400).json({
         error: 'Invalid Phone Number',
-        message: 'Please provide a valid registered contact number (at least 6 digits).',
+        message: 'Enter the full registered phone number, including the country code for numbers outside India.',
       })
     }
 
@@ -266,18 +272,14 @@ app.post('/api/bookings/lookup', lookupLimiter, async (req, res) => {
     }
 
     const booking = rows[0]
-    const dbPhone = String(booking.customer_phone || '').replace(/\D/g, '').replace(/^91/, '').replace(/^0/, '')
-
-    // Dual-factor verification: Compare phone digits
-    const isMatch = dbPhone.endsWith(cleanInputPhone) || cleanInputPhone.endsWith(dbPhone)
-    if (!isMatch) {
+    if (normalizeBookingPhone(booking.customer_phone) !== cleanInputPhone) {
       return res.status(404).json({
         error: 'Not Found',
         message: 'No matching reservation found for the provided Booking Reference and Phone number.',
       })
     }
 
-    // Return strictly this customer's booking with privacy-masked PII
+    res.set('Cache-Control', 'no-store')
     res.json({
       success: true,
       booking: {
@@ -287,11 +289,6 @@ app.post('/api/bookings/lookup', lookupLimiter, async (req, res) => {
         adults: booking.adults,
         children: booking.children,
         hotelType: booking.hotel_type,
-        customerName: booking.customer_name,
-        customerEmailMasked: maskEmail(booking.customer_email),
-        customerPhoneMasked: maskPhone(booking.customer_phone),
-        specialRequests: booking.special_requests,
-        totalPrice: booking.total_price,
         status: booking.status,
         paymentStatus: booking.payment_status,
         submittedAt: booking.submitted_at,
@@ -569,6 +566,7 @@ app.get('/api/packages', async (req, res) => {
       itinerary: parseJsonField(r.itinerary, []),
       theme: r.theme,
       featured: r.featured,
+      homeSpotlightOrder: r.home_spotlight_order ?? 0,
       googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
       googleReviewsCount: r.google_reviews_count ?? undefined,
       googleMapsUrl: r.google_maps_url ?? undefined,
@@ -754,14 +752,26 @@ app.post('/api/bookings', publicSubmissionLimiter, async (req, res) => {
     const packageName = sanitizeText(b.packageName)
     const travelDate = sanitizeText(b.travelDate)
     const hotelType = sanitizeText(b.hotelType) || 'Standard'
-    const totalPrice = parseInt(b.totalPrice) || 0
+    const totalPrice = b.totalPrice ?? 0
+    const adults = b.adults ?? 1
+    const children = b.children ?? 0
 
-    if (!customerName || !customerPhone) {
-      return res.status(400).json({ error: 'Customer name and phone number are required.' })
+    if (!customerName || !normalizeBookingPhone(customerPhone) || !packageName) {
+      return res.status(400).json({ error: 'Enter a name, a valid full phone number, and the journey you want to book.' })
+    }
+    if (!/^[A-Z0-9-]{1,60}$/.test(bookingId) || packageName.length > 255 ||
+        customerName.length > 255 || customerEmail.length > 255 || customerPhone.length > 60 ||
+        specialRequests.length > 1500 || !['Standard', 'Deluxe', 'Luxury 5-Star', 'Flexible'].includes(hotelType)) {
+      return res.status(400).json({ error: 'Some booking details are invalid or too long.' })
+    }
+    if (!Number.isInteger(adults) || adults < 1 || adults > 99 || !Number.isInteger(children) || children < 0 || children > 99 ||
+        !Number.isInteger(totalPrice) || totalPrice < 0 || totalPrice > 2_147_483_647 ||
+        (travelDate && (!isTravelDate(travelDate) || travelDate < localToday()))) {
+      return res.status(400).json({ error: 'Check the travel date, price estimate, and traveller counts.' })
     }
 
     const details = [
-      bookingId, packageName, travelDate, parseInt(b.adults) || 1, parseInt(b.children) || 0,
+      bookingId, packageName, travelDate, adults, children,
       hotelType, customerName, customerEmail, customerPhone, specialRequests, totalPrice,
     ]
     const inserted = await pool.query(
@@ -790,14 +800,18 @@ app.patch('/api/bookings/:bookingId/status', requireAdminAuth, async (req, res) 
   try {
     const { bookingId } = req.params
     const { status, paymentStatus } = req.body
+    if ((!status && !paymentStatus) || (status && !bookingStatuses.has(status)) || (paymentStatus && !paymentStatuses.has(paymentStatus))) {
+      return res.status(400).json({ error: 'Choose a valid booking or payment status.' })
+    }
 
-    await pool.query(
+    const result = await pool.query(
       `UPDATE bookings
        SET status = COALESCE($1, status),
            payment_status = COALESCE($2, payment_status)
        WHERE booking_id = $3`,
       [status, paymentStatus, bookingId]
     )
+    if (!result.rowCount) return res.status(404).json({ error: 'Booking not found.' })
     res.json({ success: true, bookingId, status, paymentStatus })
   } catch (err) {
     res.status(500).json({ error: err.message })
@@ -865,7 +879,9 @@ function isTravelDate(value) {
 app.post('/api/inquiries', publicSubmissionLimiter, async (req, res) => {
   try {
     const inq = req.body || {}
-    const id = inq.id || `INQ-${Math.floor(1000 + Math.random() * 9000)}`
+    const tripType = sanitizeText(inq.tripType) || 'Custom Tour'
+    const prefix = tripType === 'Support' ? 'SUP-' : 'INQ-'
+    const id = prefix + crypto.randomBytes(8).toString('hex').toUpperCase()
     const fullName = sanitizeText(inq.fullName)
     const email = sanitizeText(inq.email)
     const phone = sanitizeText(inq.phone)
@@ -873,11 +889,14 @@ app.post('/api/inquiries', publicSubmissionLimiter, async (req, res) => {
     const travelMonth = sanitizeText(inq.travelMonth)
     const travelersCount = sanitizeText(inq.travelersCount)
     const budgetPerPerson = sanitizeText(inq.budgetPerPerson)
-    const tripType = sanitizeText(inq.tripType) || 'Custom Tour'
     const notes = sanitizeText(inq.notes)
 
-    if (!fullName || !phone) {
-      return res.status(400).json({ error: 'Full name and contact number are required.' })
+    if (!fullName || !normalizeBookingPhone(phone)) {
+      return res.status(400).json({ error: 'Enter a name and a valid full phone number.' })
+    }
+    if (fullName.length > 255 || email.length > 255 || phone.length > 60 || preferredDestination.length > 255 ||
+        [travelMonth, travelersCount, budgetPerPerson, tripType].some((value) => value.length > 120) || notes.length > 1500) {
+      return res.status(400).json({ error: 'Some inquiry details are too long.' })
     }
 
     const { travelStart, travelEnd } = inq
@@ -920,14 +939,18 @@ app.patch('/api/inquiries/:id/status', requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params
     const { status, assignedAgent } = req.body
+    if ((status && !inquiryStatuses.has(status)) || (assignedAgent != null && (typeof assignedAgent !== 'string' || assignedAgent.length > 120))) {
+      return res.status(400).json({ error: 'Choose a valid inquiry status and agent name.' })
+    }
 
-    await pool.query(
+    const result = await pool.query(
       `UPDATE inquiries
        SET status = COALESCE($1, status),
            assigned_agent = COALESCE($2, assigned_agent)
        WHERE id = $3`,
       [status, assignedAgent, id]
     )
+    if (!result.rowCount) return res.status(404).json({ error: 'Inquiry not found.' })
     res.json({ success: true, id, status, assignedAgent })
   } catch (err) {
     res.status(500).json({ error: err.message })
@@ -961,6 +984,8 @@ app.get('/api/stays', async (req, res) => {
       rating: Number(r.rating ?? 0),
       image: r.image,
       amenities: typeof r.amenities === 'string' ? JSON.parse(r.amenities) : r.amenities || [],
+      isHomeFeatured: r.is_home_featured ?? true,
+      homeDisplayOrder: r.home_display_order ?? 0,
       description: r.description,
       googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
       googleReviewsCount: r.google_reviews_count ?? undefined,
@@ -1072,9 +1097,21 @@ app.get('/api/stories', async (req, res) => {
 // ========================================================
 // 8. OFFERS & PROMOTIONS
 // ========================================================
-app.get('/api/offers', async (req, res) => {
+const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
+function offerExpiry(label) {
+  if (isTravelDate(label)) return label
+  const legacy = /^(?:valid (?:until|till) )?(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,})\s+(\d{4})$/i.exec(label)
+  if (!legacy) return null
+  const month = months.indexOf(legacy[2].slice(0, 3).toLowerCase()) + 1
+  const date = [legacy[3], String(month).padStart(2, '0'), legacy[1].padStart(2, '0')].join('-')
+  return isTravelDate(date) ? date : null
+}
+
+async function listOffers(req, res) {
   try {
     const { rows } = await pool.query('SELECT * FROM offers ORDER BY id ASC')
+    const today = localToday()
     const formatted = rows.map((r) => ({
       id: r.id,
       code: r.code,
@@ -1082,15 +1119,19 @@ app.get('/api/offers', async (req, res) => {
       discountText: r.discount_text,
       tag: r.tag,
       validTill: r.valid_till,
+      expiresOn: offerExpiry(r.valid_till),
       description: r.description,
       minBooking: r.min_booking,
       image: r.image,
     }))
-    res.json(formatted)
+    res.json(req.adminUser ? formatted : formatted.filter((offer) => !offer.expiresOn || offer.expiresOn >= today))
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
-})
+}
+
+app.get('/api/offers', listOffers)
+app.get('/api/admin/offers', requireAdminAuth, listOffers)
 
 app.post('/api/offers', requireAdminAuth, async (req, res) => {
   try {
@@ -1388,7 +1429,7 @@ app.get('/api/faqs', async (req, res) => {
 // ========================================================
 app.get('/api/stats', requireAdminAuth, async (req, res) => {
   try {
-    const revenueRes = await pool.query('SELECT COALESCE(SUM(total_price), 0) as total FROM bookings')
+    const revenueRes = await pool.query("SELECT COALESCE(SUM(total_price), 0) as total FROM bookings WHERE status IN ('Confirmed', 'Voucher Issued', 'Completed')")
     const bookingsCountRes = await pool.query('SELECT COUNT(*) as count FROM bookings')
     const confirmedCountRes = await pool.query(
       "SELECT COUNT(*) as count FROM bookings WHERE status IN ('Confirmed', 'Voucher Issued')"
@@ -1404,8 +1445,6 @@ app.get('/api/stats', requireAdminAuth, async (req, res) => {
       totalInquiries: parseInt(inquiriesCountRes.rows[0].count) || 0,
       newInquiries: parseInt(newInquiriesRes.rows[0].count) || 0,
       activeDestinations: parseInt(destinationsCountRes.rows[0].count) || 0,
-      activeTravelers: 38,
-      monthlyGrowth: 28.4,
     })
   } catch (err) {
     res.status(500).json({ error: err.message })

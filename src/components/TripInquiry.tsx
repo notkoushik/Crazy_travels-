@@ -14,10 +14,11 @@ export interface InquiryContext {
   contactPhone?: string
 }
 
-export function TripInquiry({ context, paused, destinations }: {
+export function TripInquiry({ context, paused, destinations, hideMobileLauncher = false }: {
   context: InquiryContext
   paused: boolean
   destinations: DestinationItem[]
+  hideMobileLauncher?: boolean
 }) {
   const [ready, setReady] = useState(false)
   const [manual, setManual] = useState(false)
@@ -80,7 +81,7 @@ export function TripInquiry({ context, paused, destinations }: {
   }
 
   return (
-    <div className="inquiry-dock" inert={paused}>
+    <div className="inquiry-dock" inert={paused} data-hide-mobile-launcher={hideMobileLauncher && !open}>
       <button
         ref={launcher}
         type="button"

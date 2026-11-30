@@ -105,7 +105,7 @@ export function OfferModal({
                 required
                 value={offer.validTill}
                 onChange={(e) => onChange({ ...offer, validTill: e.target.value })}
-                placeholder="e.g. 31 Dec 2026"
+                placeholder="YYYY-MM-DD or Year-Round"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
               />
             </div>

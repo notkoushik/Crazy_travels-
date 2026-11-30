@@ -41,7 +41,7 @@ export function WhatsAppFloat({
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={inline ? `Ask ${conciergeLabel} on WhatsApp` : `Chat with ${conciergeLabel} on WhatsApp: ${displayPhone}`}
+        aria-label={inline ? 'Ask a travel expert on WhatsApp' : `Ask a Travel Expert ${displayPhone} on WhatsApp`}
         className={inline
           ? 'flex min-h-12 items-center gap-2.5 rounded-xl border border-[#dce8e1] bg-[#eef5ef] px-3 py-2 text-sm font-semibold text-[#103f36] hover:bg-[#e3efe6]'
           : `relative flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#25D366] to-[#128C7E] hover:from-[#1EBE5D] hover:to-[#075E54] text-white font-bold text-xs sm:text-sm shadow-xl shadow-[#25D366]/35 hover:shadow-2xl hover:shadow-[#25D366]/50 transition-all duration-300 hover:scale-105 active:scale-95 border border-white/25 ${docked ? 'size-12 justify-center sm:w-auto sm:pl-3.5 sm:pr-4' : 'pl-3.5 pr-4 py-2.5'}`}

@@ -141,12 +141,15 @@ export function registerStorefrontRoutes(app, pool, requireAdminAuth) {
   // PUT /api/storefront/brand-pillars (Admin)
   // ========================================================
   app.put('/api/storefront/brand-pillars', requireAdminAuth, async (req, res) => {
+    let client
     try {
+      client = await pool.connect()
+      await client.query('BEGIN')
       const { stageImage, pillars } = req.body
 
       if (Array.isArray(pillars)) {
         for (const p of pillars) {
-          await pool.query(
+          await client.query(
             `UPDATE homepage_brand_pillars
              SET step_number = COALESCE($1, step_number),
                  title = COALESCE($2, title),
@@ -160,12 +163,14 @@ export function registerStorefrontRoutes(app, pool, requireAdminAuth) {
       }
 
       if (stageImage) {
-        await pool.query(`UPDATE homepage_brand_pillars SET stage_image = $1, updated_at = NOW()`, [stageImage])
+        await client.query(`UPDATE homepage_brand_pillars SET stage_image = $1, updated_at = NOW()`, [stageImage])
       }
 
-      const updated = await pool.query('SELECT * FROM homepage_brand_pillars ORDER BY display_order ASC')
+      const updated = await client.query('SELECT * FROM homepage_brand_pillars ORDER BY display_order ASC')
+      await client.query('COMMIT')
       res.json({ success: true, brandPillars: updated.rows })
     } catch (err) {
+      await client?.query('ROLLBACK').catch(() => {})
       res.status(500).json({ error: err.message })
     }
   })
@@ -239,13 +244,16 @@ export function registerStorefrontRoutes(app, pool, requireAdminAuth) {
   // PUT /api/storefront/curated-selection (Admin)
   // ========================================================
   app.put('/api/storefront/curated-selection', requireAdminAuth, async (req, res) => {
+    let client
     try {
+      client = await pool.connect()
+      await client.query('BEGIN')
       const { trendingDestinations, soulfulPackages, featuredStays } = req.body
 
       // 1. Trending destinations order & toggle
       if (Array.isArray(trendingDestinations)) {
         for (const item of trendingDestinations) {
-          await pool.query(
+          await client.query(
             `UPDATE destinations
              SET is_trending = $1, display_order = $2
              WHERE slug = $3`,
@@ -257,7 +265,7 @@ export function registerStorefrontRoutes(app, pool, requireAdminAuth) {
       // 2. Soulful packages order
       if (Array.isArray(soulfulPackages)) {
         for (const item of soulfulPackages) {
-          await pool.query(
+          await client.query(
             `UPDATE packages
              SET featured = $1, home_spotlight_order = $2
              WHERE id = $3`,
@@ -269,7 +277,7 @@ export function registerStorefrontRoutes(app, pool, requireAdminAuth) {
       // 3. Featured stays order
       if (Array.isArray(featuredStays)) {
         for (const item of featuredStays) {
-          await pool.query(
+          await client.query(
             `UPDATE stays
              SET is_home_featured = $1, home_display_order = $2
              WHERE id = $3`,
@@ -278,8 +286,10 @@ export function registerStorefrontRoutes(app, pool, requireAdminAuth) {
         }
       }
 
+      await client.query('COMMIT')
       res.json({ success: true, message: 'Curated storefront selections updated.' })
     } catch (err) {
+      await client?.query('ROLLBACK').catch(() => {})
       res.status(500).json({ error: err.message })
     }
   })

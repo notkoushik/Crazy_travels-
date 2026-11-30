@@ -11,7 +11,7 @@ interface PdfDropzoneProps {
   hint?: string
 }
 
-const MAX_PDF_BYTES = 10 * 1024 * 1024
+const MAX_PDF_BYTES = 4 * 1024 * 1024
 
 export function PdfDropzone({
   value,
@@ -19,7 +19,7 @@ export function PdfDropzone({
   onUploadingChange,
   label = 'Brochure PDF',
   placeholder = 'e.g. /Packages/HONEYMOON MANALI 3D-2N.pdf',
-  hint = 'Upload a PDF brochure from your device (up to 10 MB) or enter a PDF link.',
+  hint = 'Upload a PDF brochure up to 4 MB or enter a PDF link.',
 }: PdfDropzoneProps) {
   const fieldId = useId()
   const fileInput = useRef<HTMLInputElement>(null)
@@ -34,7 +34,7 @@ export function PdfDropzone({
       return
     }
     if (file.size > MAX_PDF_BYTES) {
-      setError('Choose a PDF file that is 10 MB or smaller.')
+      setError('Choose a PDF file that is 4 MB or smaller.')
       return
     }
     setUploading(true)

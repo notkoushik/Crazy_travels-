@@ -5,8 +5,10 @@ import { PhotoGalleryModal } from '../components/PhotoGalleryModal'
 import { catalogPhotoUrls } from '../data/catalogPhotos'
 import { CustomizationGroupCard, type CustomizationGroupCardData } from '../components/CustomizationGroupCard'
 import { heroVideoConfig } from '../data/destinationVideos'
-import { Currency, DestinationItem, InstagramReelItem, PackageItem, RouteName } from '../types/travel'
+import { Currency, DestinationItem, InstagramReelItem, PackageCategory, PackageItem, RouteName, TravelSearch } from '../types/travel'
 import { Icon } from '../components/Icon'
+import { getPackageLowestPrice } from '../components/PackageCategoryCards'
+import { today } from '../components/TravelDatePicker'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
 import { defaultStorefrontConfig, useDynamicStore } from '../services/dataStore'
 import {
@@ -14,15 +16,14 @@ import {
   faqs,
   formatPrice,
   heroSlides,
-  hotelStays,
   allPackages,
-  instagramReels,
-  reviews,
 } from '../data/travelData'
-import socialHimachal from '../assets/wayfare-social-himachal.webp'
 
 interface HomePageProps {
   navigate: (route: RouteName) => void
+  onSearch: (criteria: TravelSearch) => void
+  onSearchVisibilityChange: (visible: boolean) => void
+  onCustomize: (category?: PackageCategory) => void
   saved: string[]
   onToggleSave: (city: string) => void
   onBook: (title: string, price: number) => void
@@ -38,6 +39,7 @@ function HomePackageCard({ trip, currency, navigate, onViewAll }: {
   onViewAll: (title: string, photos: string[]) => void
 }) {
   const photos = catalogPhotoUrls(trip.image, trip.gallery)
+  const { amount, perUnit } = getPackageLowestPrice(trip)
   return (
     <article className="package-card">
       <div className="package-image">
@@ -60,7 +62,7 @@ function HomePackageCard({ trip, currency, navigate, onViewAll }: {
           {trip.reviewCount > 0 && trip.rating > 0 && <span>{trip.rating} ★ ({trip.reviewCount})</span>}
         </div>
         <div className="package-price">
-          <span>From <strong>{formatPrice(trip.priceNum, currency)}</strong> per traveller</span>
+          <span>From <strong>{formatPrice(amount, currency)}</strong> · {perUnit}</span>
           <button type="button" onClick={() => navigate(`package/${trip.id}`)} aria-label={`View ${trip.title}`}>
             <Icon name="arrow" size={18} />
           </button>
@@ -109,8 +111,7 @@ function ReelVideoCard({
     }
   }, [])
 
-  const toggleSound = (e: React.MouseEvent) => {
-    e.stopPropagation()
+  const toggleSound = () => {
     if (!videoRef.current) return
     const nextMuted = !isCardMuted
     videoRef.current.muted = nextMuted
@@ -121,7 +122,6 @@ function ReelVideoCard({
     <article
       ref={cardRef}
       className="social-card relative cursor-pointer group rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 border border-white/10 select-none shrink-0"
-      onClick={() => onOpen(reel, index)}
     >
       <video
         ref={videoRef}
@@ -139,10 +139,10 @@ function ReelVideoCard({
       <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/45 pointer-events-none" />
 
       {/* Top Bar on Card */}
-      <div className="absolute top-3 inset-x-3 flex items-center justify-between z-10">
+      <div className="pointer-events-none absolute top-3 inset-x-3 flex items-center justify-between z-20">
         <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-amber-300 text-[10px] font-bold border border-white/15">
           <Icon name="instagram" size={11} className="text-rose-400" />
-          <span>5.0</span>
+          <span>{Number(reel.rating).toFixed(1)}</span>
           <span className="text-white/70">★ Review</span>
         </span>
 
@@ -150,19 +150,22 @@ function ReelVideoCard({
           type="button"
           onClick={toggleSound}
           aria-label={isCardMuted ? 'Unmute preview' : 'Mute preview'}
-          className="w-7 h-7 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center transition-transform hover:scale-110 border border-white/20"
+          className="pointer-events-auto w-7 h-7 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center transition-transform hover:scale-110 border border-white/20"
         >
           <Icon name={isCardMuted ? 'volumeX' : 'volume'} size={13} />
         </button>
       </div>
 
       {/* Center Play Button indicator on Hover */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/85 group-hover:bg-white text-[#072f2b] flex items-center justify-center shadow-xl backdrop-blur-sm transition-all duration-300 group-hover:scale-110 opacity-75 group-hover:opacity-100">
-        <Icon name="play" size={17} className="translate-x-0.5 fill-[#072f2b]" />
-      </div>
+      <button type="button" aria-label={'Play ' + reel.title} onClick={() => onOpen(reel, index)}
+        className="absolute inset-0 z-10 grid place-items-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
+        <span className="grid size-12 place-items-center rounded-full bg-white/85 text-[#072f2b] shadow-xl group-hover:bg-white">
+          <Icon name="play" size={17} className="translate-x-0.5 fill-[#072f2b]" />
+        </span>
+      </button>
 
       {/* Bottom Information */}
-      <div className="absolute bottom-3 inset-x-3 z-10 text-white space-y-1">
+      <div className="pointer-events-none absolute bottom-3 inset-x-3 z-20 text-white space-y-1">
         <div className="flex items-center justify-between">
           <p className="text-[12px] font-bold tracking-tight text-white line-clamp-1 drop-shadow-sm">
             {reel.customerName}
@@ -179,14 +182,13 @@ function ReelVideoCard({
         </p>
         <div className="pt-1.5 flex items-center justify-between border-t border-white/15">
           <span className="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
-            <Icon name="check" size={10} /> Verified Guest
+            Guest review
           </span>
           <a
             href={reel.instagramUrl || 'https://www.instagram.com/crazytourstravels/'}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="text-[10px] text-rose-300 hover:text-white flex items-center gap-1 font-semibold"
+            className="pointer-events-auto text-[10px] text-rose-300 hover:text-white flex items-center gap-1 font-semibold"
             title="Open on Instagram"
           >
             <span>Instagram</span>
@@ -200,6 +202,9 @@ function ReelVideoCard({
 
 export function HomePage({
   navigate,
+  onSearch,
+  onSearchVisibilityChange,
+  onCustomize,
   saved,
   onToggleSave,
   onBook,
@@ -208,32 +213,27 @@ export function HomePage({
   onOpenStory,
 }: HomePageProps) {
   const store = useDynamicStore()
+  const searchForm = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (!searchForm.current || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => onSearchVisibilityChange(entry.isIntersecting))
+    observer.observe(searchForm.current)
+    return () => observer.disconnect()
+  }, [onSearchVisibilityChange])
   const sf = store.storefront || defaultStorefrontConfig
   const headers = sf.sectionHeaders || defaultStorefrontConfig.sectionHeaders
   const slides = store.heroSlides.length > 0 ? store.heroSlides : heroSlides
   const displayPackages = store.packagesLoaded || store.isLoading ? store.packages : allPackages
-  const displayStays = store.stays.length > 0 ? store.stays : hotelStays
-  const displayReviews = store.reviews.length > 0 ? store.reviews : reviews
+  const displayStays = store.stays
+  const displayReviews = store.reviews
 
   const trendingDestinations = [...store.destinations]
     .filter((destination) => destination.isTrending !== false)
     .sort((a, b) => ((a as any).displayOrder ?? 0) - ((b as any).displayOrder ?? 0))
 
-  const homePackages = (() => {
-    const featured = [...displayPackages]
-      .filter((pkg) => pkg.featured)
-      .sort((left, right) => ((left as any).homeSpotlightOrder ?? 99) - ((right as any).homeSpotlightOrder ?? 99))
-    if (featured.length >= 3) return featured.slice(0, 3)
-    const remaining = displayPackages.filter((p) => !featured.some((f) => f.id === p.id))
-    return [...featured, ...remaining].slice(0, 3)
-  })()
-
-  const homeStays = (() => {
-    const featured = [...displayStays]
-      .filter((stay) => (stay as any).isHomeFeatured !== false)
-      .sort((a, b) => ((a as any).homeDisplayOrder ?? 99) - ((b as any).homeDisplayOrder ?? 99))
-    return featured.length > 0 ? featured : displayStays
-  })()
+  const homeStays = displayStays
+    .filter((stay) => stay.isHomeFeatured !== false)
+    .sort((a, b) => (a.homeDisplayOrder || Infinity) - (b.homeDisplayOrder || Infinity))
 
   const special1 = sf.specials.find((s) => s.slotIndex === 1) || defaultStorefrontConfig.specials[0]
   const special2 = sf.specials.find((s) => s.slotIndex === 2) || defaultStorefrontConfig.specials[1]
@@ -245,17 +245,23 @@ export function HomePage({
   const stageImage = brandPillars[0]?.stageImage || 'https://images.unsplash.com/photo-1521336575822-6da63fb45455?auto=format&fit=crop&w=1500&q=85'
   const trustStats = sf.trustStats || defaultStorefrontConfig.trustStats!
 
-  const displayReels = store.reels.length > 0 ? store.reels : instagramReels
-  const rankedPackages = [...displayPackages].sort((left, right) => Number(!!right.featured) - Number(!!left.featured))
-  const recommendedPackages = rankedPackages.slice(0, 3)
+  const displayReels = store.reels
+  const recommendedPackages = displayPackages
+    .filter((pkg) => pkg.featured)
+    .sort((a, b) => (a.homeSpotlightOrder || Infinity) - (b.homeSpotlightOrder || Infinity))
+    .slice(0, 3)
   const [isHeroMuted, setIsHeroMuted] = useState(true)
   const [galleryModal, setGalleryModal] = useState<{ title: string; photos: string[] } | null>(null)
 
-  const openDestinationPackages = () => {
-    navigate('destination/manali')
-    window.setTimeout(() => {
-      document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }, 80)
+  const openDestinationPackages = () => onCustomize()
+  const openCustomizationGroup = (style: string) => {
+    const groups: [RegExp, PackageCategory][] = [
+      [/romantic|honeymoon|couple/i, 'Couple'],
+      [/family/i, 'Family'],
+      [/friend|bachelor/i, 'Bachelors'],
+      [/adventure|trekking/i, 'Adventure'],
+    ]
+    onCustomize(groups.find(([pattern]) => pattern.test(style))?.[1])
   }
 
   const baseCustomizationCards: readonly CustomizationGroupCardData[] = [
@@ -361,7 +367,6 @@ export function HomePage({
 
   const [selectedHeroIndex, setHeroIndex] = useState(0)
   const heroIndex = selectedHeroIndex % slides.length
-  const [activeService, setActiveService] = useState('Holidays')
   const [openFaq, setOpenFaq] = useState(0)
   const [directoryTab, setDirectoryTab] = useState<keyof typeof directoryGroups>('North India')
   const [searchDestination, setSearchDestination] = useState('')
@@ -422,16 +427,11 @@ export function HomePage({
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault()
-    if (activeService === 'Stays') {
-      navigate('stays')
-    } else if (activeService === 'Road trips') {
-      navigate('road-trips')
-    } else {
-      navigate('packages')
-    }
-    onToast(
-      `Searching ${activeService.toLowerCase()} for ${searchDestination || 'top destinations in India'}...`
-    )
+    onSearch({
+      destination: searchDestination.trim(), departure: searchDate,
+      adults: searchTravellers === '1 adult' ? 1 : searchTravellers === 'Group of 6+' ? 6 : 2,
+      children: searchTravellers === 'Family of 4' ? 2 : 0,
+    })
   }
 
   return (
@@ -536,7 +536,7 @@ export function HomePage({
             </div>
 
             {/* Bottom Integrated Search Pill (Inspired by Reference Mockup) */}
-            <form className="hero-bottom-search-bar" onSubmit={handleSearch}>
+            <form ref={searchForm} className="hero-bottom-search-bar" onSubmit={handleSearch}>
               <div className="hero-search-segment">
                 <Icon name="pin" size={18} className="hero-search-icon" />
                 <input
@@ -554,12 +554,12 @@ export function HomePage({
               <div className="hero-search-segment">
                 <Icon name="calendar" size={18} className="hero-search-icon" />
                 <input
-                  type="text"
+                  type="date"
+                  min={today()}
                   className="hero-search-input"
                   value={searchDate}
                   onChange={(e) => setSearchDate(e.target.value)}
-                  placeholder="Travel Dates"
-                  aria-label="Travel dates"
+                  aria-label="Preferred departure date"
                 />
               </div>
 
@@ -615,7 +615,7 @@ export function HomePage({
         <div className="section shell">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ef4934]/10 text-[#ef4934] text-xs font-bold tracking-wider uppercase mb-2.5">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ef4934]/10 text-[#b33326] text-xs font-bold tracking-wider uppercase mb-2.5">
                 <Icon name="sparkle" size={12} />
                 <span>{headers.trending?.kicker || 'India, beautifully explored'}</span>
               </div>
@@ -784,7 +784,7 @@ export function HomePage({
                 card={card}
                 variant="tall"
                 staggerOffsetMs={idx * 1100}
-                onSelect={openDestinationPackages}
+                onSelect={openCustomizationGroup}
               />
             ))}
             <div className="customization-stack">
@@ -794,7 +794,7 @@ export function HomePage({
                   card={card}
                   variant="compact"
                   staggerOffsetMs={(idx + 2) * 1100}
-                  onSelect={openDestinationPackages}
+                  onSelect={openCustomizationGroup}
                 />
               ))}
             </div>
@@ -884,7 +884,7 @@ export function HomePage({
             </div>
           </section>
 
-          <section className="journeys" aria-labelledby="home-recommended-heading">
+          {recommendedPackages.length > 0 && <section className="journeys" aria-labelledby="home-recommended-heading">
             <div className="shell section">
               <div className="section-heading light">
                 <h2 id="home-recommended-heading">Recommended packages</h2>
@@ -901,7 +901,7 @@ export function HomePage({
                 ))}
               </div>
             </div>
-          </section>
+          </section>}
         </>
       )}
 

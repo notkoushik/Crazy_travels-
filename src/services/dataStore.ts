@@ -265,8 +265,6 @@ export interface DynamicStoreStats {
   totalInquiries: number
   newInquiries: number
   activeDestinations: number
-  activeTravelers: number
-  monthlyGrowth: number
 }
 
 export interface DynamicStoreState {
@@ -278,6 +276,7 @@ export interface DynamicStoreState {
   roadTrips: RoadTripItem[]
   stories: StoryItem[]
   offers: OfferItem[]
+  adminOffers: OfferItem[]
   heroSlides: HeroSlideItem[]
   reels: InstagramReelItem[]
   reviews: ReviewItem[]
@@ -355,6 +354,7 @@ const emptyInitialState: DynamicStoreState = {
   roadTrips: roadTrips,
   stories: defaultStories,
   offers: defaultOffers,
+  adminOffers: [],
   heroSlides: defaultHeroSlides,
   reels: defaultReels.map(normalizeReel),
   reviews: defaultReviews,
@@ -368,8 +368,6 @@ const emptyInitialState: DynamicStoreState = {
     totalInquiries: 0,
     newInquiries: 0,
     activeDestinations: nationalDestinations.length,
-    activeTravelers: 38,
-    monthlyGrowth: 28.4,
   },
   isLoading: false,
   isDatabaseConnected: false,
@@ -378,6 +376,7 @@ const emptyInitialState: DynamicStoreState = {
 
 let currentStore: DynamicStoreState = { ...emptyInitialState }
 let catalogRequest = 0
+let adminRequest = 0
 
 function notifyListeners() {
   if (typeof window !== 'undefined') {
@@ -433,6 +432,7 @@ export const dataStore = {
         reelsRes,
         reviewsRes,
         storefrontRes,
+        healthy,
       ] = await Promise.all([
         fetchCatalogCollection<DestinationItem>('/api/destinations'),
         fetchCatalogCollection<PackageItem>('/api/packages'),
@@ -444,6 +444,7 @@ export const dataStore = {
         fetchCatalogCollection<InstagramReelItem>('/api/reels'),
         fetchCatalogCollection<ReviewItem>('/api/reviews'),
         fetch('/api/storefront-config').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch('/api/health', { cache: 'no-store' }).then((r) => r.ok).catch(() => false),
       ])
 
       if (request !== catalogRequest) return currentStore
@@ -468,7 +469,7 @@ export const dataStore = {
           activeDestinations: nextDestinations.length,
         },
         isLoading: false,
-        isDatabaseConnected: [destinationsRes, packagesRes, staysRes, roadTripsRes, storiesRes, offersRes, heroSlidesRes, reelsRes, storefrontRes].some((collection) => collection !== null),
+        isDatabaseConnected: healthy,
         lastSyncedAt: new Date().toISOString(),
       }
       notifyListeners()
@@ -544,6 +545,7 @@ export const dataStore = {
       ...currentStore,
       bookings: [],
       inquiries: [],
+      adminOffers: [],
       stats: emptyInitialState.stats,
     }
     notifyListeners()
@@ -551,18 +553,29 @@ export const dataStore = {
 
   fetchAdminData: async () => {
     if (!dataStore.isAdminAuthenticated()) return currentStore
+    const request = ++adminRequest
     try {
-      const headers = getAdminHeaders()
-      const [bookingsRes, inquiriesRes, statsRes] = await Promise.all([
-        fetch('/api/bookings', { headers }).then((r) => (r.ok ? r.json() : [])),
-        fetch('/api/inquiries', { headers }).then((r) => (r.ok ? r.json() : [])),
-        fetch('/api/stats', { headers }).then((r) => (r.ok ? r.json() : currentStore.stats)),
+      const headers = getAdminAuthHeaders()
+      const responses = await Promise.all([
+        fetch('/api/bookings', { headers, cache: 'no-store' }),
+        fetch('/api/inquiries', { headers, cache: 'no-store' }),
+        fetch('/api/stats', { headers, cache: 'no-store' }),
+        fetch('/api/admin/offers', { headers, cache: 'no-store' }),
       ])
+      if (request !== adminRequest || headers.Authorization !== getAdminAuthHeaders().Authorization) return currentStore
+      if (responses.some((response) => response.status === 401)) {
+        dataStore.adminLogout()
+        throw new Error('Your admin session has expired. Please sign in again.')
+      }
+      if (responses.some((response) => !response.ok)) throw new Error('Admin records could not be loaded.')
+      const [bookingsRes, inquiriesRes, statsRes, offersRes] = await Promise.all(responses.map((response) => response.json()))
+      if (request !== adminRequest || headers.Authorization !== getAdminAuthHeaders().Authorization) return currentStore
 
       currentStore = {
         ...currentStore,
         bookings: Array.isArray(bookingsRes) ? bookingsRes : [],
         inquiries: Array.isArray(inquiriesRes) ? inquiriesRes : [],
+        adminOffers: Array.isArray(offersRes) ? offersRes : [],
         stats: statsRes?.totalRevenueINR !== undefined ? statsRes : currentStore.stats,
         lastSyncedAt: new Date().toISOString(),
       }
@@ -622,7 +635,7 @@ export const dataStore = {
     }
   },
 
-  addInquiry: async (inquiry: InquirySubmission) => {
+  addInquiry: async (inquiry: Omit<InquirySubmission, 'id' | 'status' | 'createdAt'> & Partial<Pick<InquirySubmission, 'id' | 'status' | 'createdAt'>>) => {
     try {
       const res = await fetch('/api/inquiries', {
         method: 'POST',
@@ -633,9 +646,10 @@ export const dataStore = {
         const errData = await res.json().catch(() => ({}))
         throw new Error(errData.error || errData.message || 'Failed to record inquiry')
       }
-      if (dataStore.isAdminAuthenticated()) {
-        await dataStore.fetchAdminData()
-      }
+      const result = await res.json()
+      if (typeof result.id !== 'string' || !result.id) throw new Error('Your inquiry could not be verified. Please try again.')
+      if (dataStore.isAdminAuthenticated()) void dataStore.fetchAdminData().catch(console.error)
+      return result.id as string
     } catch (err) {
       console.error('Error submitting inquiry:', err)
       throw err

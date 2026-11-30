@@ -2,6 +2,7 @@ import React from 'react'
 import { RouteName } from '../types/travel'
 import { Icon } from '../components/Icon'
 import { useDynamicStore } from '../services/dataStore'
+import { dateLabel } from '../components/TravelDatePicker'
 
 interface OffersPageProps {
   navigate: (route: RouteName) => void
@@ -11,9 +12,13 @@ interface OffersPageProps {
 
 export function OffersPage({ navigate, onToast, onBook }: OffersPageProps) {
   const store = useDynamicStore()
-  const handleCopy = (code: string) => {
-    navigator.clipboard.writeText(code)
-    onToast(`Promo code ${code} copied to clipboard! Paste it during checkout.`)
+  const handleCopy = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code)
+      onToast('Offer code copied. Include it with your quote request.')
+    } catch {
+      onToast('Copy the offer code shown on the card.')
+    }
   }
 
   return (
@@ -37,6 +42,7 @@ export function OffersPage({ navigate, onToast, onBook }: OffersPageProps) {
 
       {/* Offers Grid */}
       <section className="shell">
+        {store.offers.length === 0 && <p role="status">There are no current offers.</p>}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {store.offers.map((offer) => (
             <article
@@ -60,7 +66,7 @@ export function OffersPage({ navigate, onToast, onBook }: OffersPageProps) {
 
                 <div className="p-6 space-y-4">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-green-700 block">
-                    {offer.validTill}
+                    {offer.expiresOn ? 'Valid through ' + dateLabel(offer.expiresOn) : offer.validTill}
                   </span>
                   <h3 className="text-xl font-bold font-serif text-gray-900 leading-snug">
                     {offer.title}
@@ -89,13 +95,13 @@ export function OffersPage({ navigate, onToast, onBook }: OffersPageProps) {
                   onClick={() => navigate('packages')}
                   className="text-xs font-bold text-gray-600 hover:text-[#0b4941]"
                 >
-                  View Eligible Trips
+                  Browse holiday packages
                 </button>
                 <button
-                  onClick={() => onBook(`Claim Offer: ${offer.title} (${offer.code})`, 45000)}
+                  onClick={() => onBook(`Offer: ${offer.title} (${offer.code})`, 0)}
                   className="px-5 py-2.5 rounded-xl bg-[#ef4934] hover:bg-[#df3a25] text-white text-xs font-bold transition-all shadow-md shadow-[#ef4934]/30"
                 >
-                  Claim Offer
+                  Request offer quote
                 </button>
               </div>
             </article>

@@ -263,6 +263,8 @@ ALTER TABLE packages ADD COLUMN IF NOT EXISTS pricing_tiers JSONB;
 ALTER TABLE packages ADD COLUMN IF NOT EXISTS things_to_carry JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE packages ADD COLUMN IF NOT EXISTS cancellation_policy JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE instagram_reels ADD COLUMN IF NOT EXISTS category VARCHAR(60);
+ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE inquiries ENABLE ROW LEVEL SECURITY;
 
 -- Indexes for lightning fast lookups
 CREATE INDEX IF NOT EXISTS idx_destinations_trending ON destinations(is_trending, display_order);

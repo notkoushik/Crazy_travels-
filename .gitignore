@@ -24,6 +24,8 @@ logs/
 
 .vercel
 .env*
+playwright-report/
+test-results/
 
 # Raw video processing inputs and temporary snapshots
 public/Video/*.mp4

@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { CatalogPhotoCarousel } from '../components/CatalogPhotoCarousel'
 import { PhotoGalleryModal } from '../components/PhotoGalleryModal'
 import { catalogPhotoUrls } from '../data/catalogPhotos'
-import { Currency, PackageCategory, PackageItem, RouteName } from '../types/travel'
+import { Currency, PackageCategory, PackageItem, RouteName, TravelSearch } from '../types/travel'
 import { Icon } from '../components/Icon'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
 import {
@@ -12,11 +12,13 @@ import {
 } from '../components/PackageCategoryCards'
 import { formatPrice } from '../data/travelData'
 import { useDynamicStore } from '../services/dataStore'
+import { dateLabel } from '../components/TravelDatePicker'
 
 interface PackagesPageProps {
   packages?: PackageItem[]
+  search?: TravelSearch
   navigate: (route: RouteName) => void
-  onBook: (title: string, price: number) => void
+  onBook: (title: string, price: number, packageId: string) => void
   saved: string[]
   onToggleSave: (id: string) => void
   currency: Currency
@@ -32,6 +34,7 @@ const CATEGORY_FILTERS: readonly ('All' | PackageCategory)[] = [
 
 export function PackagesPage({
   packages,
+  search,
   navigate,
   onBook,
   saved,
@@ -42,7 +45,7 @@ export function PackagesPage({
   const catalog = packages ?? store.packages
   const [selectedCategory, setSelectedCategory] = useState<'All' | PackageCategory>('All')
   const [selectedDuration, setSelectedDuration] = useState<string>('All')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(search?.destination ?? '')
   const [galleryModal, setGalleryModal] = useState<{ title: string; photos: string[] } | null>(null)
 
   const filtered = catalog.filter((pkg) => {
@@ -75,7 +78,7 @@ export function PackagesPage({
       <section className="shell-wide mb-12">
         <div className="bg-gradient-to-r from-[#072f2b] to-[#0b4941] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
           <div className="max-w-2xl relative z-10">
-            <span className="text-[#ef4934] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
+            <span className="text-[#ffd0c7] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
               <Icon name="flight" size={16} /> Handcrafted Tour Packages
             </span>
             <h1 className="text-3xl sm:text-5xl font-serif text-white font-normal mb-4">
@@ -130,6 +133,7 @@ export function PackagesPage({
           <div className="w-full md:w-auto flex items-center gap-2 text-xs font-semibold text-gray-600">
             <span>Duration:</span>
             <select
+              aria-label="Package duration"
               value={selectedDuration}
               onChange={(e) => setSelectedDuration(e.target.value)}
               className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none bg-white font-medium"
@@ -145,6 +149,13 @@ export function PackagesPage({
 
       {/* Packages Grid */}
       <section className="shell">
+        {search && (
+          <p className="mb-4 text-sm text-[#355148]">
+            {search.adults} adults{search.children > 0 ? ` and ${search.children} children` : ''}
+            {search.departure ? ` · ${dateLabel(search.departure)}` : ''}
+            {' · Your specialist will confirm availability when you request a quote.'}
+          </p>
+        )}
         <div className="flex items-center justify-between mb-6">
           <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
             Showing {filtered.length} curated {filtered.length === 1 ? 'journey' : 'journeys'}
@@ -156,13 +167,14 @@ export function PackagesPage({
               setSelectedDuration('All')
               setSearchQuery('')
             }}
-            className="text-xs text-[#ef4934] font-semibold hover:underline"
+            className="text-xs text-[#b33326] font-semibold hover:underline"
           >
             Reset Filters
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filtered.length === 0 && <p role="status">No journeys match these filters.</p>}
           {filtered.map((pkg) => {
             const category = getPackageCategory(pkg)
             const durationChip = getPackageDurationChip(pkg)
@@ -190,7 +202,7 @@ export function PackagesPage({
                         {durationChip} · {pkg.duration}
                       </span>
                       {pkg.discount && (
-                        <span className="px-2.5 py-1 rounded-full bg-[#ef4934] text-white text-[11px] font-bold">
+                        <span className="px-2.5 py-1 rounded-full bg-[#bf392a] text-white text-[11px] font-bold">
                           {pkg.discount}
                         </span>
                       )}
@@ -200,7 +212,7 @@ export function PackagesPage({
                       onClick={() => onToggleSave(pkg.id)}
                       className={`absolute right-4 top-4 z-20 grid size-10 place-items-center rounded-full backdrop-blur-xs transition-colors ${
                         saved.includes(pkg.id)
-                          ? 'bg-[#ef4934] text-white'
+                          ? 'bg-[#bf392a] text-white'
                           : 'bg-white/80 hover:bg-white text-gray-700'
                       }`}
                       aria-label={`Save ${pkg.title}`}
@@ -256,7 +268,7 @@ export function PackagesPage({
                         {formatPrice(amount, currency)}
                       </strong>
                       {pkg.originalPrice && (
-                        <span className="text-xs text-gray-400 line-through">
+                        <span className="text-xs text-gray-600 line-through">
                           {pkg.originalPrice}
                         </span>
                       )}
@@ -272,8 +284,8 @@ export function PackagesPage({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onBook(pkg.title, amount)}
-                      className="px-4 py-2 rounded-xl bg-[#ef4934] hover:bg-[#df3a25] text-white text-xs font-bold transition-all shadow-md shadow-[#ef4934]/30"
+                      onClick={() => onBook(pkg.title, amount, pkg.id)}
+                      className="px-4 py-2 rounded-xl bg-[#bf392a] hover:bg-[#a82e22] text-white text-xs font-bold transition-all shadow-md shadow-[#ef4934]/30"
                     >
                       Book
                     </button>

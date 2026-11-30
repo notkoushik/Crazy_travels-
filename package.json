@@ -7,8 +7,11 @@
     "dev": "node ./node_modules/vite/bin/vite.js",
     "build": "node ./node_modules/vite/bin/vite.js build",
     "preview": "node ./node_modules/vite/bin/vite.js preview",
-    "server": "node server/index.js",
-    "test:privacy": "node server/test_privacy_controls.js",
+    "server": "node --env-file-if-exists=.env.development.local server/index.js",
+    "setup:local": "node --env-file-if-exists=.env.development.local server/setup_local.js",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test:local": "node --env-file-if-exists=.env.development.local ./node_modules/@playwright/test/cli.js test --config playwright.local.config.ts",
+    "test:privacy": "npm run test:local -- --grep privacy",
     "format": "node ./node_modules/oxfmt/dist/cli.js"
   },
   "dependencies": {
@@ -20,6 +23,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",

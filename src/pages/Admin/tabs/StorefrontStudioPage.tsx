@@ -123,14 +123,14 @@ export function StorefrontStudioPage({
   // Section 3: Soulful Packages State
   const initialSoulPackages = packages
     .filter((p) => p.featured)
-    .sort((a, b) => ((a as any).homeSpotlightOrder || 0) - ((b as any).homeSpotlightOrder || 0))
+    .sort((a, b) => (a.homeSpotlightOrder || Infinity) - (b.homeSpotlightOrder || Infinity))
     .slice(0, 3)
     .map((p) => p.id)
 
   const [soulPackageIds, setSoulPackageIds] = useState<string[]>([
-    initialSoulPackages[0] || packages[0]?.id || '',
-    initialSoulPackages[1] || packages[1]?.id || '',
-    initialSoulPackages[2] || packages[2]?.id || '',
+    initialSoulPackages[0] || '',
+    initialSoulPackages[1] || '',
+    initialSoulPackages[2] || '',
   ])
 
   // Section 4: Board Feature State
@@ -156,8 +156,8 @@ export function StorefrontStudioPage({
       type: s.type,
       image: s.image,
       price: s.price,
-      isHomeFeatured: (s as any).isHomeFeatured ?? true,
-      homeDisplayOrder: (s as any).homeDisplayOrder ?? 0,
+      isHomeFeatured: s.isHomeFeatured ?? true,
+      homeDisplayOrder: s.homeDisplayOrder ?? 0,
     }))
   )
 
@@ -476,8 +476,8 @@ export function StorefrontStudioPage({
                 />
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Eyebrow Line</label>
-                  <input
+                  <label htmlFor="studio-hero-eyebrow" className="block text-slate-700 font-semibold mb-1">Eyebrow Line</label>
+                  <input id="studio-hero-eyebrow"
                     type="text"
                     value={headers.hero?.kicker ?? 'Travel with a local touch'}
                     onChange={(e) =>
@@ -491,8 +491,8 @@ export function StorefrontStudioPage({
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Main Brand Headline</label>
-                  <input
+                  <label htmlFor="studio-hero-headline" className="block text-slate-700 font-semibold mb-1">Main Brand Headline</label>
+                  <input id="studio-hero-headline"
                     type="text"
                     value={headers.hero?.title ?? 'Crazy Tours Travel'}
                     onChange={(e) =>
@@ -506,8 +506,8 @@ export function StorefrontStudioPage({
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Subtitle</label>
-                  <input
+                  <label htmlFor="studio-hero-subtitle" className="block text-slate-700 font-semibold mb-1">Subtitle</label>
+                  <input id="studio-hero-subtitle"
                     type="text"
                     value={headers.hero?.subtitle ?? 'Handcrafted journeys across India and beyond'}
                     onChange={(e) =>
@@ -669,8 +669,8 @@ export function StorefrontStudioPage({
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-semibold mb-1">Card Headline</label>
-                  <input
+                  <label htmlFor="studio-special-headline" className="block text-slate-700 font-semibold mb-1">Card Headline</label>
+                  <input id="studio-special-headline"
                     type="text"
                     value={specialForm.title ?? activeSpecial?.title ?? ''}
                     onChange={(e) => setSpecialForm((prev) => ({ ...prev, title: e.target.value }))}
@@ -691,8 +691,9 @@ export function StorefrontStudioPage({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-slate-700 font-semibold mb-1">Custom Trip Travel Style Target</label>
+                  <label htmlFor="studio-special-travel-style" className="block text-slate-700 font-semibold mb-1">Custom Trip Travel Style Target</label>
                   <select
+                    id="studio-special-travel-style"
                     value={specialForm.actionRoute ?? activeSpecial?.actionRoute ?? 'Romantic / Honeymoon'}
                     onChange={(e) => setSpecialForm((prev) => ({ ...prev, actionRoute: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
@@ -860,6 +861,7 @@ export function StorefrontStudioPage({
                     <div>
                       <label className="block text-xs font-medium text-slate-600 mb-1">Select Tour Package</label>
                       <select
+                        aria-label={'Spotlight slot ' + (slotIdx + 1)}
                         value={soulPackageIds[slotIdx] || ''}
                         onChange={(e) => {
                           const updated = [...soulPackageIds]
@@ -868,6 +870,7 @@ export function StorefrontStudioPage({
                         }}
                         className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
                       >
+                        <option value="">No package selected</option>
                         {packages.map((pkg) => (
                           <option key={pkg.id} value={pkg.id}>
                             {pkg.place} — {pkg.title} ({pkg.duration})
@@ -939,8 +942,8 @@ export function StorefrontStudioPage({
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Editorial Headline</label>
-                <input
+                <label htmlFor="studio-board-headline" className="block text-slate-700 font-semibold mb-1">Editorial Headline</label>
+                <input id="studio-board-headline"
                   type="text"
                   value={boardForm.headline || ''}
                   onChange={(e) => setBoardForm((prev) => ({ ...prev, headline: e.target.value }))}
@@ -961,8 +964,8 @@ export function StorefrontStudioPage({
               </div>
 
               <div>
-                <label className="block text-slate-700 font-semibold mb-1">Explore Button Action Route</label>
-                <input
+                <label htmlFor="studio-board-route" className="block text-slate-700 font-semibold mb-1">Explore Button Action Route</label>
+                <input id="studio-board-route"
                   type="text"
                   value={boardForm.actionRoute || ''}
                   onChange={(e) => setBoardForm((prev) => ({ ...prev, actionRoute: e.target.value }))}
@@ -1130,7 +1133,7 @@ export function StorefrontStudioPage({
                       <label className="block text-[11px] font-semibold text-slate-700 mb-1">Headline</label>
                       <input
                         type="text"
-                        value={pillar.title}
+                        value={pillar.title} aria-label={"Pillar " + (idx + 1) + " headline"}
                         onChange={(e) => {
                           const updated = [...pillars]
                           updated[idx].title = e.target.value
@@ -1203,6 +1206,7 @@ export function StorefrontStudioPage({
                     <input
                       type="text"
                       value={(statsForm as any)[item.valKey] ?? item.defaultVal}
+                      aria-label={'Milestone ' + (idx + 1) + ' value'}
                       onChange={(e) => setStatsForm((prev) => ({ ...prev, [item.valKey]: e.target.value }))}
                       className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-serif text-lg font-bold text-slate-900"
                     />

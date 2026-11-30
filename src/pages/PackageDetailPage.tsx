@@ -13,7 +13,6 @@ import { catalogPhotoUrls } from '../data/catalogPhotos'
 import {
   allPackages as staticPackages,
   formatPrice,
-  instagramReels,
 } from '../data/travelData'
 import { dataStore, useDynamicStore } from '../services/dataStore'
 import { buildTelUrl, buildWhatsAppUrl, formatDisplayPhone } from '../utils/contactPhone'
@@ -106,12 +105,7 @@ export function PackageDetailPage({
   const category = getPackageCategory(packageItem)
   const durationChip = getPackageDurationChip(packageItem)
   const availableDestinations = destinations.length > 0 ? destinations : store.destinations
-  const displayReels =
-    reels && reels.length > 0
-      ? reels
-      : store.reels.length > 0
-        ? store.reels
-        : instagramReels
+  const displayReels = reels ?? store.reels
 
   const matchedDestination = useMemo(() => {
     return availableDestinations.find((d) => doesPackageMatchDestination(packageItem, d))

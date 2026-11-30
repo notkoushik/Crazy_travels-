@@ -86,6 +86,7 @@ export function StaysPage({ navigate, onBook, currency }: StaysPageProps) {
       {/* Stays Grid */}
       <section className="shell">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filtered.length === 0 && <p role="status">No stays match these filters.</p>}
           {filtered.map((stay) => (
             <article
               key={stay.id}
@@ -142,7 +143,7 @@ export function StaysPage({ navigate, onBook, currency }: StaysPageProps) {
                   </strong>
                 </div>
                 <button
-                  onClick={() => onBook(`Reservation at ${stay.name} (${stay.city})`, stay.priceNum * 2)}
+                  onClick={() => onBook(`Stay at ${stay.name} (${stay.city})`, stay.priceNum)}
                   className="px-5 py-2.5 rounded-xl bg-[#ef4934] hover:bg-[#df3a25] text-white text-xs font-bold transition-all shadow-md shadow-[#ef4934]/30"
                 >
                   Reserve Stay

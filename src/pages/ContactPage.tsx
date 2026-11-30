@@ -1,30 +1,35 @@
 import React, { useState } from 'react'
-import { RouteName } from '../types/travel'
 import { Icon } from '../components/Icon'
 import { buildWhatsAppUrl } from '../utils/contactPhone'
 import { officeLocations } from '../data/travelData'
+import { dataStore } from '../services/dataStore'
 
-interface ContactPageProps {
-  navigate: (route: RouteName) => void
-  onToast: (msg: string) => void
-}
-
-export function ContactPage({ navigate, onToast }: ContactPageProps) {
+export function ContactPage() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [email, setEmail] = useState('')
-  const [city, setCity] = useState('Mumbai')
+  const [city, setCity] = useState('Mumbai (Nariman Point)')
   const [message, setMessage] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+  const [reference, setReference] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name || !phone) {
-      onToast('Please enter your name and phone number.')
-      return
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const id = await dataStore.addInquiry({
+        fullName: name, phone, email: '', preferredDestination: '', travelMonth: '',
+        travelersCount: '', budgetPerPerson: '', tripType: 'Callback',
+        sourcePage: 'contact', sourceTitle: city, notes: message,
+      })
+      setReference(id)
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'We could not save your message. Please try again.')
+    } finally {
+      setBusy(false)
     }
-    setSubmitted(true)
-    onToast('Message sent! A travel designer from your nearest office will call you within 30 minutes.')
   }
 
   return (
@@ -74,7 +79,7 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
                   <div className="pt-3 border-t border-gray-100 space-y-1.5 text-xs text-gray-700">
                     <p className="font-bold text-[#0b4941]">📞 {loc.phone}</p>
                     <p className="text-gray-500 text-[11px]">✉️ {loc.email}</p>
-                    <p className="text-gray-400 text-[10px]">⏰ {loc.hours}</p>
+                    <p className="text-gray-600 text-[10px]">⏰ {loc.hours}</p>
                   </div>
                 </div>
               ))}
@@ -93,7 +98,7 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
                 href={buildWhatsAppUrl(undefined, 'Hello Crazy Tours Travels')}
                 target="_blank"
                 rel="noreferrer"
-                className="px-6 py-3 rounded-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center gap-2 shadow-lg flex-none"
+                className="px-6 py-3 rounded-full bg-green-700 hover:bg-green-800 text-white font-bold text-xs flex items-center gap-2 shadow-lg flex-none"
               >
                 <Icon name="whatsapp" size={16} />
                 <span>Chat on WhatsApp</span>
@@ -104,17 +109,17 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
           {/* Right Form: Inquire / Send Message */}
           <div>
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xl space-y-5 sticky top-[calc(var(--site-nav-height)+1.5rem)]">
-              {submitted ? (
-                <div className="text-center py-8 space-y-3">
+              {reference ? (
+                <div role="status" className="text-center py-8 space-y-3">
                   <div className="w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center mx-auto">
                     <Icon name="check" size={24} />
                   </div>
                   <h4 className="font-bold text-lg text-gray-900">Message Received!</h4>
                   <p className="text-xs text-gray-600">
-                    Our travel designer for {city} will reach out to you within 30 minutes.
+                    Reference {reference}. The {city} team will review your callback request.
                   </p>
                   <button
-                    onClick={() => setSubmitted(false)}
+                    onClick={() => { setReference(''); setMessage('') }}
                     className="mt-4 px-5 py-2 rounded-xl bg-[#0b4941] text-white text-xs font-bold"
                   >
                     Send Another Message
@@ -122,17 +127,20 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <span className="text-[10px] uppercase font-bold text-[#ef4934] tracking-widest block">
+                  <span className="text-[10px] uppercase font-bold text-[#b33326] tracking-widest block">
                     Fast Callback Service
                   </span>
                   <h3 className="font-serif font-bold text-xl text-gray-900">Send Us a Message</h3>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">
+                    <label htmlFor="contact-name" className="block text-xs font-bold uppercase text-gray-500 mb-1">
                       Your Name *
                     </label>
                     <input
                       type="text"
+                      id="contact-name"
+                      autoComplete="name"
+                      maxLength={120}
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -142,11 +150,14 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">
+                    <label htmlFor="contact-phone" className="block text-xs font-bold uppercase text-gray-500 mb-1">
                       Phone Number *
                     </label>
                     <input
                       type="tel"
+                      id="contact-phone"
+                      autoComplete="tel"
+                      maxLength={45}
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
@@ -156,10 +167,11 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">
+                    <label htmlFor="contact-branch" className="block text-xs font-bold uppercase text-gray-500 mb-1">
                       Nearest Branch
                     </label>
                     <select
+                      id="contact-branch"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none"
@@ -171,11 +183,13 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">
+                    <label htmlFor="contact-message" className="block text-xs font-bold uppercase text-gray-500 mb-1">
                       What can we help you with?
                     </label>
                     <textarea
+                      id="contact-message"
                       rows={3}
+                      maxLength={1200}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell us about your upcoming trip dates, destinations, or questions..."
@@ -183,11 +197,13 @@ export function ContactPage({ navigate, onToast }: ContactPageProps) {
                     />
                   </div>
 
+                  {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-[#ef4934] hover:bg-[#df3a25] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-[#ef4934]/30 transition-all"
+                    disabled={busy}
+                    className="w-full py-3 rounded-xl bg-[#bf392a] hover:bg-[#a82e22] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-[#ef4934]/30 transition-all"
                   >
-                    <span>Request Callback</span>
+                    <span>{busy ? 'Saving request…' : 'Request Callback'}</span>
                     <Icon name="arrow" size={15} />
                   </button>
                 </form>

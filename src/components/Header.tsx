@@ -17,10 +17,8 @@ interface HeaderProps {
   navigate: (route: RouteName) => void
   savedCount: number
   onOpenSaved: () => void
-  onOpenAuth: () => void
   onOpenCurrency: () => void
   currentCurrency: Currency
-  user: { name: string; email: string } | null
 }
 
 export function Header({
@@ -28,13 +26,10 @@ export function Header({
   navigate,
   savedCount,
   onOpenSaved,
-  onOpenAuth,
   onOpenCurrency,
   currentCurrency,
-  user,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const accountLabel = user?.name.split(' ')[0] || 'Sign In'
 
   const handleNav = (route: RouteName) => {
     navigate(route)
@@ -81,12 +76,12 @@ export function Header({
           </button>
           <button
             type="button"
-            onClick={onOpenAuth}
+            onClick={() => handleNav('manage-booking')}
             className="site-nav-action site-account-button"
-            aria-label={user ? `Account for ${user.name}` : 'Sign in'}
+            aria-label="Track trip"
           >
-            <Icon name="user" size={17} />
-            <span>{accountLabel}</span>
+            <Icon name="calendar" size={17} />
+            <span>Track trip</span>
           </button>
           <button
             type="button"
@@ -119,7 +114,6 @@ export function Header({
           <button type="button" onClick={() => handleNav('manage-booking')}>Manage My Booking</button>
           <button type="button" onClick={() => handleNav('contact')}>Contact Us</button>
           <button type="button" onClick={() => handleNav('help')}>Help Centre</button>
-          <button type="button" onClick={() => handleNav('admin')}>Admin Operations Portal</button>
           <a
             href={buildWhatsAppUrl(undefined, 'Hi Crazy Tours Travels, I would like to plan a trip')}
             target="_blank"

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import multer from 'multer'
 
 const maxUploadBytes = 4 * 1024 * 1024
-const maxPdfBytes = 10 * 1024 * 1024
+const maxPdfBytes = 4 * 1024 * 1024
 const imageTypes = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -130,7 +130,7 @@ export function registerCatalogMedia(app, pool, requireAdminAuth) {
     pdfUpload.single('file')(req, res, async (err) => {
       if (err) {
         if (err.code === 'LIMIT_FILE_SIZE') {
-          return res.status(413).json({ error: 'The uploaded PDF must be 10 MB or smaller.' })
+          return res.status(413).json({ error: 'The uploaded PDF must be 4 MB or smaller.' })
         }
         return res.status(400).json({ error: 'Choose a PDF file and try uploading it again.' })
       }

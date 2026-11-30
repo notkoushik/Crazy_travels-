@@ -1,16 +1,14 @@
 import React from 'react'
-import { Currency, RoadTripItem, RouteName } from '../types/travel'
+import { RouteName } from '../types/travel'
 import { Icon } from '../components/Icon'
-import { formatPrice } from '../data/travelData'
 import { useDynamicStore } from '../services/dataStore'
 
 interface RoadTripsPageProps {
   navigate: (route: RouteName) => void
   onBook: (title: string, price: number) => void
-  currency: Currency
 }
 
-export function RoadTripsPage({ navigate, onBook, currency }: RoadTripsPageProps) {
+export function RoadTripsPage({ navigate, onBook }: RoadTripsPageProps) {
   const store = useDynamicStore()
   return (
     <main className="bg-[#fbfaf7] pb-24 pt-6">
@@ -49,6 +47,7 @@ export function RoadTripsPage({ navigate, onBook, currency }: RoadTripsPageProps
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {store.roadTrips.length === 0 && <p role="status">There are no road trips listed yet.</p>}
           {store.roadTrips.map((trip) => (
             <article
               key={trip.id}
@@ -104,18 +103,12 @@ export function RoadTripsPage({ navigate, onBook, currency }: RoadTripsPageProps
                 </div>
               </div>
 
-              <div className="p-6 pt-0 border-t border-gray-100 flex items-center justify-between mt-4">
-                <div>
-                  <span className="text-[10px] text-gray-400 block uppercase font-bold">Trip Package from</span>
-                  <strong className="text-xl font-bold text-[#0b4941]">
-                    {formatPrice(34500, currency)}
-                  </strong>
-                </div>
+              <div className="p-6 pt-3 border-t border-gray-100 mt-4">
                 <button
-                  onClick={() => onBook(`Road Trip: ${trip.name}`, 34500)}
+                  onClick={() => onBook(`Road Trip: ${trip.name}`, 0)}
                   className="px-5 py-2.5 rounded-xl bg-[#ef4934] hover:bg-[#df3a25] text-white text-xs font-bold transition-all shadow-md shadow-[#ef4934]/30"
                 >
-                  Book Expedition
+                  Request a road trip quote
                 </button>
               </div>
             </article>

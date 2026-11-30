@@ -3,6 +3,7 @@ import { CatalogPhoto } from '../CatalogPhoto'
 import { Currency, DestinationItem, PackageItem, RouteName } from '../../types/travel'
 import { Icon } from '../Icon'
 import { formatPrice } from '../../data/travelData'
+import { getPackageLowestPrice } from '../PackageCategoryCards'
 
 interface SavedTripsDrawerProps {
   isOpen: boolean
@@ -14,7 +15,7 @@ interface SavedTripsDrawerProps {
   packages: PackageItem[]
   navigate: (route: RouteName) => void
   currency: Currency
-  onBook: (title: string, price: number) => void
+  onBook: (title: string, price: number, packageId?: string) => void
 }
 
 export function SavedTripsDrawer({
@@ -136,7 +137,9 @@ export function SavedTripsDrawer({
               ))}
 
               {/* Packages */}
-              {savedPackages.map((pkg) => (
+              {savedPackages.map((pkg) => {
+                const { amount, perUnit } = getPackageLowestPrice(pkg)
+                return (
                 <div
                   key={pkg.id}
                   className="p-3 rounded-2xl border border-gray-100 bg-[#fbfaf7] hover:shadow-md transition-shadow flex gap-3 relative group"
@@ -153,7 +156,7 @@ export function SavedTripsDrawer({
                       </span>
                       <h4 className="font-bold text-gray-900 text-sm leading-snug">{pkg.title}</h4>
                       <p className="text-xs font-semibold text-[#0b4941] mt-1">
-                        From {formatPrice(pkg.priceNum, currency)} / person
+                        From {formatPrice(amount, currency)} · {perUnit}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 mt-2">
@@ -168,7 +171,7 @@ export function SavedTripsDrawer({
                       </button>
                       <button
                         onClick={() => {
-                          onBook(pkg.title, pkg.priceNum)
+                          onBook(pkg.title, amount, pkg.id)
                           onClose()
                         }}
                         className="px-3 py-1 rounded-lg bg-[#ef4934] text-white text-xs font-semibold hover:bg-[#df3a25]"
@@ -185,7 +188,8 @@ export function SavedTripsDrawer({
                     <Icon name="x" size={14} />
                   </button>
                 </div>
-              ))}
+                )
+              })}
             </>
           )}
         </div>
@@ -195,7 +199,7 @@ export function SavedTripsDrawer({
           <div className="p-6 border-t border-gray-100 bg-white space-y-3">
             <button
               onClick={() => {
-                onBook('Multi-Destination Saved Wishlist Inquiry', 50000)
+                onBook('Multi-Destination Saved Wishlist Inquiry', 0)
                 onClose()
               }}
               className="w-full py-3 rounded-xl bg-[#ef4934] hover:bg-[#df3a25] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#ef4934]/30"

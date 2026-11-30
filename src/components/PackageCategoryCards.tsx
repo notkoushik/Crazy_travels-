@@ -302,6 +302,7 @@ function CategoryCardTile({
 
 interface PackageCategoryCardsProps {
   destination: DestinationItem
+  initialCategory?: PackageCategory
   packages: PackageItem[]
   currency: Currency
   onOpenPackage: (packageId: string) => void
@@ -311,6 +312,7 @@ interface PackageCategoryCardsProps {
 
 export function PackageCategoryCards({
   destination,
+  initialCategory,
   packages,
   currency,
   onOpenPackage,
@@ -334,15 +336,15 @@ export function PackageCategoryCards({
     return true
   })
 
-  const [selectedCategory, setSelectedCategory] = useState<PackageCategory | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState<PackageCategory | null>(initialCategory ?? null)
   const [selectedDuration, setSelectedDuration] = useState<string>('All')
 
   // Reset filters when switching destinations
   useEffect(() => {
-    setSelectedCategory(null)
+    setSelectedCategory(initialCategory ?? null)
     setSelectedDuration('All')
-    onCategoryChange?.(null)
-  }, [destination.slug])
+    onCategoryChange?.(initialCategory ?? null)
+  }, [destination.slug, initialCategory])
 
   const categoryFiltered = selectedCategory
     ? (categoryBuckets.get(selectedCategory) ?? [])

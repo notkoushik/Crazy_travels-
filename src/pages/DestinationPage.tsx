@@ -16,11 +16,13 @@ import {
 } from '../types/travel'
 import { Icon } from '../components/Icon'
 import { GoogleVerifiedBadge, isGoogleMapsLink } from '../components/GoogleVerifiedBadge'
-import { allPackages, formatPrice, instagramReels } from '../data/travelData'
+import { allPackages, formatPrice } from '../data/travelData'
 import { useDynamicStore } from '../services/dataStore'
 
 interface DestinationPageProps {
   destination: DestinationItem
+  initialCategory?: PackageCategory
+  focusPackages?: boolean
   packages?: PackageItem[]
   reels?: InstagramReelItem[]
   navigate: (route: RouteName) => void
@@ -37,6 +39,8 @@ interface DestinationPageProps {
 
 export function DestinationPage({
   destination,
+  initialCategory,
+  focusPackages,
   packages = allPackages,
   reels,
   navigate,
@@ -48,18 +52,13 @@ export function DestinationPage({
 }: DestinationPageProps) {
   const store = useDynamicStore()
   const [isVideoMuted, setIsVideoMuted] = useState(true)
-  const [selectedCategory, setSelectedCategory] = useState<PackageCategory | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState<PackageCategory | null>(initialCategory ?? null)
 
   useEffect(() => {
-    setSelectedCategory(null)
-  }, [destination.slug])
+    if (focusPackages) document.getElementById('packages')?.scrollIntoView({ block: 'start' })
+  }, [focusPackages])
 
-  const displayReels =
-    reels && reels.length > 0
-      ? reels
-      : store.reels.length > 0
-        ? store.reels
-        : instagramReels
+  const displayReels = reels ?? store.reels
 
   const destVideo = destination.videoUrl
     ? {
@@ -256,6 +255,7 @@ export function DestinationPage({
       {/* Explore Packages by Category (Couple / Family / Bachelors / conditional Adventure) */}
       <PackageCategoryCards
         destination={destination}
+        initialCategory={initialCategory}
         packages={packages}
         currency={currency}
         onOpenPackage={(packageId) => navigate(`package/${packageId}`)}

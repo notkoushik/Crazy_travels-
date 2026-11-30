@@ -1,21 +1,20 @@
 import React, { useState } from 'react'
-import { RouteName } from '../types/travel'
 import { Icon } from '../components/Icon'
 import { buildWhatsAppUrl } from '../utils/contactPhone'
 import { faqs } from '../data/travelData'
+import { dataStore } from '../services/dataStore'
 
-interface HelpPageProps {
-  navigate: (route: RouteName) => void
-  onToast: (msg: string) => void
-}
-
-export function HelpPage({ navigate, onToast }: HelpPageProps) {
+export function HelpPage() {
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
   const [openIdx, setOpenIdx] = useState<number | null>(0)
   const [ticketSubject, setTicketSubject] = useState('')
   const [ticketMsg, setTicketMsg] = useState('')
-  const [ticketSubmitted, setTicketSubmitted] = useState(false)
+  const [ticketName, setTicketName] = useState('')
+  const [ticketPhone, setTicketPhone] = useState('')
+  const [ticketReference, setTicketReference] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   const categories = ['All', 'About Us', 'Booking & Payment', 'Customization', 'Policies', 'Support']
 
@@ -27,11 +26,23 @@ export function HelpPage({ navigate, onToast }: HelpPageProps) {
     return matchesCat && matchesSearch
   })
 
-  const handleTicketSubmit = (e: React.FormEvent) => {
+  const handleTicketSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!ticketSubject || !ticketMsg) return
-    setTicketSubmitted(true)
-    onToast('Support ticket #SUP-8472 created! Concierge team will respond shortly.')
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const id = await dataStore.addInquiry({
+        fullName: ticketName, phone: ticketPhone, email: '', preferredDestination: '', travelMonth: '',
+        travelersCount: '', budgetPerPerson: '', tripType: 'Support', sourcePage: 'help',
+        sourceTitle: ticketSubject, notes: ticketSubject.trim() + '\n\n' + ticketMsg.trim(),
+      })
+      setTicketReference(id)
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'We could not save your ticket. Please try again.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -125,7 +136,7 @@ export function HelpPage({ navigate, onToast }: HelpPageProps) {
           {/* Right Column: Support Ticket & WhatsApp */}
           <div className="space-y-6">
             <div className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xl space-y-4">
-              <span className="text-[10px] uppercase font-bold text-[#ef4934] tracking-widest block">
+              <span className="text-[10px] uppercase font-bold text-[#b33326] tracking-widest block">
                 Direct Helpdesk
               </span>
               <h3 className="font-serif font-bold text-xl text-gray-900">
@@ -135,17 +146,17 @@ export function HelpPage({ navigate, onToast }: HelpPageProps) {
                 Need specific assistance for an active reservation or flight modification? Submit a ticket below.
               </p>
 
-              {ticketSubmitted ? (
-                <div className="p-6 bg-green-50 rounded-2xl border border-green-200 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center mx-auto text-sm font-bold">
+              {ticketReference ? (
+                <div role="status" className="p-6 bg-green-50 rounded-2xl border border-green-200 text-center space-y-2">
+                  <div className="w-10 h-10 rounded-full bg-green-700 text-white flex items-center justify-center mx-auto text-sm font-bold">
                     ✓
                   </div>
-                  <h4 className="font-bold text-green-900 text-sm">Ticket #SUP-8472 Logged</h4>
+                  <h4 className="font-bold text-green-900 text-sm">Ticket {ticketReference} received</h4>
                   <p className="text-xs text-green-800">
-                    Our traveler support team is on it and will reply via email / phone.
+                    Our support team will use the phone number you provided to follow up.
                   </p>
                   <button
-                    onClick={() => setTicketSubmitted(false)}
+                    onClick={() => { setTicketReference(''); setTicketSubject(''); setTicketMsg('') }}
                     className="mt-2 text-xs font-bold text-green-900 underline"
                   >
                     Submit Another Query
@@ -153,12 +164,24 @@ export function HelpPage({ navigate, onToast }: HelpPageProps) {
                 </div>
               ) : (
                 <form onSubmit={handleTicketSubmit} className="space-y-3">
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Full name
+                    <input className="mt-1 w-full px-3 py-2 rounded-xl border border-gray-300" autoComplete="name"
+                      required maxLength={120} value={ticketName} onChange={(e) => setTicketName(e.target.value)} />
+                  </label>
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Phone or WhatsApp
+                    <input className="mt-1 w-full px-3 py-2 rounded-xl border border-gray-300" autoComplete="tel" type="tel"
+                      required maxLength={45} value={ticketPhone} onChange={(e) => setTicketPhone(e.target.value)} />
+                  </label>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-1 uppercase">
+                    <label htmlFor="support-subject" className="block text-xs font-bold text-gray-500 mb-1 uppercase">
                       Subject
                     </label>
                     <input
                       type="text"
+                      id="support-subject"
+                      maxLength={120}
                       required
                       value={ticketSubject}
                       onChange={(e) => setTicketSubject(e.target.value)}
@@ -167,11 +190,13 @@ export function HelpPage({ navigate, onToast }: HelpPageProps) {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-500 mb-1 uppercase">
+                    <label htmlFor="support-message" className="block text-xs font-bold text-gray-500 mb-1 uppercase">
                       Message / Request Details
                     </label>
                     <textarea
+                      id="support-message"
                       rows={3}
+                      maxLength={1200}
                       required
                       value={ticketMsg}
                       onChange={(e) => setTicketMsg(e.target.value)}
@@ -179,11 +204,13 @@ export function HelpPage({ navigate, onToast }: HelpPageProps) {
                       className="w-full px-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#ef4934]"
                     />
                   </div>
+                  {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
                   <button
                     type="submit"
+                    disabled={busy}
                     className="w-full py-2.5 rounded-xl bg-[#0b4941] hover:bg-[#072f2b] text-white text-xs font-bold transition-all shadow-md"
                   >
-                    Submit Support Ticket
+                    {busy ? 'Saving ticket…' : 'Submit Support Ticket'}
                   </button>
                 </form>
               )}
@@ -202,7 +229,7 @@ export function HelpPage({ navigate, onToast }: HelpPageProps) {
                 href={buildWhatsAppUrl(undefined, 'Hi Crazy Tours Travels, I need help with my trip.')}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-block px-5 py-2 rounded-xl bg-green-600 text-white font-bold text-xs hover:bg-green-700"
+                className="inline-block px-5 py-2 rounded-xl bg-green-700 text-white font-bold text-xs hover:bg-green-700"
               >
                 Open WhatsApp Concierge
               </a>

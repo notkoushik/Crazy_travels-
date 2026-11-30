@@ -85,11 +85,13 @@ export function AdminLoginScreen({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 font-inter-tight">
+              <label htmlFor="admin-passphrase" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 font-inter-tight">
                 Admin Access Key
               </label>
               <div className="relative">
                 <input
+                  id="admin-passphrase"
+                  autoComplete="current-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => {
@@ -109,9 +111,6 @@ export function AdminLoginScreen({
                   <Icon name="eye" size={16} />
                 </button>
               </div>
-              <p className="text-[11px] text-slate-400 mt-1.5">
-                Admin access key: <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-600 font-mono">Crazy_2026</code>
-              </p>
             </div>
 
             <button
@@ -142,8 +141,8 @@ export function AdminLoginScreen({
               <span>Return to Public Website</span>
             </button>
 
-            <span className="text-[11px] text-slate-400 font-mono">
-              Zero-Trust Guard
+            <span className="text-[11px] text-slate-600 font-mono">
+              Restricted access
             </span>
           </div>
         </div>

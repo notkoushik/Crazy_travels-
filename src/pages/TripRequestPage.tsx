@@ -4,16 +4,17 @@ import { Icon } from '../components/Icon'
 import { dateLabel, today } from '../components/TravelDatePicker'
 import { formatPrice } from '../data/travelData'
 import { dataStore } from '../services/dataStore'
-import type { BookingSubmission, Currency, RouteName } from '../types/travel'
+import type { BookingSubmission, Currency, RouteName, TravelSearch } from '../types/travel'
 
 export interface TripRequestIntent {
   entryId: string
   title: string
   price: number
   returnTo: RouteName
-  perTraveller: boolean
+  priceUnit?: string
   image?: string
   detail?: string
+  travelSearch?: TravelSearch
 }
 
 const accommodationOptions: [BookingSubmission['hotelType'], string][] = [
@@ -52,9 +53,9 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
   onTrack: (reference: string) => void
 }) {
   const [step, setStep] = useState(1)
-  const [travelDate, setTravelDate] = useState('')
-  const [adults, setAdults] = useState(2)
-  const [children, setChildren] = useState(0)
+  const [travelDate, setTravelDate] = useState(request?.travelSearch?.departure ?? '')
+  const [adults, setAdults] = useState(request?.travelSearch?.adults ?? 2)
+  const [children, setChildren] = useState(request?.travelSearch?.children ?? 0)
   const [hotelType, setHotelType] = useState<BookingSubmission['hotelType']>('Flexible')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -75,7 +76,11 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
 
   const backRoute = request?.returnTo ?? 'packages'
   const hasRate = !!request?.price && request.price > 0
-  const estimate = request?.perTraveller && hasRate && children === 0 ? request.price * adults : 0
+  const priceUnit = request?.priceUnit?.toLowerCase()
+  const estimate = hasRate && request && children === 0
+    ? /^per (person|travell?er|adult)$/.test(priceUnit ?? '') ? request.price * adults
+      : priceUnit === 'per couple' && adults === 2 ? request.price : 0
+    : 0
   const guests = `${adults} ${adults === 1 ? 'adult' : 'adults'}${children ? ` · ${children} ${children === 1 ? 'child' : 'children'}` : ''}`
 
   const goToStep = (next: number) => {
@@ -101,8 +106,8 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
       goToStep(2)
       return
     }
-    const digits = phone.replace(/\D/g, '').replace(/^91/, '').replace(/^0/, '')
-    if (!name.trim() || digits.length < 6) {
+    const digits = phone.replace(/\D/g, '').replace(/^00/, '')
+    if (!name.trim() || digits.length < 8 || digits.length > 15) {
       setError('Enter your name and a phone number where we can reach you.')
       return
     }
@@ -250,7 +255,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
               </dl>
               {hasRate && (
                 <div className="quote-pricing">
-                  <p>{estimate ? 'Starting estimate for your group' : request.perTraveller ? 'Listed rate per traveller' : 'Listed starting rate'}</p>
+                  <p>{estimate ? 'Starting estimate for your group' : request.priceUnit ? 'Listed rate · ' + request.priceUnit : 'Listed starting rate'}</p>
                   <strong>{formatPrice(estimate || request.price, currency)}</strong>
                 </div>
               )}

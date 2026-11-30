@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Icon } from '../../../components/Icon'
 
 interface SettingsTabProps {
@@ -9,7 +9,8 @@ interface SettingsTabProps {
   bookingsCount: number
   inquiriesCount: number
   offersCount: number
-  onRefresh: () => void
+  lastSyncedAt: string | null
+  onRefresh: () => Promise<void>
 }
 
 export function SettingsTab({
@@ -20,8 +21,24 @@ export function SettingsTab({
   bookingsCount,
   inquiriesCount,
   offersCount,
+  lastSyncedAt,
   onRefresh,
 }: SettingsTabProps) {
+  const [syncing, setSyncing] = useState(false)
+  const [status, setStatus] = useState('')
+  const refresh = async () => {
+    setSyncing(true)
+    setStatus('')
+    try {
+      await onRefresh()
+      setStatus('Synced the latest database records.')
+    } catch (failure) {
+      setStatus(failure instanceof Error ? failure.message : 'Could not refresh database records.')
+    } finally {
+      setSyncing(false)
+    }
+  }
+
   return (
     <div className="max-w-3xl space-y-6 font-inter">
       <div className="pb-4 border-b border-slate-200">
@@ -29,14 +46,14 @@ export function SettingsTab({
           Database & System Sync
         </h1>
         <p className="text-xs md:text-sm text-slate-500 mt-1">
-          Manage persistent PostgreSQL 18 synchronization, table records, and manual schema re-hydration.
+          Check the database connection and reload published inventory and admin records.
         </p>
       </div>
 
       <div className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900 font-inter-tight">
-            Live PostgreSQL 18 Cluster
+            PostgreSQL connection
           </h2>
           <span
             className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
@@ -45,26 +62,22 @@ export function SettingsTab({
                 : 'bg-amber-50 text-amber-700 border-amber-200'
             }`}
           >
-            {isDatabaseConnected ? 'Connected & Healthy' : 'Connecting...'}
+            {isDatabaseConnected ? 'Connected' : 'Unavailable'}
           </span>
         </div>
 
         <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1.5 font-mono">
           <div className="flex justify-between">
             <span className="text-slate-400 font-sans">Database Engine:</span>
-            <span className="font-medium text-slate-900">PostgreSQL 18</span>
+            <span className="font-medium text-slate-900">PostgreSQL</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-400 font-sans">Database Name:</span>
-            <span className="font-medium text-slate-900">crazy_tours_db</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-slate-400 font-sans">Connection Host:</span>
-            <span className="font-medium text-slate-900">localhost:5432</span>
+            <span className="text-slate-600 font-sans">Last sync</span>
+            <span className="font-medium text-slate-900">{lastSyncedAt ? new Date(lastSyncedAt).toLocaleString() : 'Waiting for first sync'}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-slate-400 font-sans">API Endpoint:</span>
-            <span className="font-medium text-slate-900">http://localhost:5000</span>
+            <span className="font-medium text-slate-900">/api</span>
           </div>
         </div>
 
@@ -114,11 +127,13 @@ export function SettingsTab({
 
         <div className="pt-3 border-t border-slate-100">
           <button
-            onClick={onRefresh}
+            onClick={refresh}
+            disabled={syncing}
             className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all shadow-xs flex items-center gap-2"
           >
-            <Icon name="refresh" size={14} /> Refresh All Tables From Database
+            <Icon name="refresh" size={14} /> {syncing ? 'Refreshing…' : 'Refresh All Tables From Database'}
           </button>
+          {status && <p role="status" className="mt-3 text-xs font-medium text-slate-700">{status}</p>}
         </div>
       </div>
     </div>
