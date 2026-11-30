@@ -1280,9 +1280,9 @@ export function PackageDetailPage({
           {activeTab === 'inclusions' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <section className="rounded-[24px] border border-[#d6e7dc] bg-white p-6 shadow-xs">
+                <section className="rounded-[24px] border border-blue-200/80 bg-white p-6 shadow-xs">
                   <h2 className="font-serif text-xl font-medium text-[#072f2b] flex items-center gap-2 mb-4">
-                    <span className="grid size-7 place-items-center rounded-full bg-emerald-600 text-white text-xs">
+                    <span className="grid size-7 place-items-center rounded-full bg-blue-600 text-white text-xs">
                       <Icon name="check" size={14} />
                     </span>
                     What’s Included
@@ -1291,12 +1291,12 @@ export function PackageDetailPage({
                     {packageItem.inclusions.map((item, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2.5 rounded-xl bg-emerald-50/50 border border-emerald-100 p-3 text-xs leading-relaxed text-[#173631]"
+                        className="flex items-start gap-2.5 rounded-xl bg-blue-50/60 border border-blue-100 p-3 text-xs leading-relaxed text-[#173631]"
                       >
                         <Icon
                           name="check"
                           size={14}
-                          className="mt-0.5 shrink-0 text-emerald-700"
+                          className="mt-0.5 shrink-0 text-blue-600"
                         />
                         <span>{item}</span>
                       </li>
@@ -1304,9 +1304,9 @@ export function PackageDetailPage({
                   </ul>
                 </section>
 
-                <section className="rounded-[24px] border border-[#f2dcd8] bg-white p-6 shadow-xs">
+                <section className="rounded-[24px] border border-amber-200/80 bg-white p-6 shadow-xs">
                   <h2 className="font-serif text-xl font-medium text-[#072f2b] flex items-center gap-2 mb-4">
-                    <span className="grid size-7 place-items-center rounded-full bg-[#ef4934] text-white text-xs">
+                    <span className="grid size-7 place-items-center rounded-full bg-amber-600 text-white text-xs">
                       <Icon name="x" size={14} />
                     </span>
                     What’s Excluded
@@ -1315,12 +1315,12 @@ export function PackageDetailPage({
                     {packageItem.exclusions.map((item, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2.5 rounded-xl bg-rose-50/45 border border-rose-100 p-3 text-xs leading-relaxed text-[#465c55]"
+                        className="flex items-start gap-2.5 rounded-xl bg-amber-50/55 border border-amber-200/70 p-3 text-xs leading-relaxed text-[#465c55]"
                       >
                         <Icon
                           name="x"
                           size={14}
-                          className="mt-0.5 shrink-0 text-[#c25132]"
+                          className="mt-0.5 shrink-0 text-amber-700"
                         />
                         <span>{item}</span>
                       </li>
