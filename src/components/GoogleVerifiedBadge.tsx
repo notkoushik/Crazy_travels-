@@ -94,3 +94,55 @@ export function GoogleVerifiedBadge({
     </a>
   )
 }
+
+export function GoogleMapsLocationCard({
+  title,
+  subtitle,
+  rating,
+  reviewsCount,
+  mapsUrl,
+  className = '',
+}: {
+  title: string
+  subtitle?: string
+  rating?: number
+  reviewsCount?: number
+  mapsUrl?: string
+  className?: string
+}) {
+  if (!isGoogleMapsLink(mapsUrl)) return null
+  const hasRating =
+    rating != null && Number.isFinite(rating) && rating >= 1 && rating <= 5 && !!reviewsCount && reviewsCount >= 1
+
+  return (
+    <a
+      href={mapsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`group flex items-center justify-between gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/60 p-3.5 transition-all hover:border-blue-300 hover:bg-blue-50 ${className}`}
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white border border-blue-100 shadow-2xs">
+          <svg className="size-5" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#1A73E8" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+            <circle cx="12" cy="9" r="2.5" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <div className="min-w-0">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-blue-700">
+            Google Maps Location
+          </span>
+          <p className="truncate text-sm font-semibold text-slate-900">{title}</p>
+          <p className="truncate text-xs text-slate-600">
+            {hasRating
+              ? `${rating.toFixed(1)} ★ (${reviewsCount.toLocaleString('en-IN')} Google reviews)`
+              : subtitle || 'View pinned location, directions & photos'}
+          </p>
+        </div>
+      </div>
+      <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 border border-blue-200 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-colors">
+        Open Map ↗
+      </span>
+    </a>
+  )
+}

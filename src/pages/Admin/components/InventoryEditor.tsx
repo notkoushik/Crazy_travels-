@@ -134,36 +134,51 @@ export function GoogleReviewSection({
   googleReviewsCount?: number
   googleMapsUrl?: string
 }) {
+  const [mapsInput, setMapsInput] = useState(googleMapsUrl ?? '')
+  const trimmedUrl = mapsInput.trim()
+  const validMapLink = trimmedUrl ? isGoogleMapsLink(trimmedUrl) : false
+
   return (
     <EditorSection
       id="google-reviews"
-      title="Google Maps reviews"
-      description="Copy the rating, review count, and share link from the same Maps listing. Leave these blank if you don’t have a source."
+      title="Google Maps location & reviews"
+      description="Paste any Google Maps share link to display a clickable location card on the page. Rating and review count are optional."
     >
+      <div className="space-y-2">
+        <Field
+          label="Google Maps share link"
+          name="googleMapsUrl"
+          type="url"
+          value={mapsInput}
+          onChange={(event) => setMapsInput(event.target.value)}
+          placeholder="https://maps.app.goo.gl/…"
+          hint="Supports maps.app.goo.gl, maps.google.com, and google.com/maps links."
+        />
+        {trimmedUrl && (
+          <p className={`text-xs font-medium ${validMapLink ? 'text-emerald-700' : 'text-amber-700'}`}>
+            {validMapLink
+              ? '✓ Valid Google Maps link — a clickable location card will appear for customers.'
+              : 'Enter a valid https:// Google Maps share link (maps.app.goo.gl or google.com/maps).'}
+          </p>
+        )}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberField
-          label="Google rating"
+          label="Google rating (optional)"
           name="googleRating"
           decimal
           pattern="[0-9]+([.,][0-9])?"
           defaultValue={googleRating}
           placeholder="e.g. 4.6"
-          hint="From 1 to 5, with up to one decimal place."
+          hint="From 1.0 to 5.0 (up to one decimal place)."
         />
         <NumberField
-          label="Google review count"
+          label="Google review count (optional)"
           name="googleReviewsCount"
           defaultValue={googleReviewsCount}
           placeholder="e.g. 124"
         />
       </div>
-      <Field
-        label="Google Maps share link"
-        name="googleMapsUrl"
-        type="url"
-        defaultValue={googleMapsUrl}
-        placeholder="https://maps.app.goo.gl/…"
-      />
     </EditorSection>
   )
 }
@@ -174,6 +189,7 @@ export function InventoryEditor({
   description,
   saveLabel,
   sections,
+  asideExtra,
   onBack,
   onSave,
   uploading,
@@ -184,6 +200,7 @@ export function InventoryEditor({
   description: string
   saveLabel: string
   sections: readonly (readonly [string, string])[]
+  asideExtra?: ReactNode
   onBack: () => void
   onSave: (form: FormData) => Promise<void>
   uploading: boolean
@@ -230,21 +247,24 @@ export function InventoryEditor({
           <fieldset disabled={saving} className="min-w-0 space-y-5">
             {children}
           </fieldset>
-          <nav
-            aria-label="Editor sections"
-            className="order-first flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-2 xl:sticky xl:top-20 xl:order-none xl:grid"
-          >
-            {sections.map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start' })}
-                className="rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-950 sm:text-sm"
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
+          <aside className="order-first space-y-3 xl:sticky xl:top-20 xl:order-none">
+            <nav
+              aria-label="Editor sections"
+              className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-2 xl:grid"
+            >
+              {sections.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start' })}
+                  className="rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-950 sm:text-sm"
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            {asideExtra}
+          </aside>
         </div>
         <div className="sticky bottom-0 z-10 mt-5 flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
           {error && (

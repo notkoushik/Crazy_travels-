@@ -15,7 +15,7 @@ import {
   RouteName,
 } from '../types/travel'
 import { Icon } from '../components/Icon'
-import { GoogleVerifiedBadge, isGoogleMapsLink } from '../components/GoogleVerifiedBadge'
+import { GoogleMapsLocationCard, GoogleVerifiedBadge, isGoogleMapsLink } from '../components/GoogleVerifiedBadge'
 import { allPackages, formatPrice } from '../data/travelData'
 import { useDynamicStore } from '../services/dataStore'
 
@@ -353,6 +353,15 @@ export function DestinationPage({
                   </div>
                 )}
               </div>
+
+              <GoogleMapsLocationCard
+                title={`${destination.city}, ${destination.state}`}
+                subtitle="Open pinned location & directions on Google Maps"
+                rating={destination.googleRating}
+                reviewsCount={destination.googleReviewsCount}
+                mapsUrl={destination.googleMapsUrl}
+                className="mt-4"
+              />
             </div>
 
             <div className="space-y-4 lg:col-span-5">

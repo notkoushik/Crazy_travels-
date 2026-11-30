@@ -342,6 +342,9 @@ function normalizePackage(p: PackageItem): PackageItem {
     thingsToCarry: Array.isArray(p.thingsToCarry) ? p.thingsToCarry : [],
     cancellationPolicy: Array.isArray(p.cancellationPolicy) ? p.cancellationPolicy : [],
     itinerary: Array.isArray(p.itinerary) ? p.itinerary : [],
+    customizationOptions: Array.isArray(p.customizationOptions)
+      ? p.customizationOptions.map(normalizeCustomizationStop).filter((stop) => Boolean(stop.name))
+      : undefined,
   }
 }
 

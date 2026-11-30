@@ -10,6 +10,7 @@ import {
   parseContactPhones,
 } from '../../../utils/contactPhone'
 import type {
+  DestinationCustomizationStop,
   DestinationItem,
   ItineraryDay,
   PackageCategory,
@@ -58,6 +59,7 @@ const sections = [
   ['package-details', 'Tour details'],
   ['package-pricing', 'Pricing & tiers'],
   ['package-itinerary', 'Day-by-day planner'],
+  ['package-addons', 'Add-on locations'],
   ['package-inclusions', 'Inclusions & policies'],
   ['package-photos', 'Location gallery'],
   ['google-reviews', 'Google Maps reviews'],
@@ -144,6 +146,56 @@ export function PackageEditor({
   const [newDestCountry, setNewDestCountry] = useState('India')
   const [savingDest, setSavingDest] = useState(false)
   const [destError, setDestError] = useState('')
+  const [packageAddons, setPackageAddons] = useState<DestinationCustomizationStop[]>(() => pkg?.customizationOptions ?? [])
+  const [dragOverAddons, setDragOverAddons] = useState(false)
+  const [newAddonName, setNewAddonName] = useState('')
+  const [newAddonDays, setNewAddonDays] = useState('1')
+  const [newAddonNights, setNewAddonNights] = useState('1')
+  const [newAddonPrice, setNewAddonPrice] = useState('')
+
+  useEffect(() => {
+    setPackageAddons(pkg?.customizationOptions ?? [])
+  }, [pkg?.id])
+
+  const savedAddonLibrary = (() => {
+    const seen = new Set<string>()
+    const pool: DestinationCustomizationStop[] = []
+    const pushStop = (stop: DestinationCustomizationStop) => {
+      const key = stop.name.trim().toLowerCase()
+      if (!key || seen.has(key)) return
+      seen.add(key)
+      pool.push(stop)
+    }
+    const linkedDest = store.destinations.find((d) => d.slug === destinationSlug)
+    linkedDest?.customizationOptions?.forEach(pushStop)
+    store.destinations.forEach((d) => d.customizationOptions?.forEach(pushStop))
+    store.packages.forEach((p) => p.customizationOptions?.forEach(pushStop))
+    return pool
+  })()
+
+  const addAddonToPackage = (stop: DestinationCustomizationStop) => {
+    setPackageAddons((current) => {
+      if (current.some((item) => item.name.trim().toLowerCase() === stop.name.trim().toLowerCase())) {
+        return current
+      }
+      return [...current, stop]
+    })
+  }
+
+  const removeAddonFromPackage = (index: number) => {
+    setPackageAddons((current) => current.filter((_, i) => i !== index))
+  }
+
+  const moveAddonInPackage = (index: number, offset: number) => {
+    setPackageAddons((current) => {
+      const target = index + offset
+      if (target < 0 || target >= current.length) return current
+      const next = [...current]
+      const [moved] = next.splice(index, 1)
+      next.splice(target, 0, moved)
+      return next
+    })
+  }
 
   // Dynamic Pricing Tiers state
   const [tiersEnabled, setTiersEnabled] = useState(() => Boolean(pkg?.pricingTiers?.tiers?.length))
@@ -438,6 +490,7 @@ export function PackageEditor({
       ...googleReviews(form),
       contactName: textValue(form, 'contactName') || undefined,
       contactPhone: contactPhone.trim() || undefined,
+      customizationOptions: packageAddons,
     })
   }
 
@@ -1076,8 +1129,9 @@ export function PackageEditor({
               <NumberField
                 label="Hotel star rating (1–5, optional)"
                 name={`${key}-hotelRating`}
+                decimal
                 defaultValue={day.hotelRating}
-                placeholder="e.g. 3"
+                placeholder="e.g. 3.5"
               />
               <Field
                 label="Start / pickup location (optional)"
@@ -1117,6 +1171,218 @@ export function PackageEditor({
         >
           <Icon name="plus" size={16} /> Add itinerary day
         </button>
+      </EditorSection>
+
+      <EditorSection
+        id="package-addons"
+        title="Add-on locations (drag & link)"
+        description="Drag saved add-on destinations into this package, or create a new one below. Customers can toggle these to customize this package."
+      >
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Left: Reusable Saved Add-ons Library */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Saved Add-ons Library ({savedAddonLibrary.length})
+              </span>
+              <span className="text-[11px] text-slate-500">Drag or click + Add</span>
+            </div>
+            {savedAddonLibrary.length === 0 ? (
+              <p className="text-xs text-slate-500 py-4 text-center">
+                No saved add-ons yet. Create one below or in Edit destination.
+              </p>
+            ) : (
+              <div className="grid gap-2 max-h-72 overflow-y-auto pr-1">
+                {savedAddonLibrary.map((stop) => {
+                  const alreadyAdded = packageAddons.some(
+                    (item) => item.name.trim().toLowerCase() === stop.name.trim().toLowerCase()
+                  )
+                  return (
+                    <div
+                      key={stop.id + stop.name}
+                      draggable={!alreadyAdded}
+                      onDragStart={(event) => {
+                        event.dataTransfer.setData('application/json', JSON.stringify(stop))
+                        event.dataTransfer.effectAllowed = 'copy'
+                      }}
+                      className={`flex items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-xs transition-all ${
+                        alreadyAdded
+                          ? 'border-emerald-200 bg-emerald-50/40 opacity-65'
+                          : 'border-slate-200 cursor-grab active:cursor-grabbing hover:border-blue-300'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-900 truncate">{stop.name}</p>
+                        <p className="text-[11px] text-slate-500 truncate">
+                          +{(stop.extraDays ?? 0)}D / +{(stop.extraNights ?? 0)}N
+                          {(stop.priceDelta ?? 0) > 0 ? ` · +₹${(stop.priceDelta ?? 0).toLocaleString('en-IN')}` : ''}
+                          {stop.subtitle ? ` · ${stop.subtitle}` : ''}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={alreadyAdded}
+                        onClick={() => addAddonToPackage(stop)}
+                        className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-600 hover:text-white disabled:opacity-50"
+                      >
+                        {alreadyAdded ? 'Linked' : '+ Add'}
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Right: Package Add-ons Dropzone */}
+          <div
+            onDragOver={(event) => {
+              event.preventDefault()
+              setDragOverAddons(true)
+            }}
+            onDragLeave={() => setDragOverAddons(false)}
+            onDrop={(event) => {
+              event.preventDefault()
+              setDragOverAddons(false)
+              try {
+                const raw = event.dataTransfer.getData('application/json')
+                if (!raw) return
+                const parsed = JSON.parse(raw) as DestinationCustomizationStop
+                if (parsed?.name) addAddonToPackage(parsed)
+              } catch {
+                /* Ignore invalid drag payload. */
+              }
+            }}
+            className={`rounded-xl border-2 border-dashed p-3.5 space-y-3 transition-colors ${
+              dragOverAddons ? 'border-blue-500 bg-blue-50/60' : 'border-slate-300 bg-white'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                Linked to This Package ({packageAddons.length})
+              </span>
+              <span className="text-[11px] text-slate-500">Drop add-ons here</span>
+            </div>
+            {packageAddons.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500">
+                Drag add-on locations from the left, or leave empty to inherit from the linked destination.
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                {packageAddons.map((stop, idx) => (
+                  <div
+                    key={stop.id + idx}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50/40 px-3 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 truncate">{stop.name}</p>
+                      <p className="text-[11px] text-slate-600 truncate">
+                        +{(stop.extraDays ?? 0)}D / +{(stop.extraNights ?? 0)}N
+                        {(stop.priceDelta ?? 0) > 0 ? ` · +₹${(stop.priceDelta ?? 0).toLocaleString('en-IN')}` : ''}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveAddonInPackage(idx, -1)}
+                        className="rounded px-1.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-white disabled:opacity-35"
+                        aria-label={`Move ${stop.name} up`}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === packageAddons.length - 1}
+                        onClick={() => moveAddonInPackage(idx, 1)}
+                        className="rounded px-1.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-white disabled:opacity-35"
+                        aria-label={`Move ${stop.name} down`}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeAddonFromPackage(idx)}
+                        className="rounded px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Quick inline add-on creator */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+          <p className="text-xs font-semibold text-slate-800 mb-2">Or create a new add-on for this package</p>
+          <div className="grid gap-2.5 sm:grid-cols-[1.5fr_0.7fr_0.7fr_0.9fr_auto] items-end">
+            <label className="grid gap-1 text-xs">
+              <span className="font-medium text-slate-700">Location name</span>
+              <input
+                type="text"
+                value={newAddonName}
+                onChange={(e) => setNewAddonName(e.target.value)}
+                placeholder="e.g. Kasol"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+              />
+            </label>
+            <label className="grid gap-1 text-xs">
+              <span className="font-medium text-slate-700">+Days</span>
+              <input
+                type="number"
+                min={0}
+                value={newAddonDays}
+                onChange={(e) => setNewAddonDays(e.target.value)}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+              />
+            </label>
+            <label className="grid gap-1 text-xs">
+              <span className="font-medium text-slate-700">+Nights</span>
+              <input
+                type="number"
+                min={0}
+                value={newAddonNights}
+                onChange={(e) => setNewAddonNights(e.target.value)}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+              />
+            </label>
+            <label className="grid gap-1 text-xs">
+              <span className="font-medium text-slate-700">+Price (₹)</span>
+              <input
+                type="number"
+                min={0}
+                value={newAddonPrice}
+                onChange={(e) => setNewAddonPrice(e.target.value)}
+                placeholder="0"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const name = newAddonName.trim()
+                if (!name) return
+                const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `addon-${Date.now()}`
+                addAddonToPackage({
+                  id: slug,
+                  name,
+                  extraDays: Math.max(0, Number(newAddonDays) || 0),
+                  extraNights: Math.max(0, Number(newAddonNights) || 0),
+                  priceDelta: Math.max(0, Number(newAddonPrice) || 0),
+                  highlights: [],
+                })
+                setNewAddonName('')
+                setNewAddonPrice('')
+              }}
+              className="rounded-lg bg-[#0b4941] px-3 py-2 text-xs font-semibold text-white hover:bg-[#072f2b]"
+            >
+              + Add
+            </button>
+          </div>
+        </div>
       </EditorSection>
 
       <EditorSection

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { CatalogPhoto } from '../components/CatalogPhoto'
 import { PhotoGalleryModal } from '../components/PhotoGalleryModal'
-import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
+import { GoogleMapsLocationCard, GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
 import { Icon } from '../components/Icon'
 import {
   CategoryVideoReviews,
@@ -170,16 +170,17 @@ export function PackageDetailPage({
     return availableDestinations.find((d) => doesPackageMatchDestination(packageItem, d))
   }, [availableDestinations, packageItem])
 
-  // Compatible customization stops for this destination & duration
+  // Compatible customization stops for this package (or fallback to linked destination)
   const compatibleCustomizations = useMemo<DestinationCustomizationStop[]>(() => {
-    const options = matchedDestination?.customizationOptions ?? []
+    const packageStops = packageItem.customizationOptions ?? []
+    const options = packageStops.length > 0 ? packageStops : (matchedDestination?.customizationOptions ?? [])
     return options.filter((opt) => {
       if (!opt.allowedDurations || opt.allowedDurations.length === 0) return true
       return opt.allowedDurations.some(
         (d) => d.trim().toUpperCase() === durationChip.trim().toUpperCase(),
       )
     })
-  }, [matchedDestination, durationChip])
+  }, [packageItem.customizationOptions, matchedDestination, durationChip])
 
   const selectedCustomStops = useMemo<DestinationCustomizationStop[]>(() => {
     return selectedCustomIds
@@ -1809,6 +1810,14 @@ export function PackageDetailPage({
                 ))}
               </div>
             </div>
+
+            <GoogleMapsLocationCard
+              title={packageItem.place || packageItem.title}
+              subtitle="View pinned route location on Google Maps"
+              rating={packageItem.googleRating}
+              reviewsCount={packageItem.googleReviewsCount}
+              mapsUrl={packageItem.googleMapsUrl}
+            />
 
             {/* Callback Phone Form */}
             <div className="pt-4 border-t border-[#efe9de]">

@@ -130,6 +130,7 @@ export interface PackageItem {
   contactName?: string
   contactPhone?: string
   homeSpotlightOrder?: number
+  customizationOptions?: DestinationCustomizationStop[]
 }
 
 export interface DestinationCustomizationStop {

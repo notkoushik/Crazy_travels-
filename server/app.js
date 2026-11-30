@@ -418,7 +418,8 @@ const ensurePackagesSchema = () => {
         ADD COLUMN IF NOT EXISTS things_to_carry JSONB DEFAULT '[]'::jsonb,
         ADD COLUMN IF NOT EXISTS cancellation_policy JSONB DEFAULT '[]'::jsonb,
         ADD COLUMN IF NOT EXISTS contact_name TEXT,
-        ADD COLUMN IF NOT EXISTS contact_phone TEXT
+        ADD COLUMN IF NOT EXISTS contact_phone TEXT,
+        ADD COLUMN IF NOT EXISTS customization_options JSONB DEFAULT '[]'::jsonb
     `)
     .catch((error) => {
       packagesSchemaReady = undefined
@@ -469,6 +470,7 @@ async function fetchPublicPackages() {
     googleMapsUrl: r.google_maps_url ?? undefined,
     contactName: r.contact_name ?? undefined,
     contactPhone: r.contact_phone ?? undefined,
+    customizationOptions: normalizeCustomizationOptions(parseJsonField(r.customization_options, [])),
   }))
 }
 
@@ -518,6 +520,7 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
 
     const contactName = typeof p.contactName === 'string' && p.contactName.trim() ? p.contactName.trim().slice(0, 120) : null
     const contactPhone = typeof p.contactPhone === 'string' && p.contactPhone.trim() ? p.contactPhone.replace(/[^\d+\-\s(),]/g, '').trim().slice(0, 120) || null : null
+    const customizationOptions = JSON.stringify(normalizeCustomizationOptions(p.customizationOptions))
 
     const save = () =>
       pool.query(
@@ -528,7 +531,7 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
           price, price_num, original_price, discount,
           rating, review_count, image, overview, highlights, inclusions, exclusions, itinerary,
           theme, featured, google_rating, google_reviews_count, google_maps_url, gallery,
-          contact_name, contact_phone
+          contact_name, contact_phone, customization_options
         )
         VALUES (
           $1, $2, $3, $4, $5, $6, $7, $8,
@@ -537,7 +540,7 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
           $18, $19, $20, $21,
           $22, $23, $24, $25, $26, $27, $28, $29,
           $30, $31, $32, $33, $34, $35,
-          $36, $37
+          $36, $37, $38
         )
         ON CONFLICT (id) DO UPDATE SET
           slug = EXCLUDED.slug,
@@ -575,7 +578,8 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
           google_maps_url = EXCLUDED.google_maps_url,
           gallery = EXCLUDED.gallery,
           contact_name = EXCLUDED.contact_name,
-          contact_phone = EXCLUDED.contact_phone`,
+          contact_phone = EXCLUDED.contact_phone,
+          customization_options = EXCLUDED.customization_options`,
         [
           id, slug, p.title, p.place, p.state, p.duration || `${daysCount}D/${nightsCount}N`, daysCount, nightsCount,
           p.category || null, p.destinationSlug || null, derivedTravellerGroup, p.routeSummary || null, p.summary || null, p.brochurePdfUrl || null,
@@ -585,7 +589,7 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
           highlights, inclusions, exclusions, itinerary,
           theme, p.featured ?? false,
           p.googleRating ?? null, p.googleReviewsCount ?? null, p.googleMapsUrl || null, gallery,
-          contactName, contactPhone
+          contactName, contactPhone, customizationOptions
         ]
       )
 
@@ -892,6 +896,7 @@ async function fetchPublicStays() {
     googleMapsUrl: r.google_maps_url ?? undefined,
     contactName: r.contact_name ?? undefined,
     contactPhone: r.contact_phone ?? undefined,
+    customizationOptions: normalizeCustomizationOptions(parseJsonField(r.customization_options, [])),
   }))
 }
 

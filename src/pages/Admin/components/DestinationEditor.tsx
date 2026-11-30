@@ -291,6 +291,31 @@ export function DestinationEditor({
       description="Create a destination listing with a starting price, useful travel guidance, and photos."
       saveLabel="Save destination"
       sections={sections}
+      asideExtra={
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-blue-950">Add-ons</span>
+            <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-blue-700 border border-blue-200">
+              {customizationStops.length} saved
+            </span>
+          </div>
+          <p className="text-[11px] leading-snug text-blue-900/80">
+            Saved add-ons can be dragged onto any package in Tour Packages.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setCustomizationStops((current) => [...current, newCustomizationStop()])
+              requestAnimationFrame(() => {
+                document.getElementById('customization-options')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              })
+            }}
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+          >
+            <Icon name="plus" size={14} /> Add-on location
+          </button>
+        </div>
+      }
       onBack={onBack}
       onSave={save}
       uploading={uploading || galleryBusy || videoBusy}
