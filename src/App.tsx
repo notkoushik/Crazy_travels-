@@ -28,10 +28,66 @@ function readSavedTrips(): string[] {
   }
 }
 
+const CHUNK_RELOAD_KEY = 'ct-chunk-reload'
+
 const lazyPage = <T extends React.ComponentType<any>>(
   loader: () => Promise<Record<string, T>>,
   exportName: string
-) => React.lazy(() => loader().then((module) => ({ default: module[exportName] })))
+) =>
+  React.lazy(() =>
+    loader()
+      .then((module) => {
+        try {
+          sessionStorage.removeItem(CHUNK_RELOAD_KEY)
+        } catch {
+          /* Ignore storage errors. */
+        }
+        return { default: module[exportName] }
+      })
+      .catch((error) => {
+        try {
+          if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+            sessionStorage.setItem(CHUNK_RELOAD_KEY, '1')
+            window.location.reload()
+            return new Promise<never>(() => {})
+          }
+        } catch {
+          /* Ignore storage errors. */
+        }
+        throw error
+      })
+  )
+
+class RouteErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="shell py-16 text-center space-y-4">
+          <p className="text-base font-semibold text-[#173631]">
+            A newer version of this page is available.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex items-center gap-2 rounded-full bg-[#0b4941] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#072f2b]"
+          >
+            Reload page
+          </button>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 
 const AdminPage = lazyPage(() => import('./pages/AdminPage'), 'AdminPage')
 const PackageDetailPage = lazyPage(() => import('./pages/PackageDetailPage'), 'PackageDetailPage')
@@ -410,9 +466,11 @@ export default function App() {
 
       {/* Main Routed Page Content */}
       <div className="flex-1">
-        <React.Suspense fallback={<p role="status" className="shell py-16">Loading journey…</p>}>
-          {renderCurrentPage()}
-        </React.Suspense>
+        <RouteErrorBoundary>
+          <React.Suspense fallback={<p role="status" className="shell py-16">Loading journey…</p>}>
+            {renderCurrentPage()}
+          </React.Suspense>
+        </RouteErrorBoundary>
       </div>
 
       {/* Global Branded Footer */}
