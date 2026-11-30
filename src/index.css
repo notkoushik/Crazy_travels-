@@ -119,9 +119,11 @@
   display: grid;
   flex: none;
   place-items: center;
-  border-radius: 11px;
-  background: #c83c2c;
-  color: #fff;
+  background: transparent;
+  color: #111827;
+}
+.crazy-tours-logo-light .crazy-tours-mark {
+  color: #ffffff;
 }
 .crazy-tours-wordmark { display: grid; gap: 3px; white-space: nowrap; }
 .crazy-tours-name {
@@ -962,13 +964,18 @@
 .social-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; align-items: center; }
 .social-intro h2 { margin-top: 13px; font-family: var(--travel-heading-font); font-size: 48px; font-weight: 400; line-height: 1.03; }
 .social-intro p { margin-top: 18px; color: #52635d; font-size: 12px; line-height: 1.6; }
-.social-reel-controls { display: flex; gap: 6px; }
-.social-reel-controls button {
-  display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
-  border: 1px solid #dce8e1; border-radius: 50%; background: white; color: var(--forest);
+.social-track-wrap { position: relative; min-width: 0; }
+.social-edge-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 20;
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+  border: 1px solid rgba(11, 73, 65, 0.16); border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94); color: var(--forest);
+  box-shadow: 0 8px 22px rgba(7, 47, 43, 0.18); backdrop-filter: blur(6px);
+  transition: transform .18s ease, background .18s ease;
 }
-.social-reel-controls button:hover:not(:disabled) { background: #edf5f1; border-color: #b9cec3; }
-.social-reel-controls button:disabled { opacity: .45; cursor: default; }
+.social-edge-arrow:hover { background: #ffffff; transform: translateY(-50%) scale(1.06); }
+.social-edge-arrow-left { left: 10px; }
+.social-edge-arrow-right { right: 10px; }
 .social-track { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .social-track::-webkit-scrollbar { display: none; }
 .social-card { position: relative; flex: 0 0 240px; height: 390px; overflow: hidden; border-radius: 18px; color: white; scroll-snap-align: start; }
@@ -1767,6 +1774,10 @@ footer { padding-top: 115px; background: var(--forest-dark); color: #c5d6d2; }
   max-width: 730px;
   color: white;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+.hero-logo-mark {
+  margin-bottom: 10px;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
 }
 .hero-eyebrow {
   font-size: 11px;

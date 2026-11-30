@@ -7,6 +7,7 @@ import { CustomizationGroupCard, type CustomizationGroupCardData } from '../comp
 import { heroVideoConfig } from '../data/destinationVideos'
 import { Currency, DestinationItem, InstagramReelItem, PackageCategory, PackageItem, RouteName, TravelSearch } from '../types/travel'
 import { Icon } from '../components/Icon'
+import { CrazyToursLogo } from '../components/CrazyToursLogo'
 import { getPackageLowestPrice } from '../components/PackageCategoryCards'
 import { today } from '../components/TravelDatePicker'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
@@ -663,6 +664,9 @@ export function HomePage({
 
             {/* Left Column: Pure English Brand Information (Right side empty for landscape view) */}
             <div className="hero-info-panel">
+              <div className="hero-logo-mark">
+                <CrazyToursLogo showWordmark={false} light size={46} />
+              </div>
               <p className="hero-eyebrow">{headers.hero?.kicker || heroVideoConfig.eyebrow}</p>
 
               <h1 className="hero-title">{headers.hero?.title || heroVideoConfig.title}</h1>
@@ -979,40 +983,42 @@ export function HomePage({
                   <Icon name="instagram" size={15} />
                   <span>Follow on Instagram</span>
                 </a>
-                {(reelNavigation.previous || reelNavigation.next) && (
-                  <div className="social-reel-controls">
-                    <button
-                      type="button"
-                      onClick={() => scrollSocial(-1)}
-                      disabled={!reelNavigation.previous}
-                      aria-label="Previous reel"
-                      aria-controls="instagram-reel-track"
-                    >
-                      <Icon name="chevron" size={18} className="rotate-180" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollSocial(1)}
-                      disabled={!reelNavigation.next}
-                      aria-label="Next reel"
-                      aria-controls="instagram-reel-track"
-                    >
-                      <Icon name="chevron" size={18} />
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
 
-            <div id="instagram-reel-track" className="social-track" ref={socialTrackRef}>
-              {displayReels.map((reel: InstagramReelItem, index: number) => (
-                <ReelVideoCard
-                  key={reel.id || index}
-                  reel={reel}
-                  index={index}
-                  onOpen={(r, idx) => onOpenStory(r, idx)}
-                />
-              ))}
+            <div className="social-track-wrap">
+              {reelNavigation.previous && (
+                <button
+                  type="button"
+                  onClick={() => scrollSocial(-1)}
+                  className="social-edge-arrow social-edge-arrow-left"
+                  aria-label="Previous reel"
+                  aria-controls="instagram-reel-track"
+                >
+                  <Icon name="chevron" size={20} className="rotate-180" />
+                </button>
+              )}
+              <div id="instagram-reel-track" className="social-track" ref={socialTrackRef}>
+                {displayReels.map((reel: InstagramReelItem, index: number) => (
+                  <ReelVideoCard
+                    key={reel.id || index}
+                    reel={reel}
+                    index={index}
+                    onOpen={(r, idx) => onOpenStory(r, idx)}
+                  />
+                ))}
+              </div>
+              {reelNavigation.next && (
+                <button
+                  type="button"
+                  onClick={() => scrollSocial(1)}
+                  className="social-edge-arrow social-edge-arrow-right"
+                  aria-label="Next reel"
+                  aria-controls="instagram-reel-track"
+                >
+                  <Icon name="chevron" size={20} />
+                </button>
+              )}
             </div>
           </div>
         </section>

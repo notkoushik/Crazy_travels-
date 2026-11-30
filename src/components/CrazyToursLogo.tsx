@@ -50,8 +50,8 @@ export function CrazyToursLogo({
     <span className={`crazy-tours-logo ${light ? 'crazy-tours-logo-light' : ''} ${className}`}>
       <span className="crazy-tours-mark" style={{ width: size, height: size }}>
         <svg
-          width="57%"
-          height="57%"
+          width="82%"
+          height="82%"
           viewBox="0 0 1227 1155"
           fill="currentColor"
           role={showWordmark ? undefined : 'img'}
