@@ -309,6 +309,8 @@ function AdminDashboardContent({
           {activeTab === 'addons' && (
             <AddonsTab
               addons={store.addons}
+              destinations={store.destinations}
+              packages={store.packages}
               onSaveAddon={store.saveAddon}
               onDeleteAddon={store.deleteAddon}
               onToast={onToast}

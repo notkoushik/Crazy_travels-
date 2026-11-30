@@ -143,6 +143,9 @@ export interface DestinationCustomizationStop {
   highlights: string[]
   allowedDurations?: string[]
   image?: string
+  gallery?: string[]
+  googleMapsUrl?: string
+  destinationSlug?: string
 }
 
 export interface KeyAttraction {

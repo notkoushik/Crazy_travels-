@@ -303,6 +303,9 @@ function normalizeCustomizationStop(stop: DestinationCustomizationStop): Destina
     highlights: Array.isArray(stop.highlights) ? stop.highlights.map(String).filter(Boolean) : [],
     allowedDurations: Array.isArray(stop.allowedDurations) ? stop.allowedDurations.map(String).filter(Boolean) : undefined,
     image: stop.image ? String(stop.image) : undefined,
+    gallery: Array.isArray(stop.gallery) ? stop.gallery.map(String).filter(Boolean) : undefined,
+    googleMapsUrl: typeof stop.googleMapsUrl === 'string' && stop.googleMapsUrl.trim() ? stop.googleMapsUrl.trim() : undefined,
+    destinationSlug: typeof stop.destinationSlug === 'string' && stop.destinationSlug.trim() ? stop.destinationSlug.trim() : undefined,
   }
 }
 

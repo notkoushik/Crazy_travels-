@@ -170,17 +170,38 @@ export function PackageDetailPage({
     return availableDestinations.find((d) => doesPackageMatchDestination(packageItem, d))
   }, [availableDestinations, packageItem])
 
-  // Compatible customization stops for this package (or fallback to linked destination)
+  // Compatible customization stops for this package (or fallback to linked destination), enriched with Add-ons Library media/Maps
   const compatibleCustomizations = useMemo<DestinationCustomizationStop[]>(() => {
     const packageStops = packageItem.customizationOptions ?? []
-    const options = packageStops.length > 0 ? packageStops : (matchedDestination?.customizationOptions ?? [])
+    const rawOptions = packageStops.length > 0 ? packageStops : (matchedDestination?.customizationOptions ?? [])
+    const options = rawOptions.map((stop) => {
+      const libMatch = store.addons.find(
+        (item) => item.id === stop.id || item.name.trim().toLowerCase() === stop.name.trim().toLowerCase()
+      )
+      if (!libMatch) return stop
+      return {
+        ...stop,
+        image: stop.image || libMatch.image,
+        gallery: stop.gallery?.length ? stop.gallery : libMatch.gallery,
+        googleMapsUrl: stop.googleMapsUrl || libMatch.googleMapsUrl,
+        subtitle: stop.subtitle || libMatch.subtitle,
+        highlights: stop.highlights?.length ? stop.highlights : libMatch.highlights,
+      }
+    })
     return options.filter((opt) => {
       if (!opt.allowedDurations || opt.allowedDurations.length === 0) return true
       return opt.allowedDurations.some(
         (d) => d.trim().toUpperCase() === durationChip.trim().toUpperCase(),
       )
     })
-  }, [packageItem.customizationOptions, matchedDestination, durationChip])
+  }, [packageItem.customizationOptions, matchedDestination, store.addons, durationChip])
+
+  const [expandedAddonIds, setExpandedAddonIds] = useState<string[]>([])
+  const toggleAddonExpanded = (stopId: string) => {
+    setExpandedAddonIds((prev) =>
+      prev.includes(stopId) ? prev.filter((id) => id !== stopId) : [...prev, stopId]
+    )
+  }
 
   const selectedCustomStops = useMemo<DestinationCustomizationStop[]>(() => {
     return selectedCustomIds
@@ -1190,7 +1211,7 @@ export function PackageDetailPage({
                         Customization Locations
                       </h2>
                       <p className="mt-1 text-xs text-[#51645d]">
-                        Add extra Himachal &amp; Punjab stops below Day 1–{packageItem.itinerary.length}. Each added stop extends your route in real time.
+                        Add extra {packageItem.state || packageItem.place} stops below Day 1–{packageItem.itinerary.length}. Tap any add-on to view photos &amp; Google Maps.
                       </p>
                     </div>
                     <span className="rounded-full bg-[#f4efe7] px-3 py-1 text-xs font-bold text-[#072f2b]">
@@ -1201,16 +1222,25 @@ export function PackageDetailPage({
                   <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {compatibleCustomizations.map((stop, idx) => {
                       const isAdded = selectedCustomIds.includes(stop.id)
+                      const isExpanded = expandedAddonIds.includes(stop.id)
+                      const photos = Array.from(
+                        new Set([stop.image, ...(stop.gallery ?? [])].filter((url): url is string => Boolean(url && url.trim())))
+                      )
                       return (
                         <article
                           key={stop.id}
                           className={`flex flex-col justify-between rounded-2xl border p-4 transition-all ${
+                            isExpanded ? 'sm:col-span-2' : ''
+                          } ${
                             isAdded
                               ? 'border-[#ef4934] bg-[#fff8f6] shadow-sm ring-1 ring-[#ef4934]/30'
                               : 'border-[#e6dfd3] bg-[#fbfaf7] hover:border-[#0b4941]/50'
                           }`}
                         >
-                          <div>
+                          <div
+                            onClick={() => toggleAddonExpanded(stop.id)}
+                            className="cursor-pointer"
+                          >
                             <div className="flex items-start justify-between gap-2">
                               <div>
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#c25132]">
@@ -1233,7 +1263,7 @@ export function PackageDetailPage({
 
                             {!!stop.highlights?.length && (
                               <ul className="mt-3 space-y-1">
-                                {stop.highlights.slice(0, 3).map((hl, i) => (
+                                {(isExpanded ? stop.highlights : stop.highlights.slice(0, 3)).map((hl, i) => (
                                   <li
                                     key={i}
                                     className="flex items-start gap-1.5 text-[11px] text-[#384e49]"
@@ -1248,12 +1278,48 @@ export function PackageDetailPage({
                                 ))}
                               </ul>
                             )}
+
+                            {isExpanded && (
+                              <div className="mt-4 space-y-3 pt-3 border-t border-[#eae2d3]" onClick={(e) => e.stopPropagation()}>
+                                {photos.length > 0 && (
+                                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    {photos.map((photoUrl, photoIdx) => (
+                                      <CatalogPhoto
+                                        key={photoUrl + photoIdx}
+                                        src={photoUrl}
+                                        alt={`${stop.name} photo ${photoIdx + 1}`}
+                                        className="h-28 w-full rounded-xl object-cover border border-[#e6dfd3]"
+                                      />
+                                    ))}
+                                  </div>
+                                )}
+                                <GoogleMapsLocationCard
+                                  title={stop.name}
+                                  subtitle={stop.subtitle || 'View this add-on destination on Google Maps'}
+                                  mapsUrl={stop.googleMapsUrl}
+                                />
+                                {photos.length === 0 && !stop.googleMapsUrl && (
+                                  <p className="text-[11px] text-[#51645d]">
+                                    No additional photos or Google Maps link added for this stop yet.
+                                  </p>
+                                )}
+                              </div>
+                            )}
                           </div>
 
-                          <div className="mt-4 pt-3 border-t border-[#eae2d3] flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-[#072f2b]">
-                              +{stop.extraDays}D / +{stop.extraNights}N
-                            </span>
+                          <div className="mt-4 pt-3 border-t border-[#eae2d3] flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-[#072f2b]">
+                                +{stop.extraDays}D / +{stop.extraNights}N
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => toggleAddonExpanded(stop.id)}
+                                className="inline-flex items-center gap-1 rounded-full border border-[#d6cfc2] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#072f2b] hover:border-[#0b4941]"
+                              >
+                                {isExpanded ? 'Hide details' : 'Photos & Map'}
+                              </button>
+                            </div>
                             <button
                               type="button"
                               onClick={() => toggleCustomStop(stop.id)}

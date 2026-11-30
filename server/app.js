@@ -237,6 +237,9 @@ function normalizeCustomizationOptions(options) {
       highlights: Array.isArray(item.highlights) ? item.highlights.map(String) : [],
       ...(Array.isArray(item.allowedDurations) ? { allowedDurations: item.allowedDurations.map(String) } : {}),
       ...(item.image ? { image: String(item.image) } : {}),
+      ...(Array.isArray(item.gallery) && item.gallery.length ? { gallery: item.gallery.map(String).filter(Boolean) } : {}),
+      ...(item.googleMapsUrl ? { googleMapsUrl: String(item.googleMapsUrl) } : {}),
+      ...(item.destinationSlug ? { destinationSlug: String(item.destinationSlug) } : {}),
     }))
 }
 
@@ -381,6 +384,8 @@ app.post('/api/destinations', requireAdminAuth, async (req, res) => {
       await ensureDestinationsSchema()
       await save()
     }
+    await ensureAddonsSchema().catch(() => {})
+    await syncAddonsFromStops(normalizeCustomizationOptions(d.customizationOptions), slug).catch(() => {})
     res.json({ success: true, slug })
   } catch (err) {
     console.error('Error saving destination:', err)
@@ -601,6 +606,8 @@ app.post('/api/packages', requireAdminAuth, async (req, res) => {
       await ensurePackagesSchema()
       await save()
     }
+    await ensureAddonsSchema().catch(() => {})
+    await syncAddonsFromStops(normalizeCustomizationOptions(p.customizationOptions), p.destinationSlug || null).catch(() => {})
     res.json({ success: true, id })
   } catch (err) {
     res.status(500).json({ error: err.message })
@@ -1397,41 +1404,25 @@ async function ensureAddonsSchema() {
         price_delta INTEGER NOT NULL DEFAULT 0,
         highlights JSONB DEFAULT '[]'::jsonb,
         allowed_durations JSONB DEFAULT '[]'::jsonb,
+        destination_slug TEXT,
+        google_maps_url TEXT,
+        image TEXT,
+        gallery JSONB DEFAULT '[]'::jsonb,
         created_at TIMESTAMPTZ DEFAULT NOW()
-      )
+      );
+      ALTER TABLE addon_locations
+        ADD COLUMN IF NOT EXISTS destination_slug TEXT,
+        ADD COLUMN IF NOT EXISTS google_maps_url TEXT,
+        ADD COLUMN IF NOT EXISTS image TEXT,
+        ADD COLUMN IF NOT EXISTS gallery JSONB DEFAULT '[]'::jsonb;
     `)
     .then(async () => {
-      const { rows } = await pool.query('SELECT COUNT(*)::int AS count FROM addon_locations')
-      if ((rows[0]?.count ?? 0) > 0) return
-      const destRows = await pool.query('SELECT customization_options FROM destinations').catch(() => ({ rows: [] }))
-      const pkgRows = await pool.query('SELECT customization_options FROM packages').catch(() => ({ rows: [] }))
-      const seen = new Set()
-      const seedStops = []
+      const destRows = await pool.query('SELECT slug, customization_options FROM destinations').catch(() => ({ rows: [] }))
+      const pkgRows = await pool.query('SELECT destination_slug, customization_options FROM packages').catch(() => ({ rows: [] }))
       for (const row of [...destRows.rows, ...pkgRows.rows]) {
+        const destSlug = row.slug || row.destination_slug || null
         const list = normalizeCustomizationOptions(parseJsonField(row.customization_options, []))
-        for (const stop of list) {
-          const key = stop.name.trim().toLowerCase()
-          if (!key || seen.has(key)) continue
-          seen.add(key)
-          seedStops.push(stop)
-        }
-      }
-      for (const stop of seedStops) {
-        await pool.query(
-          `INSERT INTO addon_locations (id, name, subtitle, extra_days, extra_nights, price_delta, highlights, allowed_durations)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-           ON CONFLICT (id) DO NOTHING`,
-          [
-            stop.id,
-            stop.name,
-            stop.subtitle || null,
-            stop.extraDays ?? 1,
-            stop.extraNights ?? 1,
-            stop.priceDelta ?? 0,
-            JSON.stringify(stop.highlights ?? []),
-            JSON.stringify(stop.allowedDurations ?? []),
-          ]
-        )
+        await syncAddonsFromStops(list, destSlug)
       }
     })
     .catch((error) => {
@@ -1439,6 +1430,36 @@ async function ensureAddonsSchema() {
       throw error
     })
   return addonsSchemaReady
+}
+
+async function syncAddonsFromStops(stops, fallbackDestinationSlug = null) {
+  if (!Array.isArray(stops) || stops.length === 0) return
+  for (const stop of stops) {
+    if (!stop?.id || !stop?.name) continue
+    await pool.query(
+      `INSERT INTO addon_locations (id, name, subtitle, extra_days, extra_nights, price_delta, highlights, allowed_durations, destination_slug, google_maps_url, image, gallery)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+       ON CONFLICT (id) DO UPDATE SET
+         destination_slug = COALESCE(addon_locations.destination_slug, EXCLUDED.destination_slug),
+         image = COALESCE(EXCLUDED.image, addon_locations.image),
+         google_maps_url = COALESCE(EXCLUDED.google_maps_url, addon_locations.google_maps_url),
+         gallery = CASE WHEN jsonb_array_length(EXCLUDED.gallery) > 0 THEN EXCLUDED.gallery ELSE addon_locations.gallery END`,
+      [
+        stop.id,
+        stop.name,
+        stop.subtitle || null,
+        stop.extraDays ?? 1,
+        stop.extraNights ?? 1,
+        stop.priceDelta ?? 0,
+        JSON.stringify(stop.highlights ?? []),
+        JSON.stringify(stop.allowedDurations ?? []),
+        stop.destinationSlug || fallbackDestinationSlug || null,
+        stop.googleMapsUrl || null,
+        stop.image || null,
+        JSON.stringify(stop.gallery ?? []),
+      ]
+    )
+  }
 }
 
 async function fetchPublicAddons() {
@@ -1453,6 +1474,10 @@ async function fetchPublicAddons() {
     priceDelta: r.price_delta ?? 0,
     highlights: parseJsonField(r.highlights, []),
     allowedDurations: parseJsonField(r.allowed_durations, []),
+    destinationSlug: r.destination_slug ?? undefined,
+    googleMapsUrl: r.google_maps_url ?? undefined,
+    image: r.image ?? undefined,
+    gallery: parseJsonField(r.gallery, []),
   }))
 }
 
@@ -1478,10 +1503,14 @@ app.post('/api/addons', requireAdminAuth, async (req, res) => {
     const priceDelta = Math.max(0, Math.round(Number(body.priceDelta ?? 0) || 0))
     const highlights = JSON.stringify(Array.isArray(body.highlights) ? body.highlights.map((h) => String(h).trim()).filter(Boolean) : [])
     const allowedDurations = JSON.stringify(Array.isArray(body.allowedDurations) ? body.allowedDurations.map((d) => String(d).trim()).filter(Boolean) : [])
+    const destinationSlug = typeof body.destinationSlug === 'string' && body.destinationSlug.trim() ? body.destinationSlug.trim() : null
+    const googleMapsUrl = typeof body.googleMapsUrl === 'string' && body.googleMapsUrl.trim() ? body.googleMapsUrl.trim() : null
+    const image = typeof body.image === 'string' && body.image.trim() ? body.image.trim() : null
+    const gallery = JSON.stringify(Array.isArray(body.gallery) ? body.gallery.map((g) => String(g).trim()).filter(Boolean) : [])
 
     await pool.query(
-      `INSERT INTO addon_locations (id, name, subtitle, extra_days, extra_nights, price_delta, highlights, allowed_durations)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `INSERT INTO addon_locations (id, name, subtitle, extra_days, extra_nights, price_delta, highlights, allowed_durations, destination_slug, google_maps_url, image, gallery)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        ON CONFLICT (id) DO UPDATE SET
          name = EXCLUDED.name,
          subtitle = EXCLUDED.subtitle,
@@ -1489,8 +1518,12 @@ app.post('/api/addons', requireAdminAuth, async (req, res) => {
          extra_nights = EXCLUDED.extra_nights,
          price_delta = EXCLUDED.price_delta,
          highlights = EXCLUDED.highlights,
-         allowed_durations = EXCLUDED.allowed_durations`,
-      [id, name, subtitle, extraDays, extraNights, priceDelta, highlights, allowedDurations]
+         allowed_durations = EXCLUDED.allowed_durations,
+         destination_slug = EXCLUDED.destination_slug,
+         google_maps_url = EXCLUDED.google_maps_url,
+         image = EXCLUDED.image,
+         gallery = EXCLUDED.gallery`,
+      [id, name, subtitle, extraDays, extraNights, priceDelta, highlights, allowedDurations, destinationSlug, googleMapsUrl, image, gallery]
     )
     res.json({ success: true, id })
   } catch (err) {

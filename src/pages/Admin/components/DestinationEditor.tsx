@@ -751,16 +751,13 @@ export function DestinationEditor({
                   />
                 </label>
 
-                <label className="grid content-start gap-1.5 text-sm">
-                  <span className="font-medium text-slate-800">Image URL (optional)</span>
-                  <input
-                    type="text"
+                <div className="sm:col-span-2 lg:col-span-2">
+                  <ImageDropzone
                     value={stop.image}
-                    onChange={(event) => updateStop(stop.key, { image: event.target.value })}
-                    placeholder="/catalog-photos/... or https://..."
-                    className={inputClass}
+                    onChange={(nextUrl) => updateStop(stop.key, { image: nextUrl })}
+                    label="Add-on photo (optional — upload from device or paste URL)"
                   />
-                </label>
+                </div>
               </div>
 
               <label className="grid content-start gap-1.5 text-sm">
