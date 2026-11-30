@@ -6,13 +6,7 @@ import { registerCatalogMedia } from './catalog_media.js'
 import { registerReelMedia } from './reel_media.js'
 import { fetchStorefrontConfig, registerStorefrontRoutes } from './storefront_routes.js'
 import { pool } from './db.js'
-
-// ==============================================================================
-// DATA PRIVACY & ACCESS CONTROL CONFIGURATION
-// ==============================================================================
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD
-const JWT_SECRET = process.env.JWT_SECRET
-const adminConfigured = (ADMIN_PASSWORD?.length ?? 0) >= 16 && (JWT_SECRET?.length ?? 0) >= 32
+import { registerAdminAuth, requireAdminAuth } from './admin_auth.js'
 
 // ==============================================================================
 // IN-MEMORY RATE LIMITING (Anti-scraping, Anti-brute force, Anti-enumeration)
@@ -56,13 +50,6 @@ setInterval(() => {
 }, 10 * 60 * 1000).unref()
 
 // Specialized limiters
-const loginLimiter = createRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  maxRequests: 5,
-  countSuccessful: false,
-  message: 'Too many admin authorization attempts. IP temporarily throttled for 15 minutes.',
-})
-
 const lookupLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   maxRequests: 12,
@@ -74,67 +61,6 @@ const publicSubmissionLimiter = createRateLimiter({
   maxRequests: 20,
   message: 'Submission limit reached. Please contact our support team directly.',
 })
-
-// ==============================================================================
-// CRYPTOGRAPHIC TOKEN GENERATION & VERIFICATION (Node.js Native Crypto)
-// ==============================================================================
-function generateAdminToken() {
-  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')
-  const payload = Buffer.from(
-    JSON.stringify({
-      role: 'admin',
-      iat: Math.floor(Date.now() / 1000),
-      exp: Math.floor(Date.now() / 1000) + 12 * 3600, // 12-hour session
-    })
-  ).toString('base64url')
-  const signature = crypto.createHmac('sha256', JWT_SECRET).update(`${header}.${payload}`).digest('base64url')
-  return `${header}.${payload}.${signature}`
-}
-
-function verifyAdminToken(token) {
-  if (!adminConfigured || typeof token !== 'string' || token.length > 1024) return null
-  const parts = token.split('.')
-  if (parts.length !== 3) return null
-  const [header, payload, signature] = parts
-  const expectedSig = crypto.createHmac('sha256', JWT_SECRET).update(`${header}.${payload}`).digest('base64url')
-
-  if (!/^[A-Za-z0-9_-]{43}$/.test(signature)) return null
-  if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) return null
-
-  try {
-    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
-    if (data?.role !== 'admin' || !Number.isInteger(data.exp) || data.exp <= Math.floor(Date.now() / 1000)) {
-      return null
-    }
-    return data
-  } catch {
-    return null
-  }
-}
-
-// Admin Authorization Middleware
-function requireAdminAuth(req, res, next) {
-  const authHeader = req.headers.authorization
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({
-      error: 'Unauthorized',
-      message: 'Admin authorization required. Access to customer records and mutations is strictly prohibited.',
-    })
-  }
-
-  const token = authHeader.split(' ')[1]
-  const decoded = verifyAdminToken(token)
-  if (!decoded) {
-    return res.status(401).json({
-      error: 'Unauthorized',
-      message: 'Invalid or expired admin session. Please re-authenticate.',
-    })
-  }
-
-  req.adminUser = decoded
-  res.set('Cache-Control', 'no-store')
-  next()
-}
 
 // ==============================================================================
 // PII MASKING & DATA SANITIZATION UTILITIES
@@ -192,38 +118,7 @@ app.get('/api/health', async (req, res) => {
 // ========================================================
 // ADMIN AUTHENTICATION (Air-tight Session Management)
 // ========================================================
-app.post('/api/admin/login', loginLimiter, (req, res) => {
-  try {
-    if (!adminConfigured) return res.status(503).json({ error: 'Admin sign-in is unavailable. Contact the site administrator.' })
-    const { password } = req.body || {}
-    if (!password || typeof password !== 'string') {
-      return res.status(400).json({ error: 'Admin passphrase is required' })
-    }
-
-    const inputBuffer = Buffer.from(password)
-    const expectedBuffer = Buffer.from(ADMIN_PASSWORD)
-
-    const isMatch =
-      inputBuffer.length === expectedBuffer.length &&
-      crypto.timingSafeEqual(inputBuffer, expectedBuffer)
-
-    if (!isMatch) {
-      return res.status(401).json({
-        error: 'Invalid Credentials',
-        message: 'Incorrect admin passphrase.',
-      })
-    }
-
-    const token = generateAdminToken()
-    res.json({
-      success: true,
-      token,
-      expiresAt: Date.now() + 12 * 3600 * 1000,
-    })
-  } catch (err) {
-    res.status(500).json({ error: err.message })
-  }
-})
+registerAdminAuth(app)
 
 app.get('/api/admin/verify', requireAdminAuth, (req, res) => {
   res.json({

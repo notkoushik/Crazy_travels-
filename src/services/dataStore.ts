@@ -408,6 +408,19 @@ async function fetchCatalogCollection<T>(path: string): Promise<T[] | null> {
 // CORE API CLIENT - PRIVACY-FIRST ZERO-TRUST ARCHITECTURE
 // ========================================================
 
+async function submitAdminAuth(path: string, body: Record<string, string>) {
+  const response = await fetch('/api/admin/' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || data.error || 'The request failed. Please try again.')
+  }
+  return data
+}
+
 export const dataStore = {
   getState: (): DynamicStoreState => currentStore,
 
@@ -536,35 +549,26 @@ export const dataStore = {
     try {
       const parts = token.split('.')
       if (parts.length !== 3) return false
-      const payload = JSON.parse(atob(parts[1]))
-      return payload.exp * 1000 > Date.now()
+      const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')))
+      return payload.role === 'admin' && payload.exp * 1000 > Date.now()
     } catch {
       return false
     }
   },
 
-  adminLogin: async (password: string): Promise<boolean> => {
-    try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      })
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}))
-        throw new Error(errData.message || 'Invalid admin credentials')
-      }
-      const data = await res.json()
-      if (data.token) {
-        sessionStorage.setItem(ADMIN_TOKEN_KEY, data.token)
-        await dataStore.fetchAdminData()
-        return true
-      }
-      return false
-    } catch (err) {
-      console.error('Admin authentication failure:', err)
-      throw err
-    }
+  adminLogin: async (email: string, password: string): Promise<void> => {
+    const data = await submitAdminAuth('login', { email, password })
+    if (typeof data.token !== 'string') throw new Error('Admin sign-in failed.')
+    sessionStorage.setItem(ADMIN_TOKEN_KEY, data.token)
+  },
+
+  requestAdminPasswordReset: async (email: string): Promise<string> => {
+    const data = await submitAdminAuth('forgot-password', { email })
+    return data.message
+  },
+
+  resetAdminPassword: async (token: string, password: string): Promise<void> => {
+    await submitAdminAuth('reset-password', { token, password })
   },
 
   adminLogout: () => {

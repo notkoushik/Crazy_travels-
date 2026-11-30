@@ -7,143 +7,130 @@ interface AdminLoginScreenProps {
   onLoginSuccess: () => void
   navigate: (route: RouteName) => void
   onToast: (msg: string) => void
+  resetToken?: string
 }
 
-export function AdminLoginScreen({
-  onLoginSuccess,
-  navigate,
-  onToast,
-}: AdminLoginScreenProps) {
+export function AdminLoginScreen({ onLoginSuccess, navigate, onToast, resetToken }: AdminLoginScreenProps) {
+  const [mode, setMode] = useState<'login' | 'forgot' | 'reset'>(resetToken === undefined ? 'login' : 'reset')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [status, setStatus] = useState('')
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!password) {
-      setErrorMessage('Please enter the admin authorization key.')
+  const switchMode = (next: 'login' | 'forgot') => {
+    setMode(next)
+    setPassword('')
+    setConfirmPassword('')
+    setShowPassword(false)
+    setErrorMessage('')
+    setStatus('')
+    if (resetToken !== undefined) navigate('admin')
+  }
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (mode === 'reset' && password !== confirmPassword) {
+      setErrorMessage('The passwords do not match.')
       return
     }
-
     setIsLoading(true)
     setErrorMessage('')
-
+    setStatus('')
     try {
-      const success = await dataStore.adminLogin(password)
-      if (success) {
-        onToast('Admin credentials verified. Welcome to Operations Console!')
-        onLoginSuccess()
+      if (mode === 'forgot') {
+        setStatus(await dataStore.requestAdminPasswordReset(email))
+      } else if (mode === 'reset') {
+        await dataStore.resetAdminPassword(resetToken || '', password)
+        dataStore.adminLogout()
+        onToast('Password changed. Sign in with your new password.')
+        switchMode('login')
       } else {
-        setErrorMessage('Invalid authorization key. Access denied.')
+        await dataStore.adminLogin(email, password)
+        onToast('Signed in to the Operations Console.')
+        onLoginSuccess()
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Authorization failed. Check your network or key.')
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'The request failed. Please try again.')
     } finally {
       setIsLoading(false)
     }
   }
 
+  const inputClass = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#0b4941]'
+  const labelClass = 'mb-2 block text-xs font-bold text-slate-700'
+
   return (
-    <div className="min-h-screen bg-[#072f2b] flex flex-col items-center justify-center p-4 relative overflow-hidden font-inter">
-      {/* Decorative background glow */}
+    <div className="min-h-screen bg-[#072f2b] flex items-center justify-center p-4 relative overflow-hidden font-inter">
       <div className="absolute w-[600px] h-[600px] rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none -top-40 -left-40" />
       <div className="absolute w-[500px] h-[500px] rounded-full bg-[#ef4934]/10 blur-[100px] pointer-events-none -bottom-20 -right-20" />
-
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 relative z-10 animate-fade-in">
-        {/* Header Banner */}
-        <div className="bg-gradient-to-br from-[#072f2b] via-[#0b4941] to-[#05211e] p-8 text-white text-center relative">
-          <div className="w-16 h-16 rounded-2xl bg-[#ef4934] p-1 mx-auto mb-4 shadow-lg ring-4 ring-white/10 flex items-center justify-center">
-            <img
-              src="/IMG_1611.PNG"
-              alt="Crazy Tours Travel"
-              className="w-full h-full object-cover rounded-xl"
-            />
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 text-emerald-300 border border-emerald-400/20 text-[11px] font-semibold uppercase tracking-wider mb-2 font-inter-tight">
-            <Icon name="shield" size={12} />
-            <span>Encrypted Operations Gate</span>
-          </div>
-
-          <h2 className="text-2xl font-bold font-serif text-white tracking-tight">
-            Operations Console
+      <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 relative z-10">
+        <header className="bg-gradient-to-br from-[#072f2b] via-[#0b4941] to-[#05211e] p-7 text-white text-center">
+          <img src="/IMG_1611.PNG" alt="Crazy Tours Travel" className="mx-auto mb-4 h-16 w-16 rounded-2xl object-cover ring-4 ring-white/10" />
+          <h2 className="text-2xl font-bold tracking-tight">
+            {mode === 'login' ? 'Operations Console' : mode === 'forgot' ? 'Reset your password' : 'Choose a new password'}
           </h2>
-          <p className="text-xs text-[#dce9e6]/80 mt-1.5 leading-relaxed max-w-xs mx-auto">
-            Authorized personnel only. Access to confidential customer booking records and inventory controls is restricted.
+          <p className="mt-2 text-xs leading-relaxed text-[#dce9e6]">
+            {mode === 'login' ? 'Sign in with your administrator email address.' :
+              mode === 'forgot' ? 'Enter your administrator email to receive a reset link.' :
+              'Use at least 12 characters for your new password.'}
           </p>
-        </div>
-
-        {/* Form Body */}
-        <div className="p-8 space-y-6 bg-[#fbfaf7]/50">
-          {errorMessage && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2.5 animate-shake">
-              <Icon name="x" size={16} className="text-rose-600 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="admin-passphrase" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 font-inter-tight">
-                Admin Access Key
-              </label>
-              <div className="relative">
-                <input
-                  id="admin-passphrase"
-                  autoComplete="current-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    setErrorMessage('')
-                  }}
-                  placeholder="Enter administrator passphrase"
-                  autoFocus
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b4941] focus:border-transparent transition-all pr-11 bg-white font-mono"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1"
-                  title={showPassword ? 'Hide passphrase' : 'Show passphrase'}
-                >
-                  <Icon name="eye" size={16} />
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-3.5 rounded-xl bg-[#0b4941] hover:bg-[#072f2b] active:scale-[0.99] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed font-inter-tight"
-            >
-              {isLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Verifying Session...</span>
-                </>
-              ) : (
-                <>
-                  <Icon name="shield" size={16} />
-                  <span>Authenticate & Unlock Console</span>
-                </>
+        </header>
+        <div className="p-7 space-y-5 bg-[#fbfaf7]/50">
+          {errorMessage && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{errorMessage}</p>}
+          {status && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{status}</p>}
+          {mode === 'reset' && !resetToken ? (
+            <p role="alert" className="text-sm text-rose-700">This reset link is incomplete. Request a new link from the sign-in screen.</p>
+          ) : (
+            <form onSubmit={submit} className="space-y-4">
+              {mode !== 'reset' && (
+                <div>
+                  <label htmlFor="admin-email" className={labelClass}>Admin email address</label>
+                  <input id="admin-email" type="email" autoComplete="username" required value={email}
+                    onChange={(event) => setEmail(event.target.value)} className={inputClass} />
+                </div>
               )}
+              {mode !== 'forgot' && (
+                <div>
+                  <label htmlFor="admin-password" className={labelClass}>{mode === 'reset' ? 'New password' : 'Password'}</label>
+                  <div className="relative">
+                    <input id="admin-password" type={showPassword ? 'text' : 'password'}
+                      autoComplete={mode === 'reset' ? 'new-password' : 'current-password'} required
+                      minLength={mode === 'reset' ? 12 : undefined} maxLength={128} value={password}
+                      onChange={(event) => setPassword(event.target.value)} className={inputClass + ' pr-12'} />
+                    <button type="button" onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute inset-y-0 right-3 flex items-center text-slate-500">
+                      <Icon name="eye" size={16} />
+                    </button>
+                  </div>
+                </div>
+              )}
+              {mode === 'reset' && (
+                <div>
+                  <label htmlFor="admin-password-confirm" className={labelClass}>Confirm password</label>
+                  <input id="admin-password-confirm" type="password" autoComplete="new-password" required
+                    minLength={12} maxLength={128} value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)} className={inputClass} />
+                </div>
+              )}
+              <button type="submit" disabled={isLoading}
+                className="w-full rounded-xl bg-[#0b4941] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#072f2b] disabled:opacity-60">
+                {isLoading ? 'Please wait...' : mode === 'login' ? 'Authenticate & Unlock Console' :
+                  mode === 'forgot' ? 'Send reset link' : 'Save new password'}
+              </button>
+            </form>
+          )}
+          <div className="flex flex-wrap justify-between gap-3 border-t border-slate-200/60 pt-4 text-sm">
+            <button type="button" onClick={() => mode === 'login' ? switchMode('forgot') : switchMode('login')}
+              className="font-semibold text-[#0b4941] hover:underline">
+              {mode === 'login' ? 'Forgot password?' : 'Back to sign in'}
             </button>
-          </form>
-
-          <div className="pt-4 border-t border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
-            <button
-              onClick={() => navigate('home')}
-              className="hover:text-slate-900 transition-colors flex items-center gap-1 font-medium"
-            >
-              <Icon name="arrow" size={14} className="rotate-180" />
-              <span>Return to Public Website</span>
+            <button type="button" onClick={() => navigate('home')} className="text-slate-600 hover:underline">
+              Return to website
             </button>
-
-            <span className="text-[11px] text-slate-600 font-mono">
-              Restricted access
-            </span>
           </div>
         </div>
       </div>

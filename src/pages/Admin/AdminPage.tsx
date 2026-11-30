@@ -431,7 +431,11 @@ function AdminDashboardContent({
 export function AdminPage({ route, navigate, onToast }: AdminPageProps) {
   const store = useDynamicStore()
   const [authenticated, setIsAuthenticated] = useState<boolean>(() => store.isAdminAuthenticated())
-  const isAuthenticated = authenticated && store.isAdminAuthenticated()
+  const [path, params] = route.split('?', 2)
+  const resetToken = path === 'admin/reset-password'
+    ? new URLSearchParams(params).get('token') || ''
+    : undefined
+  const isAuthenticated = resetToken === undefined && authenticated && store.isAdminAuthenticated()
 
   useEffect(() => {
     if (!isAuthenticated) return
@@ -451,6 +455,8 @@ export function AdminPage({ route, navigate, onToast }: AdminPageProps) {
   if (!isAuthenticated) {
     return (
       <AdminLoginScreen
+        key={resetToken === undefined ? 'sign-in' : 'reset-password'}
+        resetToken={resetToken}
         onLoginSuccess={() => {
           setIsAuthenticated(true)
           store.fetchAdminData().catch(console.error)

@@ -33,7 +33,7 @@ try {
     if (!response.ok) throw new Error('Could not seed ' + route + ': ' + (body.id ?? body.slug ?? response.status))
     return response.json()
   }
-  const { token } = await send('admin/login', { password: process.env.ADMIN_PASSWORD })
+  const { token } = await send('admin/login', { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD })
   const sections = [
     ['destinations', 'destinations', 'slug', catalog.nationalDestinations],
     ['packages', 'packages', 'id', catalog.allPackages],
