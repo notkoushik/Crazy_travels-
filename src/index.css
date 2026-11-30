@@ -536,8 +536,10 @@
   transform: scale(1.06);
 }
 .destination-pill-label {
-  position: relative;
-  z-index: 10;
+  position: absolute;
+  top: 36px;
+  inset-inline: 12px;
+  z-index: 20;
   pointer-events: none;
 }
 .destination-heading-note { max-width: 380px; color: #788884; font-size: 13px; line-height: 1.6; text-align: right; }

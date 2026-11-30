@@ -274,6 +274,8 @@ function DestinationWordmark({
   return (
     <div className="flex flex-col items-center justify-center select-none">
       <svg
+        width="186"
+        height="58"
         viewBox="0 0 200 62"
         className="w-full max-w-[186px] h-auto overflow-visible"
         role="img"
