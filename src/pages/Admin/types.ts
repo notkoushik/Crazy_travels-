@@ -15,6 +15,7 @@ export type AdminTab =
   | 'dashboard'
   | 'storefront'
   | 'destinations'
+  | 'addons'
   | 'packages'
   | 'stays'
   | 'bookings'

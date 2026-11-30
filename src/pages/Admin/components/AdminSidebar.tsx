@@ -6,6 +6,7 @@ interface AdminSidebarProps {
   activeTab: AdminTab
   setActiveTab: (tab: AdminTab) => void
   destinationsCount: number
+  addonsCount: number
   packagesCount: number
   staysCount: number
   bookingsCount: number
@@ -17,6 +18,7 @@ export function AdminSidebar({
   activeTab,
   setActiveTab,
   destinationsCount,
+  addonsCount,
   packagesCount,
   staysCount,
   bookingsCount,
@@ -114,6 +116,33 @@ export function AdminSidebar({
                 }`}
               >
                 {destinationsCount}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('addons')}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                activeTab === 'addons'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Icon
+                  name="plus"
+                  size={15}
+                  className={activeTab === 'addons' ? 'text-white' : 'text-slate-400'}
+                />
+                <span>Add-on Locations</span>
+              </div>
+              <span
+                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                  activeTab === 'addons'
+                    ? 'bg-slate-800 text-slate-200'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {addonsCount}
               </span>
             </button>
 

@@ -18,6 +18,7 @@ import { AdminLoginScreen } from './components/AdminLoginScreen'
 // Tabs
 import { DashboardTab } from './tabs/DashboardTab'
 import { DestinationsTab } from './tabs/DestinationsTab'
+import { AddonsTab } from './tabs/AddonsTab'
 import { PackagesTab } from './tabs/PackagesTab'
 import { StaysTab } from './tabs/StaysTab'
 import { BookingsTab } from './tabs/BookingsTab'
@@ -39,6 +40,7 @@ import { InquiryDrawer } from './drawers/InquiryDrawer'
 const adminTabs = {
   dashboard: 'Dashboard',
   destinations: 'Destinations',
+  addons: 'Add-on Locations',
   packages: 'Tour packages',
   stays: 'Stays & hotels',
   bookings: 'Bookings',
@@ -267,6 +269,7 @@ function AdminDashboardContent({
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           destinationsCount={store.destinations.length}
+          addonsCount={store.addons.length}
           packagesCount={store.packages.length}
           staysCount={store.stays.length}
           bookingsCount={store.bookings.length}
@@ -300,6 +303,15 @@ function AdminDashboardContent({
               onAddNewDestination={() => navigate('admin/destinations/new')}
               onEditDestination={(dest) => navigate(`admin/destinations/edit/${encodeURIComponent(dest.slug)}`)}
               onDeleteDestination={handleDeleteDestination}
+            />
+          )}
+
+          {activeTab === 'addons' && (
+            <AddonsTab
+              addons={store.addons}
+              onSaveAddon={store.saveAddon}
+              onDeleteAddon={store.deleteAddon}
+              onToast={onToast}
             />
           )}
 

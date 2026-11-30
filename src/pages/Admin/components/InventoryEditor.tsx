@@ -243,11 +243,35 @@ export function InventoryEditor({
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">{description}</p>
       </header>
       <form onSubmit={submit} className="min-w-0">
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_200px]">
-          <fieldset disabled={saving} className="min-w-0 space-y-5">
-            {children}
-          </fieldset>
-          <aside className="order-first space-y-3 xl:sticky xl:top-20 xl:order-none">
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="min-w-0 space-y-5">
+            <fieldset disabled={saving} className="min-w-0 space-y-5">
+              {children}
+            </fieldset>
+            <div className="sticky bottom-2 z-30 flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-md backdrop-blur-md">
+              {error && (
+                <p role="alert" className="w-full text-sm font-medium text-red-700 sm:mr-auto sm:w-auto">
+                  {error}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={onBack}
+                disabled={saving}
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving || uploading}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#10493f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a382f] disabled:opacity-60"
+              >
+                <Icon name="check" size={16} /> {saving ? 'Saving…' : uploading ? 'Uploading photo…' : saveLabel}
+              </button>
+            </div>
+          </div>
+          <aside className="order-first space-y-3 xl:sticky xl:top-20 xl:order-none xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
             <nav
               aria-label="Editor sections"
               className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-2 xl:grid"
@@ -265,28 +289,6 @@ export function InventoryEditor({
             </nav>
             {asideExtra}
           </aside>
-        </div>
-        <div className="sticky bottom-0 z-10 mt-5 flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          {error && (
-            <p role="alert" className="w-full text-sm font-medium text-red-700 sm:mr-auto sm:w-auto">
-              {error}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={onBack}
-            disabled={saving}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={saving || uploading}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#10493f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a382f] disabled:opacity-60"
-          >
-            <Icon name="check" size={16} /> {saving ? 'Saving…' : uploading ? 'Uploading photo…' : saveLabel}
-          </button>
         </div>
       </form>
     </div>

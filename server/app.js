@@ -1381,6 +1381,133 @@ app.get('/api/stats', requireAdminAuth, async (req, res) => {
   }
 })
 
+// ========================================================
+// ADD-ON LOCATIONS LIBRARY (Reusable across Destinations & Packages)
+// ========================================================
+let addonsSchemaReady
+async function ensureAddonsSchema() {
+  addonsSchemaReady ??= pool
+    .query(`
+      CREATE TABLE IF NOT EXISTS addon_locations (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        subtitle TEXT,
+        extra_days INTEGER NOT NULL DEFAULT 1,
+        extra_nights INTEGER NOT NULL DEFAULT 1,
+        price_delta INTEGER NOT NULL DEFAULT 0,
+        highlights JSONB DEFAULT '[]'::jsonb,
+        allowed_durations JSONB DEFAULT '[]'::jsonb,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `)
+    .then(async () => {
+      const { rows } = await pool.query('SELECT COUNT(*)::int AS count FROM addon_locations')
+      if ((rows[0]?.count ?? 0) > 0) return
+      const destRows = await pool.query('SELECT customization_options FROM destinations').catch(() => ({ rows: [] }))
+      const pkgRows = await pool.query('SELECT customization_options FROM packages').catch(() => ({ rows: [] }))
+      const seen = new Set()
+      const seedStops = []
+      for (const row of [...destRows.rows, ...pkgRows.rows]) {
+        const list = normalizeCustomizationOptions(parseJsonField(row.customization_options, []))
+        for (const stop of list) {
+          const key = stop.name.trim().toLowerCase()
+          if (!key || seen.has(key)) continue
+          seen.add(key)
+          seedStops.push(stop)
+        }
+      }
+      for (const stop of seedStops) {
+        await pool.query(
+          `INSERT INTO addon_locations (id, name, subtitle, extra_days, extra_nights, price_delta, highlights, allowed_durations)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           ON CONFLICT (id) DO NOTHING`,
+          [
+            stop.id,
+            stop.name,
+            stop.subtitle || null,
+            stop.extraDays ?? 1,
+            stop.extraNights ?? 1,
+            stop.priceDelta ?? 0,
+            JSON.stringify(stop.highlights ?? []),
+            JSON.stringify(stop.allowedDurations ?? []),
+          ]
+        )
+      }
+    })
+    .catch((error) => {
+      addonsSchemaReady = undefined
+      throw error
+    })
+  return addonsSchemaReady
+}
+
+async function fetchPublicAddons() {
+  await ensureAddonsSchema().catch(() => {})
+  const { rows } = await pool.query('SELECT * FROM addon_locations ORDER BY name ASC')
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    subtitle: r.subtitle ?? undefined,
+    extraDays: r.extra_days ?? 1,
+    extraNights: r.extra_nights ?? 1,
+    priceDelta: r.price_delta ?? 0,
+    highlights: parseJsonField(r.highlights, []),
+    allowedDurations: parseJsonField(r.allowed_durations, []),
+  }))
+}
+
+app.get('/api/addons', async (req, res) => {
+  try {
+    res.json(await fetchPublicAddons())
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+app.post('/api/addons', requireAdminAuth, async (req, res) => {
+  try {
+    await ensureAddonsSchema()
+    const body = req.body || {}
+    const name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : ''
+    if (!name) return res.status(400).json({ error: 'Add-on location name is required.' })
+    const rawId = typeof body.id === 'string' && body.id.trim() ? body.id.trim() : name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    const id = rawId || `addon-${Date.now()}`
+    const subtitle = typeof body.subtitle === 'string' && body.subtitle.trim() ? body.subtitle.trim().slice(0, 200) : null
+    const extraDays = Math.max(0, Number.parseInt(body.extraDays ?? 1, 10) || 0)
+    const extraNights = Math.max(0, Number.parseInt(body.extraNights ?? 1, 10) || 0)
+    const priceDelta = Math.max(0, Math.round(Number(body.priceDelta ?? 0) || 0))
+    const highlights = JSON.stringify(Array.isArray(body.highlights) ? body.highlights.map((h) => String(h).trim()).filter(Boolean) : [])
+    const allowedDurations = JSON.stringify(Array.isArray(body.allowedDurations) ? body.allowedDurations.map((d) => String(d).trim()).filter(Boolean) : [])
+
+    await pool.query(
+      `INSERT INTO addon_locations (id, name, subtitle, extra_days, extra_nights, price_delta, highlights, allowed_durations)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (id) DO UPDATE SET
+         name = EXCLUDED.name,
+         subtitle = EXCLUDED.subtitle,
+         extra_days = EXCLUDED.extra_days,
+         extra_nights = EXCLUDED.extra_nights,
+         price_delta = EXCLUDED.price_delta,
+         highlights = EXCLUDED.highlights,
+         allowed_durations = EXCLUDED.allowed_durations`,
+      [id, name, subtitle, extraDays, extraNights, priceDelta, highlights, allowedDurations]
+    )
+    res.json({ success: true, id })
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+app.delete('/api/addons/:id', requireAdminAuth, async (req, res) => {
+  try {
+    await ensureAddonsSchema()
+    await pool.query('DELETE FROM addon_locations WHERE id = $1', [req.params.id])
+    res.json({ success: true })
+  } catch (err) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
 // Consolidated public catalog bootstrap (reduces initial client waterfall to 1 request; strictly zero PII)
 app.get('/api/bootstrap', async (req, res) => {
   try {
@@ -1395,6 +1522,7 @@ app.get('/api/bootstrap', async (req, res) => {
       reels,
       reviews,
       storefront,
+      addons,
     ] = await Promise.all([
       fetchPublicDestinations(),
       fetchPublicPackages(),
@@ -1406,6 +1534,7 @@ app.get('/api/bootstrap', async (req, res) => {
       fetchPublicReels(),
       fetchPublicReviews(),
       fetchStorefrontConfig(pool),
+      fetchPublicAddons(),
     ])
 
     res.json({
@@ -1419,6 +1548,7 @@ app.get('/api/bootstrap', async (req, res) => {
       reels,
       reviews,
       storefront,
+      addons,
       healthy: true,
     })
   } catch (err) {

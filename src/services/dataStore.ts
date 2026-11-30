@@ -281,6 +281,7 @@ export interface DynamicStoreState {
   reels: InstagramReelItem[]
   reviews: ReviewItem[]
   storefront: StorefrontConfig
+  addons: DestinationCustomizationStop[]
   bookings: BookingSubmission[]
   inquiries: InquirySubmission[]
   stats: DynamicStoreStats
@@ -362,6 +363,7 @@ const emptyInitialState: DynamicStoreState = {
   reels: defaultReels.map(normalizeReel),
   reviews: defaultReviews,
   storefront: defaultStorefrontConfig,
+  addons: [],
   bookings: [],
   inquiries: [],
   stats: {
@@ -448,6 +450,7 @@ export const dataStore = {
       let reelsRes: InstagramReelItem[] | null = null
       let reviewsRes: ReviewItem[] | null = null
       let storefrontRes: StorefrontConfig | null = null
+      let addonsRes: DestinationCustomizationStop[] | null = null
       let healthy = false
 
       const bootstrapRes = await fetch('/api/bootstrap', { cache: 'no-store' }).catch(() => null)
@@ -464,6 +467,7 @@ export const dataStore = {
           reelsRes = Array.isArray(payload.reels) ? payload.reels : null
           reviewsRes = Array.isArray(payload.reviews) ? payload.reviews : null
           storefrontRes = payload.storefront ?? null
+          addonsRes = Array.isArray(payload.addons) ? payload.addons : null
           healthy = Boolean(payload.healthy)
         }
       } else {
@@ -478,6 +482,7 @@ export const dataStore = {
           reelsRes,
           reviewsRes,
           storefrontRes,
+          addonsRes,
           healthy,
         ] = await Promise.all([
           fetchCatalogCollection<DestinationItem>('/api/destinations'),
@@ -490,6 +495,7 @@ export const dataStore = {
           fetchCatalogCollection<InstagramReelItem>('/api/reels'),
           fetchCatalogCollection<ReviewItem>('/api/reviews'),
           fetch('/api/storefront-config').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetchCatalogCollection<DestinationCustomizationStop>('/api/addons'),
           fetch('/api/health', { cache: 'no-store' }).then((r) => r.ok).catch(() => false),
         ])
       }
@@ -511,6 +517,7 @@ export const dataStore = {
         reels: reelsRes ? reelsRes.map(normalizeReel) : currentStore.reels,
         reviews: reviewsRes ?? currentStore.reviews,
         storefront: storefrontRes?.specials ? storefrontRes : currentStore.storefront,
+        addons: addonsRes ? addonsRes.map(normalizeCustomizationStop).filter((s) => Boolean(s.name)) : currentStore.addons,
         stats: {
           ...currentStore.stats,
           activeDestinations: nextDestinations.length,
@@ -794,6 +801,31 @@ export const dataStore = {
       console.error('Error in deleteDestination:', err)
       throw err
     }
+  },
+
+  saveAddon: async (addon: DestinationCustomizationStop) => {
+    const res = await fetch('/api/addons', {
+      method: 'POST',
+      headers: getAdminHeaders(),
+      body: JSON.stringify(normalizeCustomizationStop(addon)),
+    })
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}))
+      throw new Error(errData.error || errData.message || 'Failed to save add-on location')
+    }
+    await dataStore.fetchInitialData()
+  },
+
+  deleteAddon: async (id: string) => {
+    const res = await fetch(`/api/addons/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: getAdminHeaders(),
+    })
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}))
+      throw new Error(errData.error || errData.message || 'Failed to delete add-on location')
+    }
+    await dataStore.fetchInitialData()
   },
 
   savePackage: async (pkg: PackageItem) => {

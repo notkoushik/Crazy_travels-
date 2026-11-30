@@ -3,6 +3,7 @@ import { Icon } from '../../../components/Icon'
 import { ImageDropzone, validateCoverPhoto } from '../../../components/ImageDropzone'
 import { VideoDropzone } from '../../../components/VideoDropzone'
 import { catalogPhotoUrls } from '../../../data/catalogPhotos'
+import { useDynamicStore } from '../../../services/dataStore'
 import type { DestinationCustomizationStop, DestinationItem } from '../../../types/travel'
 import { GalleryEditor } from './GalleryEditor'
 import {
@@ -123,6 +124,70 @@ function slugifyStopId(name: string, usedIds: Set<string>, existingId?: string):
   }
   usedIds.add(candidate)
   return candidate
+}
+
+function DestinationAddonPickerRow({
+  currentStops,
+  onPick,
+}: {
+  currentStops: CustomizationStopDraft[]
+  onPick: (stop: DestinationCustomizationStop) => void
+}) {
+  const store = useDynamicStore()
+  const [selectedId, setSelectedId] = useState('')
+  const seen = new Set<string>()
+  const library: DestinationCustomizationStop[] = []
+  for (const item of [...store.addons, ...store.destinations.flatMap((d) => d.customizationOptions ?? [])]) {
+    const key = item.name.trim().toLowerCase()
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    library.push(item)
+  }
+  const available = library.filter(
+    (item) => !currentStops.some((stop) => stop.name.trim().toLowerCase() === item.name.trim().toLowerCase())
+  )
+
+  return (
+    <div className="flex flex-wrap items-end gap-2.5 rounded-xl border border-blue-100 bg-blue-50/45 p-3">
+      <label className="grid flex-1 min-w-[220px] gap-1 text-xs">
+        <span className="font-semibold text-slate-800">Pick from Add-on Locations library</span>
+        <select
+          value={selectedId}
+          onChange={(event) => {
+            const val = event.target.value
+            setSelectedId(val)
+            const match = library.find((item) => item.id === val)
+            if (match) {
+              onPick(match)
+              setSelectedId('')
+            }
+          }}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+        >
+          <option value="">
+            {available.length > 0
+              ? `Select a saved add-on (${available.length} available)…`
+              : 'All saved add-ons are already added'}
+          </option>
+          {available.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name} (+{item.extraDays ?? 0}D / +{item.extraNights ?? 0}N
+              {(item.priceDelta ?? 0) > 0 ? ` · +₹${(item.priceDelta ?? 0).toLocaleString('en-IN')}` : ''})
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        onClick={() => {
+          window.location.hash = '#/admin/addons'
+        }}
+        className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-600 hover:text-white transition-colors"
+      >
+        Manage Add-ons Page →
+      </button>
+    </div>
+  )
 }
 
 export function DestinationEditor({
@@ -296,23 +361,29 @@ export function DestinationEditor({
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-blue-950">Add-ons</span>
             <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-blue-700 border border-blue-200">
-              {customizationStops.length} saved
+              {customizationStops.length} linked
             </span>
           </div>
           <p className="text-[11px] leading-snug text-blue-900/80">
-            Saved add-ons can be dragged onto any package in Tour Packages.
+            Create add-ons on the Add-ons page, then pick them from the dropdown.
           </p>
           <button
             type="button"
             onClick={() => {
-              setCustomizationStops((current) => [...current, newCustomizationStop()])
-              requestAnimationFrame(() => {
-                document.getElementById('customization-options')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              })
+              document.getElementById('destination-customization')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }}
             className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
           >
-            <Icon name="plus" size={14} /> Add-on location
+            Jump to Add-ons
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              window.location.hash = '#/admin/addons'
+            }}
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 transition-colors"
+          >
+            Open Add-ons Page →
           </button>
         </div>
       }
@@ -527,8 +598,12 @@ export function DestinationEditor({
       <EditorSection
         id="destination-customization"
         title="Customization Add-On Locations (3+C / 4+C / 5+C)"
-        description="Add, edit, reorder, and delete optional route add-ons (such as Dharamshala, Dalhousie, Chandigarh, Amritsar, Tosh, Shangarh, or Baralacha Pass) that travelers can append to base packages."
+        description="Select saved add-on destinations from the dropdown below, or manage the reusable library on the Add-on Locations page."
       >
+        <DestinationAddonPickerRow
+          currentStops={customizationStops}
+          onPick={(stop) => setCustomizationStops((current) => [...current, stopToDraft(stop)])}
+        />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-medium text-emerald-900" aria-live="polite">
             {customizationStops.length}{' '}
