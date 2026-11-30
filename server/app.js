@@ -4,7 +4,7 @@ import crypto from 'crypto'
 import { fileURLToPath } from 'url'
 import { registerCatalogMedia } from './catalog_media.js'
 import { registerReelMedia } from './reel_media.js'
-import { registerStorefrontRoutes } from './storefront_routes.js'
+import { fetchStorefrontConfig, registerStorefrontRoutes } from './storefront_routes.js'
 import { pool } from './db.js'
 
 // ==============================================================================
@@ -345,52 +345,55 @@ function normalizeCustomizationOptions(options) {
     }))
 }
 
+async function fetchPublicDestinations() {
+  await ensureDestinationsSchema().catch(() => {})
+  const { rows } = await pool.query(
+    'SELECT * FROM destinations ORDER BY display_order ASC, city ASC'
+  )
+  return rows.map((r) => ({
+    slug: r.slug,
+    city: r.city,
+    country: r.country,
+    state: r.state,
+    region: r.region || '',
+    price: r.price,
+    priceNum: r.price_num,
+    image: r.image,
+    season: r.season,
+    duration: r.duration,
+    tagline: r.tagline,
+    description: r.description,
+    highlights: parseJsonField(r.highlights, []),
+    gallery: parseJsonField(r.gallery, []),
+    bestTimeToVisit: r.best_time_to_visit,
+    idealFor: r.ideal_for,
+    isTrending: r.is_trending,
+    adventureEnabled: Boolean(r.adventure_enabled),
+    customizationOptions: normalizeCustomizationOptions(parseJsonField(r.customization_options, [])),
+    displayOrder: r.display_order,
+    // Google Ratings & Verified Social Proof (100% Free)
+    googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
+    googleReviewsCount: r.google_reviews_count ?? undefined,
+    googleMapsUrl: r.google_maps_url ?? undefined,
+    // Tourism Dimensions & Logistics
+    nearestAirport: r.nearest_airport || '',
+    nearestRailway: r.nearest_railway || '',
+    recommendedStayDays: r.recommended_stay_days || '',
+    peakSeason: r.peak_season || r.season || '',
+    avgTemp: r.avg_temp || '',
+    permitRequired: r.permit_required || false,
+    permitDetails: r.permit_details || '',
+    clothingAdvice: r.clothing_advice || '',
+    culturalNotes: r.cultural_notes || '',
+    mustTryFood: parseJsonField(r.must_try_food, []),
+    keyAttractions: parseJsonField(r.key_attractions, []),
+    networkCoverage: r.network_coverage || '',
+  }))
+}
+
 app.get('/api/destinations', async (req, res) => {
   try {
-    await ensureDestinationsSchema().catch(() => {})
-    const { rows } = await pool.query(
-      'SELECT * FROM destinations ORDER BY display_order ASC, city ASC'
-    )
-    const formatted = rows.map((r) => ({
-      slug: r.slug,
-      city: r.city,
-      country: r.country,
-      state: r.state,
-      region: r.region || '',
-      price: r.price,
-      priceNum: r.price_num,
-      image: r.image,
-      season: r.season,
-      duration: r.duration,
-      tagline: r.tagline,
-      description: r.description,
-      highlights: parseJsonField(r.highlights, []),
-      gallery: parseJsonField(r.gallery, []),
-      bestTimeToVisit: r.best_time_to_visit,
-      idealFor: r.ideal_for,
-      isTrending: r.is_trending,
-      adventureEnabled: Boolean(r.adventure_enabled),
-      customizationOptions: normalizeCustomizationOptions(parseJsonField(r.customization_options, [])),
-      displayOrder: r.display_order,
-      // Google Ratings & Verified Social Proof (100% Free)
-      googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
-      googleReviewsCount: r.google_reviews_count ?? undefined,
-      googleMapsUrl: r.google_maps_url ?? undefined,
-      // Tourism Dimensions & Logistics
-      nearestAirport: r.nearest_airport || '',
-      nearestRailway: r.nearest_railway || '',
-      recommendedStayDays: r.recommended_stay_days || '',
-      peakSeason: r.peak_season || r.season || '',
-      avgTemp: r.avg_temp || '',
-      permitRequired: r.permit_required || false,
-      permitDetails: r.permit_details || '',
-      clothingAdvice: r.clothing_advice || '',
-      culturalNotes: r.cultural_notes || '',
-      mustTryFood: parseJsonField(r.must_try_food, []),
-      keyAttractions: parseJsonField(r.key_attractions, []),
-      networkCoverage: r.network_coverage || '',
-    }))
-    res.json(formatted)
+    res.json(await fetchPublicDestinations())
   } catch (err) {
     console.error('Error fetching destinations:', err)
     res.status(500).json({ error: err.message })
@@ -529,51 +532,54 @@ const ensurePackagesSchema = () => {
   return packagesSchemaReady
 }
 
+async function fetchPublicPackages() {
+  await ensurePackagesSchema().catch(() => {})
+  const { rows } = await pool.query('SELECT * FROM packages ORDER BY created_at DESC')
+  return rows.map((r) => ({
+    id: r.id,
+    slug: r.slug ?? undefined,
+    title: r.title,
+    place: r.place,
+    travellerGroup: r.traveller_group ?? undefined,
+    state: r.state,
+    duration: r.duration,
+    daysCount: r.days_count,
+    nightsCount: r.nights_count ?? (typeof r.days_count === 'number' && r.days_count > 0 ? r.days_count - 1 : undefined),
+    category: r.category ?? undefined,
+    destinationSlug: r.destination_slug ?? undefined,
+    routeSummary: r.route_summary ?? undefined,
+    summary: r.summary ?? undefined,
+    brochurePdfUrl: r.brochure_pdf_url ?? undefined,
+    pricingTiers: parseJsonField(r.pricing_tiers, undefined),
+    thingsToCarry: parseJsonField(r.things_to_carry, []),
+    cancellationPolicy: parseJsonField(r.cancellation_policy, []),
+    price: r.price,
+    priceNum: r.price_num,
+    originalPrice: r.original_price,
+    discount: r.discount,
+    rating: Number(r.rating ?? 0),
+    reviewCount: r.review_count ?? 0,
+    image: r.image,
+    gallery: parseJsonField(r.gallery, []),
+    overview: r.overview,
+    highlights: parseJsonField(r.highlights, []),
+    inclusions: parseJsonField(r.inclusions, []),
+    exclusions: parseJsonField(r.exclusions, []),
+    itinerary: parseJsonField(r.itinerary, []),
+    theme: r.theme,
+    featured: r.featured,
+    homeSpotlightOrder: r.home_spotlight_order ?? 0,
+    googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
+    googleReviewsCount: r.google_reviews_count ?? undefined,
+    googleMapsUrl: r.google_maps_url ?? undefined,
+    contactName: r.contact_name ?? undefined,
+    contactPhone: r.contact_phone ?? undefined,
+  }))
+}
+
 app.get('/api/packages', async (req, res) => {
   try {
-    await ensurePackagesSchema().catch(() => {})
-    const { rows } = await pool.query('SELECT * FROM packages ORDER BY created_at DESC')
-    const formatted = rows.map((r) => ({
-      id: r.id,
-      slug: r.slug ?? undefined,
-      title: r.title,
-      place: r.place,
-      travellerGroup: r.traveller_group ?? undefined,
-      state: r.state,
-      duration: r.duration,
-      daysCount: r.days_count,
-      nightsCount: r.nights_count ?? (typeof r.days_count === 'number' && r.days_count > 0 ? r.days_count - 1 : undefined),
-      category: r.category ?? undefined,
-      destinationSlug: r.destination_slug ?? undefined,
-      routeSummary: r.route_summary ?? undefined,
-      summary: r.summary ?? undefined,
-      brochurePdfUrl: r.brochure_pdf_url ?? undefined,
-      pricingTiers: parseJsonField(r.pricing_tiers, undefined),
-      thingsToCarry: parseJsonField(r.things_to_carry, []),
-      cancellationPolicy: parseJsonField(r.cancellation_policy, []),
-      price: r.price,
-      priceNum: r.price_num,
-      originalPrice: r.original_price,
-      discount: r.discount,
-      rating: Number(r.rating ?? 0),
-      reviewCount: r.review_count ?? 0,
-      image: r.image,
-      gallery: parseJsonField(r.gallery, []),
-      overview: r.overview,
-      highlights: parseJsonField(r.highlights, []),
-      inclusions: parseJsonField(r.inclusions, []),
-      exclusions: parseJsonField(r.exclusions, []),
-      itinerary: parseJsonField(r.itinerary, []),
-      theme: r.theme,
-      featured: r.featured,
-      homeSpotlightOrder: r.home_spotlight_order ?? 0,
-      googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
-      googleReviewsCount: r.google_reviews_count ?? undefined,
-      googleMapsUrl: r.google_maps_url ?? undefined,
-      contactName: r.contact_name ?? undefined,
-      contactPhone: r.contact_phone ?? undefined,
-    }))
-    res.json(formatted)
+    res.json(await fetchPublicPackages())
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -970,30 +976,33 @@ app.delete('/api/inquiries/:id', requireAdminAuth, async (req, res) => {
 // ========================================================
 // 5. STAYS & RESORTS
 // ========================================================
+async function fetchPublicStays() {
+  const { rows } = await pool.query('SELECT * FROM stays ORDER BY price_num DESC')
+  return rows.map((r) => ({
+    id: r.id,
+    city: r.city,
+    state: r.state,
+    type: r.type,
+    name: r.name,
+    price: r.price,
+    priceNum: r.price_num,
+    rating: Number(r.rating ?? 0),
+    image: r.image,
+    amenities: typeof r.amenities === 'string' ? JSON.parse(r.amenities) : r.amenities || [],
+    isHomeFeatured: r.is_home_featured ?? true,
+    homeDisplayOrder: r.home_display_order ?? 0,
+    description: r.description,
+    googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
+    googleReviewsCount: r.google_reviews_count ?? undefined,
+    googleMapsUrl: r.google_maps_url ?? undefined,
+    contactName: r.contact_name ?? undefined,
+    contactPhone: r.contact_phone ?? undefined,
+  }))
+}
+
 app.get('/api/stays', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM stays ORDER BY price_num DESC')
-    const formatted = rows.map((r) => ({
-      id: r.id,
-      city: r.city,
-      state: r.state,
-      type: r.type,
-      name: r.name,
-      price: r.price,
-      priceNum: r.price_num,
-      rating: Number(r.rating ?? 0),
-      image: r.image,
-      amenities: typeof r.amenities === 'string' ? JSON.parse(r.amenities) : r.amenities || [],
-      isHomeFeatured: r.is_home_featured ?? true,
-      homeDisplayOrder: r.home_display_order ?? 0,
-      description: r.description,
-      googleRating: r.google_rating == null ? undefined : Number(r.google_rating),
-      googleReviewsCount: r.google_reviews_count ?? undefined,
-      googleMapsUrl: r.google_maps_url ?? undefined,
-      contactName: r.contact_name ?? undefined,
-      contactPhone: r.contact_phone ?? undefined,
-    }))
-    res.json(formatted)
+    res.json(await fetchPublicStays())
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -1050,22 +1059,25 @@ app.delete('/api/stays/:id', requireAdminAuth, async (req, res) => {
 // ========================================================
 // 6. ROAD TRIPS
 // ========================================================
+async function fetchPublicRoadTrips() {
+  const { rows } = await pool.query('SELECT * FROM road_trips ORDER BY days ASC')
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    route: r.route,
+    days: r.days,
+    distance: r.distance,
+    difficulty: r.difficulty,
+    image: r.image,
+    highlights: typeof r.highlights === 'string' ? JSON.parse(r.highlights) : r.highlights || [],
+    description: r.description,
+    stops: typeof r.stops === 'string' ? JSON.parse(r.stops) : r.stops || [],
+  }))
+}
+
 app.get('/api/road-trips', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM road_trips ORDER BY days ASC')
-    const formatted = rows.map((r) => ({
-      id: r.id,
-      name: r.name,
-      route: r.route,
-      days: r.days,
-      distance: r.distance,
-      difficulty: r.difficulty,
-      image: r.image,
-      highlights: typeof r.highlights === 'string' ? JSON.parse(r.highlights) : r.highlights || [],
-      description: r.description,
-      stops: typeof r.stops === 'string' ? JSON.parse(r.stops) : r.stops || [],
-    }))
-    res.json(formatted)
+    res.json(await fetchPublicRoadTrips())
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -1074,21 +1086,24 @@ app.get('/api/road-trips', async (req, res) => {
 // ========================================================
 // 7. TRAVEL STORIES
 // ========================================================
+async function fetchPublicStories() {
+  const { rows } = await pool.query('SELECT * FROM stories ORDER BY id ASC')
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    category: r.category,
+    author: r.author,
+    date: r.date,
+    readTime: r.read_time,
+    image: r.image,
+    snippet: r.snippet,
+    content: typeof r.content === 'string' ? JSON.parse(r.content) : r.content || [],
+  }))
+}
+
 app.get('/api/stories', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM stories ORDER BY id ASC')
-    const formatted = rows.map((r) => ({
-      id: r.id,
-      title: r.title,
-      category: r.category,
-      author: r.author,
-      date: r.date,
-      readTime: r.read_time,
-      image: r.image,
-      snippet: r.snippet,
-      content: typeof r.content === 'string' ? JSON.parse(r.content) : r.content || [],
-    }))
-    res.json(formatted)
+    res.json(await fetchPublicStories())
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -1108,23 +1123,27 @@ function offerExpiry(label) {
   return isTravelDate(date) ? date : null
 }
 
+async function fetchPublicOffers(includeExpired = false) {
+  const { rows } = await pool.query('SELECT * FROM offers ORDER BY id ASC')
+  const today = localToday()
+  const formatted = rows.map((r) => ({
+    id: r.id,
+    code: r.code,
+    title: r.title,
+    discountText: r.discount_text,
+    tag: r.tag,
+    validTill: r.valid_till,
+    expiresOn: offerExpiry(r.valid_till),
+    description: r.description,
+    minBooking: r.min_booking,
+    image: r.image,
+  }))
+  return includeExpired ? formatted : formatted.filter((offer) => !offer.expiresOn || offer.expiresOn >= today)
+}
+
 async function listOffers(req, res) {
   try {
-    const { rows } = await pool.query('SELECT * FROM offers ORDER BY id ASC')
-    const today = localToday()
-    const formatted = rows.map((r) => ({
-      id: r.id,
-      code: r.code,
-      title: r.title,
-      discountText: r.discount_text,
-      tag: r.tag,
-      validTill: r.valid_till,
-      expiresOn: offerExpiry(r.valid_till),
-      description: r.description,
-      minBooking: r.min_booking,
-      image: r.image,
-    }))
-    res.json(req.adminUser ? formatted : formatted.filter((offer) => !offer.expiresOn || offer.expiresOn >= today))
+    res.json(await fetchPublicOffers(Boolean(req.adminUser)))
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -1208,11 +1227,15 @@ function formatReelRow(r) {
   }
 }
 
+async function fetchPublicReels() {
+  await ensureReelsSchema().catch(() => {})
+  const { rows } = await pool.query('SELECT * FROM instagram_reels ORDER BY display_order ASC, id ASC')
+  return rows.map(formatReelRow)
+}
+
 app.get('/api/reels', async (req, res) => {
   try {
-    await ensureReelsSchema().catch(() => {})
-    const { rows } = await pool.query('SELECT * FROM instagram_reels ORDER BY display_order ASC, id ASC')
-    res.json(rows.map(formatReelRow))
+    res.json(await fetchPublicReels())
   } catch (err) {
     console.error('Could not load reels:', err.message)
     res.status(503).json({ error: 'Could not load reels.' })
@@ -1386,18 +1409,21 @@ app.delete('/api/reels/:id', requireAdminAuth, async (req, res) => {
 // ========================================================
 // 9. HERO SLIDES
 // ========================================================
+async function fetchPublicHeroSlides() {
+  const { rows } = await pool.query('SELECT * FROM hero_slides ORDER BY display_order ASC')
+  return rows.map((r) => ({
+    image: r.image,
+    eyebrow: r.eyebrow,
+    title: r.title,
+    copy: r.copy,
+    location: r.location,
+    actionRoute: r.action_route,
+  }))
+}
+
 app.get('/api/hero-slides', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM hero_slides ORDER BY display_order ASC')
-    const formatted = rows.map((r) => ({
-      image: r.image,
-      eyebrow: r.eyebrow,
-      title: r.title,
-      copy: r.copy,
-      location: r.location,
-      actionRoute: r.action_route,
-    }))
-    res.json(formatted)
+    res.json(await fetchPublicHeroSlides())
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -1406,10 +1432,14 @@ app.get('/api/hero-slides', async (req, res) => {
 // ========================================================
 // 10. REVIEWS & FAQS
 // ========================================================
+async function fetchPublicReviews() {
+  const { rows } = await pool.query('SELECT * FROM reviews ORDER BY id ASC')
+  return rows
+}
+
 app.get('/api/reviews', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM reviews ORDER BY id ASC')
-    res.json(rows)
+    res.json(await fetchPublicReviews())
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -1448,6 +1478,52 @@ app.get('/api/stats', requireAdminAuth, async (req, res) => {
     })
   } catch (err) {
     res.status(500).json({ error: err.message })
+  }
+})
+
+// Consolidated public catalog bootstrap (reduces initial client waterfall to 1 request; strictly zero PII)
+app.get('/api/bootstrap', async (req, res) => {
+  try {
+    const [
+      destinations,
+      packages,
+      stays,
+      roadTrips,
+      stories,
+      offers,
+      heroSlides,
+      reels,
+      reviews,
+      storefront,
+    ] = await Promise.all([
+      fetchPublicDestinations(),
+      fetchPublicPackages(),
+      fetchPublicStays(),
+      fetchPublicRoadTrips(),
+      fetchPublicStories(),
+      fetchPublicOffers(false),
+      fetchPublicHeroSlides(),
+      fetchPublicReels(),
+      fetchPublicReviews(),
+      fetchStorefrontConfig(pool),
+    ])
+
+    res.json({
+      destinations,
+      packages,
+      stays,
+      roadTrips,
+      stories,
+      offers,
+      heroSlides,
+      reels,
+      reviews,
+      storefront,
+      healthy: true,
+    })
+  } catch (err) {
+    console.error('Bootstrap catalog fetch failed:', err.message)
+    res.status(503).json({ error: 'Catalog bootstrap unavailable.' })
   }
 })
 

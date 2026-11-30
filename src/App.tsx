@@ -15,17 +15,7 @@ import { TripInquiry, type InquiryContext } from './components/TripInquiry'
 
 // Pages
 import { HomePage } from './pages/HomePage'
-import { PackagesPage } from './pages/PackagesPage'
-import { StaysPage } from './pages/StaysPage'
-import { RoadTripsPage } from './pages/RoadTripsPage'
-import { StoriesPage } from './pages/StoriesPage'
-import { OffersPage } from './pages/OffersPage'
-import { AboutPage } from './pages/AboutPage'
-import { ContactPage } from './pages/ContactPage'
-import { HelpPage } from './pages/HelpPage'
-import { ManageBookingPage } from './pages/ManageBookingPage'
-import { TripRequestPage, type TripRequestIntent } from './pages/TripRequestPage'
-import { LegalPage } from './pages/LegalPage'
+import type { TripRequestIntent } from './pages/TripRequestPage'
 import { useDynamicStore } from './services/dataStore'
 import { doesPackageMatchDestination, getPackageCategory, getPackageLowestPrice } from './components/PackageCategoryCards'
 
@@ -38,15 +28,25 @@ function readSavedTrips(): string[] {
   }
 }
 
-const AdminPage = React.lazy(() =>
-  import('./pages/AdminPage').then((module) => ({ default: module.AdminPage }))
-)
-const PackageDetailPage = React.lazy(() =>
-  import('./pages/PackageDetailPage').then((module) => ({ default: module.PackageDetailPage }))
-)
-const DestinationPage = React.lazy(() =>
-  import('./pages/DestinationPage').then((module) => ({ default: module.DestinationPage }))
-)
+const lazyPage = <T extends React.ComponentType<any>>(
+  loader: () => Promise<Record<string, T>>,
+  exportName: string
+) => React.lazy(() => loader().then((module) => ({ default: module[exportName] })))
+
+const AdminPage = lazyPage(() => import('./pages/AdminPage'), 'AdminPage')
+const PackageDetailPage = lazyPage(() => import('./pages/PackageDetailPage'), 'PackageDetailPage')
+const DestinationPage = lazyPage(() => import('./pages/DestinationPage'), 'DestinationPage')
+const PackagesPage = lazyPage(() => import('./pages/PackagesPage'), 'PackagesPage')
+const StaysPage = lazyPage(() => import('./pages/StaysPage'), 'StaysPage')
+const RoadTripsPage = lazyPage(() => import('./pages/RoadTripsPage'), 'RoadTripsPage')
+const StoriesPage = lazyPage(() => import('./pages/StoriesPage'), 'StoriesPage')
+const OffersPage = lazyPage(() => import('./pages/OffersPage'), 'OffersPage')
+const AboutPage = lazyPage(() => import('./pages/AboutPage'), 'AboutPage')
+const ContactPage = lazyPage(() => import('./pages/ContactPage'), 'ContactPage')
+const HelpPage = lazyPage(() => import('./pages/HelpPage'), 'HelpPage')
+const ManageBookingPage = lazyPage(() => import('./pages/ManageBookingPage'), 'ManageBookingPage')
+const TripRequestPage = lazyPage(() => import('./pages/TripRequestPage'), 'TripRequestPage')
+const LegalPage = lazyPage(() => import('./pages/LegalPage'), 'LegalPage')
 
 function normalizeRoute(raw: string): RouteName {
   const cleaned = raw.replace(/^#\/?/, '').trim()

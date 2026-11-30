@@ -421,31 +421,62 @@ export const dataStore = {
       notifyListeners()
 
       // Fetch only public catalog data. Never fetch bookings or customer inquiries here.
-      const [
-        destinationsRes,
-        packagesRes,
-        staysRes,
-        roadTripsRes,
-        storiesRes,
-        offersRes,
-        heroSlidesRes,
-        reelsRes,
-        reviewsRes,
-        storefrontRes,
-        healthy,
-      ] = await Promise.all([
-        fetchCatalogCollection<DestinationItem>('/api/destinations'),
-        fetchCatalogCollection<PackageItem>('/api/packages'),
-        fetchCatalogCollection<StayItem>('/api/stays'),
-        fetchCatalogCollection<RoadTripItem>('/api/road-trips'),
-        fetchCatalogCollection<StoryItem>('/api/stories'),
-        fetchCatalogCollection<OfferItem>('/api/offers'),
-        fetchCatalogCollection<HeroSlideItem>('/api/hero-slides'),
-        fetchCatalogCollection<InstagramReelItem>('/api/reels'),
-        fetchCatalogCollection<ReviewItem>('/api/reviews'),
-        fetch('/api/storefront-config').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        fetch('/api/health', { cache: 'no-store' }).then((r) => r.ok).catch(() => false),
-      ])
+      // Prefer the consolidated /api/bootstrap endpoint (1 round-trip), falling back to individual endpoints if unavailable.
+      let destinationsRes: DestinationItem[] | null = null
+      let packagesRes: PackageItem[] | null = null
+      let staysRes: StayItem[] | null = null
+      let roadTripsRes: RoadTripItem[] | null = null
+      let storiesRes: StoryItem[] | null = null
+      let offersRes: OfferItem[] | null = null
+      let heroSlidesRes: HeroSlideItem[] | null = null
+      let reelsRes: InstagramReelItem[] | null = null
+      let reviewsRes: ReviewItem[] | null = null
+      let storefrontRes: StorefrontConfig | null = null
+      let healthy = false
+
+      const bootstrapRes = await fetch('/api/bootstrap', { cache: 'no-store' }).catch(() => null)
+      if (bootstrapRes?.ok) {
+        const payload = await bootstrapRes.json().catch(() => null)
+        if (payload && typeof payload === 'object') {
+          destinationsRes = Array.isArray(payload.destinations) ? payload.destinations : null
+          packagesRes = Array.isArray(payload.packages) ? payload.packages : null
+          staysRes = Array.isArray(payload.stays) ? payload.stays : null
+          roadTripsRes = Array.isArray(payload.roadTrips) ? payload.roadTrips : null
+          storiesRes = Array.isArray(payload.stories) ? payload.stories : null
+          offersRes = Array.isArray(payload.offers) ? payload.offers : null
+          heroSlidesRes = Array.isArray(payload.heroSlides) ? payload.heroSlides : null
+          reelsRes = Array.isArray(payload.reels) ? payload.reels : null
+          reviewsRes = Array.isArray(payload.reviews) ? payload.reviews : null
+          storefrontRes = payload.storefront ?? null
+          healthy = Boolean(payload.healthy)
+        }
+      } else {
+        ;[
+          destinationsRes,
+          packagesRes,
+          staysRes,
+          roadTripsRes,
+          storiesRes,
+          offersRes,
+          heroSlidesRes,
+          reelsRes,
+          reviewsRes,
+          storefrontRes,
+          healthy,
+        ] = await Promise.all([
+          fetchCatalogCollection<DestinationItem>('/api/destinations'),
+          fetchCatalogCollection<PackageItem>('/api/packages'),
+          fetchCatalogCollection<StayItem>('/api/stays'),
+          fetchCatalogCollection<RoadTripItem>('/api/road-trips'),
+          fetchCatalogCollection<StoryItem>('/api/stories'),
+          fetchCatalogCollection<OfferItem>('/api/offers'),
+          fetchCatalogCollection<HeroSlideItem>('/api/hero-slides'),
+          fetchCatalogCollection<InstagramReelItem>('/api/reels'),
+          fetchCatalogCollection<ReviewItem>('/api/reviews'),
+          fetch('/api/storefront-config').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetch('/api/health', { cache: 'no-store' }).then((r) => r.ok).catch(() => false),
+        ])
+      }
 
       if (request !== catalogRequest) return currentStore
       const nextDestinations = destinationsRes ? destinationsRes.map(normalizeDestination) : currentStore.destinations
