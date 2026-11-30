@@ -141,6 +141,10 @@ test('admin edits a package and customers see its content, price and contact', a
   await go(page, 'package/' + runId)
   await expect(page.getByRole('heading', { name: fixture.package + ' updated', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'WhatsApp This Route', exact: true })).toHaveAttribute('href', /wa\.me\/919000000001/)
+  const closeCallback = page.getByRole('button', { name: 'Close popup' })
+  if (await closeCallback.isVisible().catch(() => false) || await closeCallback.waitFor({ state: 'visible', timeout: 1000 }).then(() => true).catch(() => false)) {
+    await closeCallback.click()
+  }
   await page.getByRole('button', { name: 'Book / Request Quote', exact: true }).first().click()
   await expect(page.locator('.quote-pricing')).toContainText('₹18,000')
   await expect(page.locator('.quote-pricing')).not.toContainText('₹36,000')
@@ -255,7 +259,7 @@ test('admin dashboard and database sync use local data', async () => {
   await go(staff, 'admin/settings')
   await expect(staff.getByRole('heading', { name: 'Database & System Sync' })).toBeVisible()
   await expect(staff.getByText('Connected', { exact: true })).toBeVisible()
-  await saveFromPanel('Refresh All Tables From Database', 'GET', 'health')
+  await saveFromPanel('Refresh All Tables From Database', 'GET', 'bootstrap')
   await expect(staff.getByText('Synced the latest database records.')).toBeVisible()
 })
 
