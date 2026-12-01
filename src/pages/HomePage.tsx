@@ -183,7 +183,7 @@ interface DestinationCardTheme {
   textColor: string
   skyGradient?: string
   textShadow?: string
-  variant: 'alpine' | 'valley' | 'heritage'
+  variant: 'alpine' | 'valley' | 'heritage' | 'royal' | 'coastal'
 }
 
 const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
@@ -211,21 +211,21 @@ const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
   },
   kashmir: {
     capsuleImage: '/catalog-photos/dal-lake.jpg',
-    fontFamily: "'Cinzel', serif",
-    titleClass: 'text-[34px] font-bold tracking-[0.06em] leading-[1.04]',
+    fontFamily: "'Berkshire Swash', serif",
+    titleClass: 'text-[38px] font-normal leading-[1.06]',
     textColor: '#ffffff',
     skyGradient: 'linear-gradient(180deg, #0c4a6e 0%, rgba(12, 74, 110, 0.85) 26%, rgba(12, 74, 110, 0) 54%)',
     textShadow: '0 2px 10px rgba(7, 39, 77, 0.35)',
-    variant: 'alpine',
+    variant: 'royal',
   },
   kerala: {
     capsuleImage: '/catalog-photos/kerala-houseboat.jpg',
-    fontFamily: "'Pacifico', cursive",
-    titleClass: 'text-[38px] font-normal leading-[1.06]',
+    fontFamily: "'Cormorant Garamond', Georgia, serif",
+    titleClass: 'text-[42px] font-bold tracking-[0.02em] leading-[1.02]',
     textColor: '#ffffff',
     skyGradient: 'linear-gradient(180deg, #065f46 0%, rgba(6, 95, 70, 0.85) 26%, rgba(6, 95, 70, 0) 54%)',
     textShadow: '0 2px 10px rgba(6, 78, 59, 0.35)',
-    variant: 'valley',
+    variant: 'coastal',
   },
 }
 
@@ -297,6 +297,13 @@ function DestinationWordmark({
             opacity="0.72"
           />
         )}
+        {theme.variant === 'royal' && (
+          <g opacity="0.82" fill={theme.textColor}>
+            <circle cx="90" cy="8" r="1.6" />
+            <polygon points="100,3 103.5,8 100,12 96.5,8" />
+            <circle cx="110" cy="8" r="1.6" />
+          </g>
+        )}
         {theme.variant === 'heritage' && (
           <g opacity="0.72" stroke={theme.textColor} fill="none">
             <line x1="62" y1="8" x2="92" y2="8" strokeWidth="1.2" strokeLinecap="round" />
@@ -307,25 +314,25 @@ function DestinationWordmark({
 
         <text
           x="100"
-          y={theme.variant === 'valley' ? '40' : '44'}
+          y={theme.variant === 'valley' || theme.variant === 'royal' ? '40' : '44'}
           textAnchor="middle"
           fill={theme.textColor}
           filter={theme.textShadow ? `url(#${filterId})` : undefined}
           style={{
             fontFamily: theme.fontFamily,
             fontSize:
-              theme.variant === 'alpine'
-                ? '36px'
-                : theme.variant === 'valley'
+              theme.variant === 'coastal'
+                ? '40px'
+                : theme.variant === 'alpine' || theme.variant === 'valley' || theme.variant === 'royal'
                   ? '36px'
                   : '30px',
-            fontWeight: theme.variant === 'valley' ? 400 : 700,
+            fontWeight: theme.variant === 'valley' || theme.variant === 'royal' ? 400 : 700,
             letterSpacing:
               theme.variant === 'alpine'
                 ? '0.04em'
                 : theme.variant === 'heritage'
                   ? '0.06em'
-                  : '0.01em',
+                  : '0.015em',
           }}
         >
           {displayLabel}
@@ -343,7 +350,18 @@ function DestinationWordmark({
             filter={theme.textShadow ? `url(#${filterId})` : undefined}
           />
         )}
-        {theme.variant === 'alpine' && (
+        {theme.variant === 'coastal' && (
+          <path
+            d="M62 52 Q 81 47, 100 52 T 138 52"
+            fill="none"
+            stroke={theme.textColor}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            opacity="0.78"
+            filter={theme.textShadow ? `url(#${filterId})` : undefined}
+          />
+        )}
+        {(theme.variant === 'alpine' || theme.variant === 'royal') && (
           <line
             x1="68"
             y1="52"
