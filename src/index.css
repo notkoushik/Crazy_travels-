@@ -983,12 +983,16 @@
   display: flex;
   gap: 18px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   scrollbar-width: none;
+}
+@media (max-width: 639px) {
+  .social-edge-arrow {
+    display: none;
+  }
 }
 .social-track::-webkit-scrollbar { display: none; }
 .social-card { position: relative; flex: 0 0 240px; height: 390px; overflow: hidden; border-radius: 18px; color: white; scroll-snap-align: start; }
