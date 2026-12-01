@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import crypto from 'crypto'
+import fs from 'fs'
 import { fileURLToPath } from 'url'
 import { registerCatalogMedia } from './catalog_media.js'
 import { registerReelMedia } from './reel_media.js'
@@ -243,8 +244,151 @@ function normalizeCustomizationOptions(options) {
     }))
 }
 
+let kashmirKeralaSeedReady
+const ensureKashmirKeralaCatalog = () => {
+  kashmirKeralaSeedReady ??= (async () => {
+    await ensureDestinationsSchema()
+    await ensurePackagesSchema()
+    const checkRes = await pool.query(
+      "SELECT COUNT(*)::int AS cnt FROM destinations WHERE slug IN ('kashmir', 'kerala')"
+    )
+    if ((checkRes.rows[0]?.cnt ?? 0) >= 2) return
+
+    const seedPath = fileURLToPath(new URL('./data/kashmir_kerala_seed.json', import.meta.url))
+    if (!fs.existsSync(seedPath)) return
+    const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'))
+
+    const client = await pool.connect()
+    try {
+      await client.query('BEGIN')
+      for (const d of seed.destinations || []) {
+        await client.query(
+          `INSERT INTO destinations (
+            slug, city, country, state, region, price, price_num, image, season, duration, tagline, description,
+            highlights, gallery, best_time_to_visit, ideal_for, is_trending, adventure_enabled, customization_options, display_order,
+            nearest_airport, nearest_railway, recommended_stay_days, peak_season, avg_temp,
+            permit_required, clothing_advice, cultural_notes, must_try_food, key_attractions, network_coverage
+          )
+          VALUES (
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
+            $13, $14, $15, $16, $17, $18, $19, $20,
+            $21, $22, $23, $24, $25,
+            $26, $27, $28, $29, $30, $31
+          )
+          ON CONFLICT (slug) DO NOTHING`,
+          [
+            d.slug,
+            d.city,
+            d.country,
+            d.state,
+            d.region || '',
+            d.price,
+            d.priceNum,
+            d.image,
+            d.season,
+            d.duration,
+            d.tagline,
+            d.description,
+            JSON.stringify(d.highlights || []),
+            JSON.stringify(d.gallery || []),
+            d.bestTimeToVisit,
+            d.idealFor,
+            Boolean(d.isTrending),
+            Boolean(d.adventureEnabled),
+            JSON.stringify(d.customizationOptions || []),
+            d.displayOrder ?? 10,
+            d.nearestAirport || '',
+            d.nearestRailway || '',
+            d.recommendedStayDays || '',
+            d.peakSeason || '',
+            d.avgTemp || '',
+            Boolean(d.permitRequired),
+            d.clothingAdvice || '',
+            d.culturalNotes || '',
+            JSON.stringify(d.mustTryFood || []),
+            JSON.stringify(d.keyAttractions || []),
+            d.networkCoverage || '',
+          ]
+        )
+      }
+
+      for (const p of seed.packages || []) {
+        await client.query(
+          `INSERT INTO packages (
+            id, slug, title, place, state, duration, days_count, nights_count,
+            category, traveller_group, destination_slug, route_summary, summary, brochure_pdf_url,
+            pricing_tiers, things_to_carry, cancellation_policy,
+            price, price_num, original_price, discount,
+            rating, review_count, image, gallery, overview,
+            highlights, inclusions, exclusions, itinerary, theme, featured,
+            home_spotlight_order, contact_name, contact_phone
+          )
+          VALUES (
+            $1, $2, $3, $4, $5, $6, $7, $8,
+            $9, $10, $11, $12, $13, $14,
+            $15, $16, $17,
+            $18, $19, $20, $21,
+            $22, $23, $24, $25, $26,
+            $27, $28, $29, $30, $31, $32,
+            $33, $34, $35
+          )
+          ON CONFLICT (id) DO NOTHING`,
+          [
+            p.id,
+            p.slug,
+            p.title,
+            p.place,
+            p.state,
+            p.duration,
+            p.daysCount,
+            p.nightsCount,
+            p.category,
+            p.travellerGroup,
+            p.destinationSlug,
+            p.routeSummary,
+            p.summary,
+            p.brochurePdfUrl,
+            JSON.stringify(p.pricingTiers || null),
+            JSON.stringify(p.thingsToCarry || []),
+            JSON.stringify(p.cancellationPolicy || []),
+            p.price,
+            p.priceNum,
+            p.originalPrice,
+            p.discount,
+            p.rating,
+            p.reviewCount,
+            p.image,
+            JSON.stringify(p.gallery || []),
+            p.overview,
+            JSON.stringify(p.highlights || []),
+            JSON.stringify(p.inclusions || []),
+            JSON.stringify(p.exclusions || []),
+            JSON.stringify(p.itinerary || []),
+            p.theme,
+            Boolean(p.featured),
+            p.homeSpotlightOrder ?? 0,
+            p.contactName || null,
+            p.contactPhone || null,
+          ]
+        )
+      }
+      await client.query('COMMIT')
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {})
+      throw err
+    } finally {
+      client.release()
+    }
+  })().catch((error) => {
+    kashmirKeralaSeedReady = undefined
+    throw error
+  })
+  return kashmirKeralaSeedReady
+}
+
 async function fetchPublicDestinations() {
   await ensureDestinationsSchema().catch(() => {})
+  await ensureKashmirKeralaCatalog().catch(() => {})
   const { rows } = await pool.query(
     'SELECT * FROM destinations ORDER BY display_order ASC, city ASC'
   )
@@ -435,6 +579,7 @@ const ensurePackagesSchema = () => {
 
 async function fetchPublicPackages() {
   await ensurePackagesSchema().catch(() => {})
+  await ensureKashmirKeralaCatalog().catch(() => {})
   const { rows } = await pool.query('SELECT * FROM packages ORDER BY created_at DESC')
   return rows.map((r) => ({
     id: r.id,

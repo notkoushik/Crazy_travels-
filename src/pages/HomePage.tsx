@@ -209,6 +209,24 @@ const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
     textColor: '#115e38',
     variant: 'heritage',
   },
+  kashmir: {
+    capsuleImage: '/catalog-photos/dal-lake.jpg',
+    fontFamily: "'Cinzel', serif",
+    titleClass: 'text-[34px] font-bold tracking-[0.06em] leading-[1.04]',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, #0c4a6e 0%, rgba(12, 74, 110, 0.85) 26%, rgba(12, 74, 110, 0) 54%)',
+    textShadow: '0 2px 10px rgba(7, 39, 77, 0.35)',
+    variant: 'alpine',
+  },
+  kerala: {
+    capsuleImage: '/catalog-photos/kerala-houseboat.jpg',
+    fontFamily: "'Pacifico', cursive",
+    titleClass: 'text-[38px] font-normal leading-[1.06]',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, #065f46 0%, rgba(6, 95, 70, 0.85) 26%, rgba(6, 95, 70, 0) 54%)',
+    textShadow: '0 2px 10px rgba(6, 78, 59, 0.35)',
+    variant: 'valley',
+  },
 }
 
 const FALLBACK_DESTINATION_THEMES: readonly DestinationCardTheme[] = [

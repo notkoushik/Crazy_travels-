@@ -16,6 +16,8 @@ const DESTINATION_MATCH_TOKENS: Record<string, string[]> = {
   manali: ['manali', 'kullu', 'solang', 'atal tunnel'],
   kasol: ['kasol', 'parvati', 'manikaran'],
   shimla: ['shimla', 'kufri'],
+  kashmir: ['kashmir', 'srinagar', 'gulmarg', 'pahalgam', 'sonmarg', 'dal lake'],
+  kerala: ['kerala', 'munnar', 'alleppey', 'thekkady', 'cochin', 'varkala', 'trivandrum', 'jatayu'],
 }
 
 function normalizeDestSlug(slug?: string): string {
