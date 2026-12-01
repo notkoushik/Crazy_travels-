@@ -1,8 +1,8 @@
 import express from 'express'
 import cors from 'cors'
 import crypto from 'crypto'
-import fs from 'fs'
 import { fileURLToPath } from 'url'
+import kashmirKeralaSeed from './data/kashmir_kerala_seed.js'
 import { registerCatalogMedia } from './catalog_media.js'
 import { registerReelMedia } from './reel_media.js'
 import { fetchStorefrontConfig, registerStorefrontRoutes } from './storefront_routes.js'
@@ -254,9 +254,8 @@ const ensureKashmirKeralaCatalog = () => {
     )
     if ((checkRes.rows[0]?.cnt ?? 0) >= 2) return
 
-    const seedPath = fileURLToPath(new URL('./data/kashmir_kerala_seed.json', import.meta.url))
-    if (!fs.existsSync(seedPath)) return
-    const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'))
+    const seed = kashmirKeralaSeed
+    if (!seed) return
 
     const client = await pool.connect()
     try {
@@ -388,7 +387,7 @@ const ensureKashmirKeralaCatalog = () => {
 
 async function fetchPublicDestinations() {
   await ensureDestinationsSchema().catch(() => {})
-  await ensureKashmirKeralaCatalog().catch(() => {})
+  await ensureKashmirKeralaCatalog().catch((err) => console.error('Kashmir/Kerala seed failed:', err.message))
   const { rows } = await pool.query(
     'SELECT * FROM destinations ORDER BY display_order ASC, city ASC'
   )
@@ -579,7 +578,7 @@ const ensurePackagesSchema = () => {
 
 async function fetchPublicPackages() {
   await ensurePackagesSchema().catch(() => {})
-  await ensureKashmirKeralaCatalog().catch(() => {})
+  await ensureKashmirKeralaCatalog().catch((err) => console.error('Kashmir/Kerala seed failed:', err.message))
   const { rows } = await pool.query('SELECT * FROM packages ORDER BY created_at DESC')
   return rows.map((r) => ({
     id: r.id,
