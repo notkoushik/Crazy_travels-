@@ -7,6 +7,7 @@ import { CustomizationGroupCard, type CustomizationGroupCardData } from '../comp
 import { heroVideoConfig } from '../data/destinationVideos'
 import { Currency, DestinationItem, InstagramReelItem, PackageCategory, PackageItem, RouteName, TravelSearch } from '../types/travel'
 import { Icon } from '../components/Icon'
+import { LazyReelVideo } from '../components/LazyReelVideo'
 import { CrazyToursLogo } from '../components/CrazyToursLogo'
 import { getPackageLowestPrice } from '../components/PackageCategoryCards'
 import { today } from '../components/TravelDatePicker'
@@ -76,64 +77,37 @@ function HomePackageCard({ trip, currency, navigate, onViewAll }: {
 function ReelVideoCard({
   reel,
   index,
+  isActive,
+  onActivate,
   onOpen,
 }: {
   reel: InstagramReelItem
   index: number
+  isActive: boolean
+  onActivate: () => void
   onOpen: (reel: InstagramReelItem, index: number) => void
 }) {
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const cardRef = useRef<HTMLElement | null>(null)
   const [isCardMuted, setIsCardMuted] = useState(true)
 
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            video.play().catch(() => {})
-          } else {
-            video.pause()
-          }
-        })
-      },
-      { threshold: 0.15 }
-    )
-
-    if (cardRef.current) {
-      observer.observe(cardRef.current)
-    }
-
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
-
   const toggleSound = () => {
-    if (!videoRef.current) return
-    const nextMuted = !isCardMuted
-    videoRef.current.muted = nextMuted
-    setIsCardMuted(nextMuted)
+    onActivate()
+    setIsCardMuted((prev) => !prev)
   }
 
   return (
     <article
-      ref={cardRef}
-      className="social-card relative cursor-pointer group rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 border border-white/10 select-none shrink-0"
+      data-social-reel-index={index}
+      onMouseEnter={onActivate}
+      onFocus={onActivate}
+      className="social-card relative cursor-pointer group rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-shadow duration-300 border border-white/10 select-none shrink-0"
     >
-      <video
-        ref={videoRef}
-        src={reel.videoUrl}
-        poster={reel.posterUrl}
-        playsInline
-        autoPlay
+      <LazyReelVideo
+        videoUrl={reel.videoUrl}
+        posterUrl={reel.posterUrl}
+        alt={`${reel.customerName} — ${reel.place}`}
+        active={isActive}
         muted={isCardMuted}
-        loop
-        preload="metadata"
-        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+        className="w-full h-full object-cover"
       />
 
       {/* Dark gradient overlay for readability */}
@@ -568,6 +542,8 @@ export function HomePage({
   const destinationTrack = useRef<HTMLDivElement>(null)
   const socialTrackRef = useRef<HTMLDivElement>(null)
   const [reelNavigation, setReelNavigation] = useState({ previous: false, next: false })
+  const [isSocialVisible, setIsSocialVisible] = useState(false)
+  const [activeSocialReelIndex, setActiveSocialReelIndex] = useState(0)
 
   const scrollSocial = (direction: -1 | 1) => {
     const track = socialTrackRef.current
@@ -595,8 +571,40 @@ export function HomePage({
     observer.observe(track)
     track.addEventListener('scroll', update, { passive: true })
     update()
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        setIsSocialVisible(entries.some((entry) => entry.isIntersecting))
+      },
+      { threshold: 0.15 }
+    )
+    visibilityObserver.observe(track)
+
+    const itemObserver = new IntersectionObserver(
+      (entries) => {
+        let bestIdx = -1
+        let bestRatio = 0.55
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= bestRatio) {
+            const idx = Number((entry.target as HTMLElement).dataset.socialReelIndex)
+            if (Number.isFinite(idx)) {
+              bestRatio = entry.intersectionRatio
+              bestIdx = idx
+            }
+          }
+        }
+        if (bestIdx >= 0) {
+          setActiveSocialReelIndex(bestIdx)
+        }
+      },
+      { root: track, threshold: [0.55, 0.75, 0.95] }
+    )
+    track.querySelectorAll<HTMLElement>('[data-social-reel-index]').forEach((el) => itemObserver.observe(el))
+
     return () => {
       observer.disconnect()
+      visibilityObserver.disconnect()
+      itemObserver.disconnect()
       track.removeEventListener('scroll', update)
     }
   }, [store.reels.length])
@@ -1004,6 +1012,8 @@ export function HomePage({
                     key={reel.id || index}
                     reel={reel}
                     index={index}
+                    isActive={isSocialVisible && activeSocialReelIndex === index}
+                    onActivate={() => setActiveSocialReelIndex(index)}
                     onOpen={(r, idx) => onOpenStory(r, idx)}
                   />
                 ))}

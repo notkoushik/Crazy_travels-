@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { CatalogPhoto } from './CatalogPhoto'
 import { Icon } from './Icon'
+import { LazyReelVideo } from './LazyReelVideo'
 import { formatPrice } from '../data/travelData'
 import type {
   Currency,
@@ -675,28 +676,32 @@ export function PackageCategoryCards({
 function CategoryReelTile({
   reel,
   index,
+  isActive,
+  onActivate,
   onOpen,
 }: {
   reel: InstagramReelItem
   index: number
+  isActive: boolean
+  onActivate: () => void
   onOpen: () => void
 }) {
-  const videoRef = useRef<HTMLVideoElement | null>(null)
   const [isMuted, setIsMuted] = useState(true)
 
   const toggleSound = (e: React.MouseEvent) => {
     e.stopPropagation()
-    if (!videoRef.current) return
-    const nextMuted = !isMuted
-    videoRef.current.muted = nextMuted
-    setIsMuted(nextMuted)
+    onActivate()
+    setIsMuted((prev) => !prev)
   }
 
   return (
     <article
       role="button"
       tabIndex={0}
+      data-reel-index={index}
       onClick={onOpen}
+      onMouseEnter={onActivate}
+      onFocus={onActivate}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
@@ -704,30 +709,21 @@ function CategoryReelTile({
         }
       }}
       aria-label={`Play traveler video review by ${reel.customerName}`}
-      className="group relative w-[240px] sm:w-[260px] aspect-[9/14] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#e6dfd3] bg-[#072f2b] shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+      className="group relative w-[240px] sm:w-[260px] aspect-[9/14] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#e6dfd3] bg-[#07274d] shadow-md transition-shadow duration-300 hover:shadow-xl"
     >
-      <video
-        ref={videoRef}
-        src={reel.videoUrl}
-        poster={reel.posterUrl}
-        playsInline
+      <LazyReelVideo
+        videoUrl={reel.videoUrl}
+        posterUrl={reel.posterUrl}
+        alt={`${reel.customerName} — ${reel.place}`}
+        active={isActive}
         muted={isMuted}
-        loop
-        preload="metadata"
-        onMouseEnter={() => videoRef.current?.play().catch(() => {})}
-        onMouseLeave={() => {
-          if (videoRef.current) {
-            videoRef.current.pause()
-            videoRef.current.currentTime = 0
-          }
-        }}
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        className="w-full h-full object-cover"
       />
 
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/40 pointer-events-none" />
 
       <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 z-10">
-        <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-bold text-[#ffd0c7] backdrop-blur-md border border-white/15">
+        <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#ffd0c7] border border-white/15">
           <Icon name="instagram" size={11} className="text-[#ef4934]" />
           <span>{reel.category || `Review #${index + 1}`}</span>
         </span>
@@ -735,17 +731,17 @@ function CategoryReelTile({
           type="button"
           onClick={toggleSound}
           aria-label={isMuted ? 'Unmute video preview' : 'Mute video preview'}
-          className="grid size-7 place-items-center rounded-full bg-black/60 text-white backdrop-blur-md border border-white/20 hover:bg-black/85"
+          className="grid size-7 place-items-center rounded-full bg-black/65 text-white border border-white/20 hover:bg-black/85"
         >
           <Icon name={isMuted ? 'volumeX' : 'volume'} size={13} />
         </button>
       </div>
 
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid size-12 place-items-center rounded-full bg-white/90 text-[#072f2b] shadow-xl transition-transform duration-300 group-hover:scale-110">
-        <Icon name="play" size={17} className="translate-x-0.5 fill-[#072f2b]" />
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid size-12 place-items-center rounded-full bg-white/90 text-[#07274d] shadow-xl transition-transform duration-300 group-hover:scale-110 pointer-events-none">
+        <Icon name="play" size={17} className="translate-x-0.5 fill-[#07274d]" />
       </div>
 
-      <div className="absolute bottom-3 inset-x-3 z-10 text-white space-y-1">
+      <div className="absolute bottom-3 inset-x-3 z-10 text-white space-y-1 pointer-events-none">
         <div className="flex items-center justify-between gap-2">
           <strong className="text-xs font-bold line-clamp-1">{reel.customerName}</strong>
           <span className="text-[10px] font-mono text-amber-300 shrink-0">{reel.duration}</span>
@@ -773,14 +769,98 @@ export function CategoryVideoReviews({
   subtitle,
 }: CategoryVideoReviewsProps) {
   const matchingReels = reels.filter((reel) => reel.category === category)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const trackRef = useRef<HTMLDivElement | null>(null)
+  const [isSectionVisible, setIsSectionVisible] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [navState, setNavState] = useState({ previous: false, next: false })
+
+  useEffect(() => {
+    setActiveIndex(0)
+    if (trackRef.current) {
+      trackRef.current.scrollTo({ left: 0, behavior: 'auto' })
+    }
+  }, [category])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsSectionVisible(entries.some((entry) => entry.isIntersecting))
+      },
+      { threshold: 0.15 }
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track || matchingReels.length === 0) {
+      setNavState({ previous: false, next: false })
+      return
+    }
+
+    const updateNav = () => {
+      const maxScroll = track.scrollWidth - track.clientWidth
+      setNavState({
+        previous: track.scrollLeft > 8,
+        next: maxScroll > 8 && track.scrollLeft < maxScroll - 8,
+      })
+    }
+
+    updateNav()
+    track.addEventListener('scroll', updateNav, { passive: true })
+    window.addEventListener('resize', updateNav)
+
+    // Activate only the single most-centered reel card in the horizontal track
+    const itemObserver = new IntersectionObserver(
+      (entries) => {
+        let bestIdx = -1
+        let bestRatio = 0.55
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= bestRatio) {
+            const idx = Number((entry.target as HTMLElement).dataset.reelIndex)
+            if (Number.isFinite(idx)) {
+              bestRatio = entry.intersectionRatio
+              bestIdx = idx
+            }
+          }
+        }
+        if (bestIdx >= 0) {
+          setActiveIndex(bestIdx)
+        }
+      },
+      { root: track, threshold: [0.55, 0.75, 0.95] }
+    )
+
+    const cards = track.querySelectorAll<HTMLElement>('[data-reel-index]')
+    cards.forEach((card) => itemObserver.observe(card))
+
+    return () => {
+      track.removeEventListener('scroll', updateNav)
+      window.removeEventListener('resize', updateNav)
+      itemObserver.disconnect()
+    }
+  }, [matchingReels.length, category])
+
+  const scrollTrack = (direction: number) => {
+    const track = trackRef.current
+    if (!track) return
+    const step = Math.max(260, Math.round(track.clientWidth * 0.75))
+    track.scrollBy({ left: direction * step, behavior: 'smooth' })
+  }
 
   return (
     <section
+      ref={sectionRef}
       id="category-video-reviews"
       className="shell mb-16 scroll-mt-28"
       aria-labelledby="category-reels-heading"
     >
-      <div className="rounded-[28px] border border-[#e6dfd3] bg-white p-6 sm:p-8 shadow-[0_14px_38px_rgba(7,47,43,0.06)]">
+      <div className="rounded-[28px] border border-[#e6dfd3] bg-white p-6 sm:p-8 shadow-[0_14px_38px_rgba(7,39,77,0.06)]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#efe9de]">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef4934]/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#c25132]">
@@ -789,7 +869,7 @@ export function CategoryVideoReviews({
             </span>
             <h2
               id="category-reels-heading"
-              className="mt-2 font-serif text-2xl sm:text-3xl font-normal text-[#072f2b]"
+              className="mt-2 font-serif text-2xl sm:text-3xl font-normal text-[#07274d]"
             >
               Traveler Video Reviews · {category}
             </h2>
@@ -802,7 +882,7 @@ export function CategoryVideoReviews({
             href="https://www.instagram.com/crazytourstravels/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full bg-[#072f2b] px-4 py-2 text-xs font-bold text-white hover:bg-[#ef4934] transition-colors"
+            className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full bg-[#0e4d92] px-4 py-2 text-xs font-bold text-white hover:bg-[#07274d] transition-colors"
           >
             <Icon name="instagram" size={14} />
             <span>@crazytourstravels</span>
@@ -810,16 +890,40 @@ export function CategoryVideoReviews({
         </div>
 
         {matchingReels.length > 0 ? (
-          <div className="mt-6 flex gap-5 overflow-x-auto pb-2 snap-x">
-            {matchingReels.map((reel, idx) => (
-              <div key={reel.id || idx} className="snap-start">
-                <CategoryReelTile
-                  reel={reel}
-                  index={idx}
-                  onOpen={() => onOpenReel(reel, idx, matchingReels)}
-                />
-              </div>
-            ))}
+          <div className="social-track-wrap mt-6">
+            {navState.previous && (
+              <button
+                type="button"
+                onClick={() => scrollTrack(-1)}
+                className="social-edge-arrow social-edge-arrow-left hidden sm:grid"
+                aria-label="Previous video review"
+              >
+                <Icon name="chevron" size={20} className="rotate-180" />
+              </button>
+            )}
+            <div ref={trackRef} className="social-track pb-2">
+              {matchingReels.map((reel, idx) => (
+                <div key={reel.id || idx} className="snap-start shrink-0">
+                  <CategoryReelTile
+                    reel={reel}
+                    index={idx}
+                    isActive={isSectionVisible && activeIndex === idx}
+                    onActivate={() => setActiveIndex(idx)}
+                    onOpen={() => onOpenReel(reel, idx, matchingReels)}
+                  />
+                </div>
+              ))}
+            </div>
+            {navState.next && (
+              <button
+                type="button"
+                onClick={() => scrollTrack(1)}
+                className="social-edge-arrow social-edge-arrow-right hidden sm:grid"
+                aria-label="Next video review"
+              >
+                <Icon name="chevron" size={20} />
+              </button>
+            )}
           </div>
         ) : (
           <div className="mt-6 rounded-2xl border border-dashed border-[#ddd5c7] bg-[#fbfaf7] p-6 text-center text-xs text-[#51645d]">

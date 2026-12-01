@@ -114,6 +114,13 @@ export function StoryViewerModal({
         }
       })
     }
+    return () => {
+      if (videoRef.current) {
+        videoRef.current.pause()
+        videoRef.current.removeAttribute('src')
+        videoRef.current.load()
+      }
+    }
   }, [internalIndex, videoSrc])
 
   // Keyboard navigation
