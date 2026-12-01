@@ -550,7 +550,6 @@ export function HomePage({
     trackRef: socialTrackRef,
     enabled: isSocialVisible,
     itemCount: displayReels.length,
-    intervalMs: 3400,
   })
 
   const scrollSocial = (direction: -1 | 1) => {
@@ -584,7 +583,7 @@ export function HomePage({
       (entries) => {
         setIsSocialVisible(entries.some((entry) => entry.isIntersecting))
       },
-      { threshold: 0.15 }
+      { threshold: 0.01 }
     )
     visibilityObserver.observe(track)
 

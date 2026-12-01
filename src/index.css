@@ -983,7 +983,6 @@
   display: flex;
   gap: 18px;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;

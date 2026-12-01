@@ -4,18 +4,18 @@ interface AutoHorizontalScrollOptions {
   trackRef: React.RefObject<HTMLDivElement | null>
   enabled: boolean
   itemCount: number
-  intervalMs?: number
+  speedPxPerSec?: number
 }
 
 /**
- * Smoothly auto-scrolls a horizontal carousel one card at a time when visible,
- * pausing automatically on touch, hover, or reduced-motion preference.
+ * Smoothly auto-scrolls a horizontal carousel from right to left using
+ * requestAnimationFrame when visible, pausing on touch, hover, or reduced-motion.
  */
 export function useAutoHorizontalScroll({
   trackRef,
   enabled,
   itemCount,
-  intervalMs = 3400,
+  speedPxPerSec = 42,
 }: AutoHorizontalScrollOptions) {
   const isPausedRef = useRef(false)
   const resumeTimerRef = useRef<number | null>(null)
@@ -39,45 +39,58 @@ export function useAutoHorizontalScroll({
       }
       resumeTimerRef.current = window.setTimeout(() => {
         isPausedRef.current = false
-      }, 2200)
+      }, 1500)
     }
 
     track.addEventListener('pointerenter', pause)
     track.addEventListener('pointerleave', scheduleResume)
+    track.addEventListener('pointerdown', pause, { passive: true })
+    track.addEventListener('pointerup', scheduleResume, { passive: true })
     track.addEventListener('touchstart', pause, { passive: true })
     track.addEventListener('touchend', scheduleResume, { passive: true })
     track.addEventListener('touchcancel', scheduleResume, { passive: true })
 
-    const timer = window.setInterval(() => {
-      if (isPausedRef.current) return
-      const maxScroll = track.scrollWidth - track.clientWidth
-      if (maxScroll <= 8) return
+    let rafId = 0
+    let lastTime = performance.now()
+    let carry = 0
 
-      if (track.scrollLeft >= maxScroll - 8) {
-        track.scrollTo({ left: 0, behavior: 'smooth' })
-        return
+    const tick = (now: number) => {
+      const dt = Math.min(0.08, Math.max(0, (now - lastTime) / 1000))
+      lastTime = now
+
+      if (!isPausedRef.current) {
+        const maxScroll = track.scrollWidth - track.clientWidth
+        if (maxScroll > 8) {
+          carry += speedPxPerSec * dt
+          if (carry >= 1) {
+            const wholePx = Math.floor(carry)
+            carry -= wholePx
+            if (track.scrollLeft + wholePx >= maxScroll - 2) {
+              track.scrollLeft = 0
+            } else {
+              track.scrollLeft += wholePx
+            }
+          }
+        }
       }
 
-      const first = track.children[0] as HTMLElement | undefined
-      const second = track.children[1] as HTMLElement | undefined
-      const step =
-        first && second
-          ? second.getBoundingClientRect().left - first.getBoundingClientRect().left
-          : 260
+      rafId = window.requestAnimationFrame(tick)
+    }
 
-      track.scrollBy({ left: Math.max(200, step), behavior: 'smooth' })
-    }, intervalMs)
+    rafId = window.requestAnimationFrame(tick)
 
     return () => {
-      window.clearInterval(timer)
+      window.cancelAnimationFrame(rafId)
       if (resumeTimerRef.current !== null) {
         window.clearTimeout(resumeTimerRef.current)
       }
       track.removeEventListener('pointerenter', pause)
       track.removeEventListener('pointerleave', scheduleResume)
+      track.removeEventListener('pointerdown', pause)
+      track.removeEventListener('pointerup', scheduleResume)
       track.removeEventListener('touchstart', pause)
       track.removeEventListener('touchend', scheduleResume)
       track.removeEventListener('touchcancel', scheduleResume)
     }
-  }, [trackRef, enabled, itemCount, intervalMs])
+  }, [trackRef, enabled, itemCount, speedPxPerSec])
 }

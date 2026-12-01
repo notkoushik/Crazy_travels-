@@ -780,7 +780,6 @@ export function CategoryVideoReviews({
     trackRef,
     enabled: isSectionVisible,
     itemCount: matchingReels.length,
-    intervalMs: 3400,
   })
 
   useEffect(() => {
@@ -798,7 +797,7 @@ export function CategoryVideoReviews({
       (entries) => {
         setIsSectionVisible(entries.some((entry) => entry.isIntersecting))
       },
-      { threshold: 0.15 }
+      { threshold: 0.01 }
     )
     observer.observe(section)
     return () => observer.disconnect()
