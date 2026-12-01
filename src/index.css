@@ -75,11 +75,11 @@
   --travel-heading-font: 'Manrope', 'Source Sans 3', system-ui, sans-serif;
   --travel-interface-font: 'Source Sans 3', 'Inter', system-ui, sans-serif;
   --admin-heading-font: 'Manrope', 'Inter', system-ui, sans-serif;
-  --ink: #173631;
-  --forest: #0b4941;
-  --forest-dark: #072f2b;
+  --ink: #12263f;
+  --forest: #0e4d92;
+  --forest-dark: #07274d;
   --travel-blue: #0e4d92;
-  --travel-blue-dark: #082f5c;
+  --travel-blue-dark: #07274d;
   --travel-sky: #eaf2fb;
   --coral: #bd3b2b;
   --sand: #f3e9d8;
@@ -2036,10 +2036,10 @@ footer { padding-top: 115px; background: var(--forest-dark); color: #c5d6d2; }
   background: #fff7f5;
 }
 .dest-duration-chip.is-active {
-  border-color: #072f2b;
-  background: #072f2b;
+  border-color: var(--travel-blue-dark);
+  background: var(--travel-blue-dark);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(7, 47, 43, 0.16);
+  box-shadow: 0 4px 12px rgba(7, 39, 77, 0.18);
 }
 
 .pkg-mosaic-grid {
@@ -2066,7 +2066,7 @@ footer { padding-top: 115px; background: var(--forest-dark); color: #c5d6d2; }
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid #e6dfd3;
-  background: #072f2b;
+  background: var(--travel-blue-dark);
   padding: 0;
   width: 100%;
   height: 100%;

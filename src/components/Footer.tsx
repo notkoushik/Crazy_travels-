@@ -9,14 +9,14 @@ interface FooterProps {
 
 export function Footer({ navigate }: FooterProps) {
   return (
-    <footer className="site-footer bg-[#072f2b] text-[#dce9e6] pt-16 pb-12 border-t border-[#0b4941]">
+    <footer className="site-footer bg-[#07274d] text-[#dbe8f7] pt-16 pb-12 border-t border-[#0e4d92]">
       <div className="shell">
-        <div className="bg-[#0b4941]/60 rounded-3xl p-8 mb-16 border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="bg-[#0e4d92]/45 rounded-3xl p-8 mb-16 border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-xl text-center lg:text-left">
             <h3 className="footer-newsletter-title text-white mb-2">
               Plan your trip with a travel specialist
             </h3>
-            <p className="text-sm leading-relaxed text-[#c3d7d1]">
+            <p className="text-sm leading-relaxed text-[#c9dcf2]">
               Request a callback for help choosing an itinerary, stay, or departure date.
             </p>
           </div>
