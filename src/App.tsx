@@ -154,8 +154,8 @@ export default function App() {
   const packageId = route.startsWith('package/') ? route.slice(8) : undefined
   const rawDestinationId = route.startsWith('destination/') ? route.slice(12) : undefined
   const destinationId = rawDestinationId === 'himachal' ? 'manali' : rawDestinationId
-  const routePackage = catalogPackages.find(({ id }) => id === packageId)
-  const routeDestination = catalogDestinations.find(({ slug }) => slug === destinationId)
+  const routePackage = catalogPackages.find((pkg) => pkg?.id === packageId)
+  const routeDestination = catalogDestinations.find((dest) => dest?.slug === destinationId)
   const activeDetailKey = routePackage
     ? `package:${routePackage.id}`
     : routeDestination

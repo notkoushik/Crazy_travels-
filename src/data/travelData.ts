@@ -329,7 +329,7 @@ export const nationalDestinations: DestinationItem[] = [
       { name: 'Pandoh Dam & Ropeway Point', type: 'Scenic En-route' },
     ],
     networkCoverage: 'Full 4G/5G coverage throughout Shimla, Kufri & highway corridor',
-  },,
+  },
   {
     "slug": "kashmir",
     "city": "Kashmir",
@@ -3047,7 +3047,7 @@ export const allPackages: PackageItem[] = [
   exclusions: HIMACHAL_EXCLUSIONS,
   thingsToCarry: HIMACHAL_THINGS_TO_CARRY,
   cancellationPolicy: HIMACHAL_CANCELLATION_POLICY,
-},,
+},
 {
   "id": "kashmir-couple-4d3n",
   "slug": "kashmir-couple-4d3n",
