@@ -8,6 +8,7 @@ import { heroVideoConfig } from '../data/destinationVideos'
 import { Currency, DestinationItem, InstagramReelItem, PackageCategory, PackageItem, RouteName, TravelSearch } from '../types/travel'
 import { Icon } from '../components/Icon'
 import { LazyReelVideo } from '../components/LazyReelVideo'
+import { useAutoHorizontalScroll } from '../hooks/useAutoHorizontalScroll'
 import { CrazyToursLogo } from '../components/CrazyToursLogo'
 import { getPackageLowestPrice } from '../components/PackageCategoryCards'
 import { today } from '../components/TravelDatePicker'
@@ -544,6 +545,13 @@ export function HomePage({
   const [reelNavigation, setReelNavigation] = useState({ previous: false, next: false })
   const [isSocialVisible, setIsSocialVisible] = useState(false)
   const [activeSocialReelIndex, setActiveSocialReelIndex] = useState(0)
+
+  useAutoHorizontalScroll({
+    trackRef: socialTrackRef,
+    enabled: isSocialVisible,
+    itemCount: displayReels.length,
+    intervalMs: 3400,
+  })
 
   const scrollSocial = (direction: -1 | 1) => {
     const track = socialTrackRef.current

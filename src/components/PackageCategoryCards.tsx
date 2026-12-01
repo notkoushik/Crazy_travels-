@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { CatalogPhoto } from './CatalogPhoto'
 import { Icon } from './Icon'
 import { LazyReelVideo } from './LazyReelVideo'
+import { useAutoHorizontalScroll } from '../hooks/useAutoHorizontalScroll'
 import { formatPrice } from '../data/travelData'
 import type {
   Currency,
@@ -774,6 +775,13 @@ export function CategoryVideoReviews({
   const [isSectionVisible, setIsSectionVisible] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [navState, setNavState] = useState({ previous: false, next: false })
+
+  useAutoHorizontalScroll({
+    trackRef,
+    enabled: isSectionVisible,
+    itemCount: matchingReels.length,
+    intervalMs: 3400,
+  })
 
   useEffect(() => {
     setActiveIndex(0)
