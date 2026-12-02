@@ -398,7 +398,7 @@ const ensureDestinationPhotosUpgraded = () => {
          SET image = $2, gallery = $3::jsonb
          WHERE slug = $1
            AND image NOT LIKE '/api/media/%'
-           AND image NOT LIKE '/catalog-photos/High_quality/%'`,
+           AND (image NOT LIKE '/catalog-photos/High_quality/%' OR (slug = 'manali' AND image = '/catalog-photos/High_quality/Manali/1.avif'))`,
         [slug, image, JSON.stringify(gallery)]
       )
     }

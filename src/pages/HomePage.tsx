@@ -189,10 +189,11 @@ interface DestinationCardTheme {
 
 const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
   manali: {
-    capsuleImage: '/catalog-photos/destinations/manali-capsule.jpg',
+    capsuleImage: '/catalog-photos/High_quality/Manali/3.avif',
     fontFamily: "'Oswald', sans-serif",
     titleClass: 'text-[38px] font-bold uppercase tracking-[0.04em] leading-none',
     textColor: '#103c78',
+    skyGradient: 'linear-gradient(180deg, rgba(224, 240, 255, 0.94) 0%, rgba(224, 240, 255, 0.72) 26%, rgba(224, 240, 255, 0) 52%)',
     variant: 'alpine',
   },
   kasol: {
