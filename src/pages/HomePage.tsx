@@ -10,7 +10,6 @@ import { Icon } from '../components/Icon'
 import { LazyReelVideo } from '../components/LazyReelVideo'
 import { useAutoHorizontalScroll } from '../hooks/useAutoHorizontalScroll'
 import { CrazyToursLogo } from '../components/CrazyToursLogo'
-import { SnowfallOverlay } from '../components/SnowfallOverlay'
 import { resolveDestinationCardImage } from '../data/destinationMedia'
 import { getPackageLowestPrice } from '../components/PackageCategoryCards'
 import { today } from '../components/TravelDatePicker'
@@ -447,6 +446,48 @@ export function HomePage({
   const special4 = sf.specials.find((s) => s.slotIndex === 4) || defaultStorefrontConfig.specials[3]
 
   const boardFeature = sf.boardFeature || defaultStorefrontConfig.boardFeature!
+  const boardSlides = [
+    {
+      id: boardFeature.id || 'board-main',
+      image: boardFeature.image,
+      partnerBadge: boardFeature.partnerBadge,
+      headline: boardFeature.headline,
+      description: boardFeature.description,
+      actionLabel: boardFeature.actionLabel,
+      actionRoute: boardFeature.actionRoute as RouteName,
+    },
+    {
+      id: 'board-kashmir',
+      image: '/catalog-photos/dal-lake.jpg',
+      partnerBadge: 'KASHMIR VALLEY COLLECTION',
+      headline: 'Srinagar, Gulmarg & Pahalgam in winter bloom',
+      description: 'Private Dal Lake shikara evenings, Gulmarg snow meadows, and heated boutique stays with local tour captains.',
+      actionLabel: 'Explore Kashmir',
+      actionRoute: 'destination/kashmir' as RouteName,
+    },
+    {
+      id: 'board-kerala',
+      image: '/catalog-photos/kerala-houseboat.jpg',
+      partnerBadge: 'KERALA BACKWATERS & HILLS',
+      headline: 'Munnar tea estates to Alleppey houseboats',
+      description: 'Misty Western Ghats viewpoints, private luxury backwater cruises, and curated family & honeymoon routes.',
+      actionLabel: 'Explore Kerala',
+      actionRoute: 'destination/kerala' as RouteName,
+    },
+  ]
+  const [boardSlideIndex, setBoardSlideIndex] = useState(0)
+  const [isBoardPaused, setIsBoardPaused] = useState(false)
+  const activeBoardSlide = boardSlides[boardSlideIndex % boardSlides.length]
+
+  useEffect(() => {
+    if (isBoardPaused || boardSlides.length < 2) return
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setTimeout(() => {
+      setBoardSlideIndex((prev) => (prev + 1) % boardSlides.length)
+    }, 5500)
+    return () => window.clearTimeout(timer)
+  }, [boardSlideIndex, isBoardPaused, boardSlides.length])
+
   const brandPillars = sf.brandPillars.length > 0 ? sf.brandPillars : defaultStorefrontConfig.brandPillars
   const stageImage = brandPillars[0]?.stageImage || 'https://images.unsplash.com/photo-1521336575822-6da63fb45455?auto=format&fit=crop&w=1500&q=85'
   const trustStats = sf.trustStats || defaultStorefrontConfig.trustStats!
@@ -900,14 +941,12 @@ export function HomePage({
                 const theme = getDestinationTheme(destination.slug, index)
                 const primaryLabel = getPrimaryDestinationLabel(destination.city)
                 const cardImage = resolveDestinationCardImage(destination.slug, destination.image)
-                const showSnowfall = destination.slug.toLowerCase().trim() === 'manali'
                 return (
                   <article className="destination-card group" key={destination.slug}>
                     <CatalogPhoto
                       src={cardImage}
                       alt={`${destination.city}, ${destination.country}`}
                     />
-                    {showSnowfall && <SnowfallOverlay className="z-[5]" />}
                     {theme.skyGradient && (
                       <div
                         aria-hidden="true"
@@ -1144,18 +1183,53 @@ export function HomePage({
               View all stories <Icon name="arrow" size={17} />
             </button>
           </div>
-          <div className="board-feature">
+          <div
+            className="board-feature"
+            onMouseEnter={() => setIsBoardPaused(true)}
+            onMouseLeave={() => setIsBoardPaused(false)}
+          >
             <img
-              src={boardFeature.image}
-              alt={boardFeature.headline}
+              key={activeBoardSlide.id}
+              src={activeBoardSlide.image}
+              alt={activeBoardSlide.headline}
+              className="board-slide-img"
             />
-            <div className="board-overlay">
-              <span>{boardFeature.partnerBadge}</span>
-              <h3>{boardFeature.headline}</h3>
-              <p>{boardFeature.description}</p>
-              <button onClick={() => navigate(boardFeature.actionRoute as RouteName)}>
-                {boardFeature.actionLabel} <Icon name="arrow" size={17} />
+            <div className="board-overlay" key={`overlay-${activeBoardSlide.id}`}>
+              <span>{activeBoardSlide.partnerBadge}</span>
+              <h3>{activeBoardSlide.headline}</h3>
+              <p>{activeBoardSlide.description}</p>
+              <button type="button" onClick={() => navigate(activeBoardSlide.actionRoute)}>
+                {activeBoardSlide.actionLabel} <Icon name="arrow" size={17} />
               </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBoardSlideIndex((prev) => (prev - 1 + boardSlides.length) % boardSlides.length)}
+              className="board-nav board-nav-prev"
+              aria-label="Previous recommendation"
+            >
+              <Icon name="chevron" size={18} className="rotate-180" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setBoardSlideIndex((prev) => (prev + 1) % boardSlides.length)}
+              className="board-nav board-nav-next"
+              aria-label="Next recommendation"
+            >
+              <Icon name="chevron" size={18} />
+            </button>
+            <div className="board-progress" role="tablist" aria-label="Travel board recommendations">
+              {boardSlides.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === boardSlideIndex}
+                  aria-label={`Show ${slide.headline}`}
+                  className={idx === boardSlideIndex ? 'active' : ''}
+                  onClick={() => setBoardSlideIndex(idx)}
+                />
+              ))}
             </div>
           </div>
         </div>
