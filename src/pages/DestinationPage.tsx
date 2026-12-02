@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { CatalogPhoto } from '../components/CatalogPhoto'
-import { CatalogPhotoCarousel } from '../components/CatalogPhotoCarousel'
+import { catalogPhotoUrls } from '../data/catalogPhotos'
 import {
   CategoryVideoReviews,
   PackageCategoryCards,
@@ -69,6 +69,33 @@ export function DestinationPage({
         locationBadge: destination.state || destination.country || 'Verified Destination',
       }
     : getDestinationVideo(destination.slug || destination.city)
+
+  const photoUrls = catalogPhotoUrls(destination.image, destination.gallery)
+  const heroMediaSlides = [
+    ...(destVideo
+      ? [{ type: 'video' as const, url: destVideo.videoUrl, poster: destVideo.posterUrl || destination.image }]
+      : []),
+    ...photoUrls.map((url) => ({ type: 'image' as const, url })),
+  ]
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0)
+  const [heroPaused, setHeroPaused] = useState(false)
+
+  useEffect(() => {
+    setHeroSlideIdx(0)
+  }, [destination.slug, destVideo?.videoUrl])
+
+  useEffect(() => {
+    if (heroPaused || heroMediaSlides.length < 2) return
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const current = heroMediaSlides[heroSlideIdx % heroMediaSlides.length]
+    const delayMs = current?.type === 'video' ? 8500 : 5000
+    const timer = window.setTimeout(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % heroMediaSlides.length)
+    }, delayMs)
+    return () => window.clearTimeout(timer)
+  }, [heroSlideIdx, heroPaused, heroMediaSlides.length])
+
+  const activeHeroSlide = heroMediaSlides[heroSlideIdx % Math.max(heroMediaSlides.length, 1)]
   const season = destination.bestTimeToVisit || destination.peakSeason || destination.season
   const hasCulture =
     destination.clothingAdvice || destination.culturalNotes || destination.mustTryFood?.length
@@ -102,37 +129,57 @@ export function DestinationPage({
         <span className="text-gray-900 font-semibold">{destination.city}</span>
       </div>
 
-      {/* Cinematic Destination Hero Banner with Live Video */}
-      {destVideo ? (
-        <div className="shell-wide mb-6 relative rounded-3xl overflow-hidden destination-detail-hero min-h-[460px] md:min-h-[540px] shadow-xl group">
-          <video
-            src={destVideo.videoUrl}
-            poster={destVideo.posterUrl || destination.image}
-            autoPlay
-            loop
-            muted={isVideoMuted}
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-          />
+      {/* Cinematic Destination Hero Banner (Scrolling Video + Photo Showcase) */}
+      {activeHeroSlide && (
+        <div
+          className="shell-wide mb-6 relative rounded-3xl overflow-hidden destination-detail-hero min-h-[460px] md:min-h-[540px] shadow-xl group"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+        >
+          {activeHeroSlide.type === 'video' ? (
+            <video
+              key={activeHeroSlide.url}
+              src={activeHeroSlide.url}
+              poster={activeHeroSlide.poster}
+              autoPlay
+              loop
+              muted={isVideoMuted}
+              playsInline
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+            />
+          ) : (
+            <CatalogPhoto
+              key={activeHeroSlide.url}
+              src={activeHeroSlide.url}
+              alt={`${destination.city} highlight`}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+            />
+          )}
           <div className="destination-detail-shade absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/30 pointer-events-none" />
 
-          {/* Top Bar: Live Video Tag, Audio Control, Rating & Save */}
+          {/* Top Bar: Media Badge, Audio Control, Rating & Save */}
           <div className="absolute top-6 inset-x-6 flex items-center justify-between z-20 pointer-events-auto">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md text-amber-300 text-xs font-bold border border-white/20 shadow-md">
               <Icon name="sparkle" size={13} className="text-amber-400" />
-              <span>Live Journey Video Preview</span>
+              <span>
+                {activeHeroSlide.type === 'video'
+                  ? 'Live Journey Video'
+                  : `${destination.city} Gallery (${(heroSlideIdx % heroMediaSlides.length) + 1}/${heroMediaSlides.length})`}
+              </span>
             </span>
 
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setIsVideoMuted(!isVideoMuted)}
-                className="p-3 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-transform hover:scale-110 shadow-lg border border-white/20"
-                aria-label={isVideoMuted ? 'Unmute video audio' : 'Mute video audio'}
-                title={isVideoMuted ? 'Unmute audio' : 'Mute audio'}
-              >
-                <Icon name={isVideoMuted ? 'volumeX' : 'volume'} size={18} />
-              </button>
+              {activeHeroSlide.type === 'video' && (
+                <button
+                  type="button"
+                  onClick={() => setIsVideoMuted(!isVideoMuted)}
+                  className="p-3 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-transform hover:scale-110 shadow-lg border border-white/20"
+                  aria-label={isVideoMuted ? 'Unmute video audio' : 'Mute video audio'}
+                  title={isVideoMuted ? 'Unmute audio' : 'Mute audio'}
+                >
+                  <Icon name={isVideoMuted ? 'volumeX' : 'volume'} size={18} />
+                </button>
+              )}
 
               <GoogleVerifiedBadge
                 rating={destination.googleRating}
@@ -154,13 +201,37 @@ export function DestinationPage({
             </div>
           </div>
 
+          {/* Left / Right Hero Scroll Arrows */}
+          {heroMediaSlides.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  setHeroSlideIdx((prev) => (prev - 1 + heroMediaSlides.length) % heroMediaSlides.length)
+                }
+                aria-label="Previous destination highlight"
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/45 hover:bg-black/75 text-white border border-white/25 backdrop-blur-md grid place-items-center transition-all"
+              >
+                <Icon name="chevron" size={18} className="rotate-180" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroSlideIdx((prev) => (prev + 1) % heroMediaSlides.length)}
+                aria-label="Next destination highlight"
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/45 hover:bg-black/75 text-white border border-white/25 backdrop-blur-md grid place-items-center transition-all"
+              >
+                <Icon name="chevron" size={18} />
+              </button>
+            </>
+          )}
+
           {/* Bottom Title & Tagline */}
           <div className="destination-detail-title z-20">
             <span className="eyebrow">
-              {destVideo.locationBadge || destination.country || destination.state} · Handcrafted Journey
+              {destVideo?.locationBadge || destination.country || destination.state} · Handcrafted Journey
             </span>
             <h1>{destination.city}</h1>
-            <p>{destination.tagline || destVideo.tagline}</p>
+            <p>{destination.tagline || destVideo?.tagline}</p>
           </div>
 
           <div className="destination-hero-meta z-20">
@@ -172,55 +243,26 @@ export function DestinationPage({
             )}
             <span>From {formatPrice(destination.priceNum, currency)}</span>
           </div>
+
+          {/* Interactive Slide Dots */}
+          {heroMediaSlides.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
+              {heroMediaSlides.map((slide, idx) => (
+                <button
+                  key={`${slide.type}-${idx}`}
+                  type="button"
+                  onClick={() => setHeroSlideIdx(idx)}
+                  aria-label={`Show slide ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === heroSlideIdx % heroMediaSlides.length
+                      ? 'w-7 bg-white'
+                      : 'w-2 bg-white/50 hover:bg-white/80'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      ) : (
-        <CatalogPhotoCarousel
-          key={destination.slug}
-          title={destination.city}
-          cover={destination.image}
-          gallery={destination.gallery}
-          className="shell-wide mb-6"
-          frameClassName="destination-detail-hero"
-        >
-          <div className="destination-detail-shade" />
-
-          {/* Top Right Save & Rating */}
-          <div className="absolute top-6 right-6 flex items-center gap-3 z-20">
-            <GoogleVerifiedBadge
-              rating={destination.googleRating}
-              reviewsCount={destination.googleReviewsCount}
-              mapsUrl={destination.googleMapsUrl}
-              size="md"
-              className="shadow-lg"
-            />
-            <button
-              onClick={onToggleSave}
-              className={`p-3 rounded-full backdrop-blur-md transition-colors shadow-lg ${
-                saved ? 'bg-[#ef4934] text-white' : 'bg-white/90 hover:bg-white text-gray-800'
-              }`}
-              aria-label="Save destination"
-            >
-              <Icon name="heart" size={20} className={saved ? 'fill-white' : ''} />
-            </button>
-          </div>
-
-          <div className="destination-detail-title">
-            <span className="eyebrow">
-              {destination.country || destination.state} · Curated Destination Guide
-            </span>
-            <h1>{destination.city}</h1>
-            <p>{destination.tagline}</p>
-          </div>
-          <div className="destination-hero-meta">
-            {(destination.duration || destination.recommendedStayDays) && (
-              <span>{destination.duration || destination.recommendedStayDays}</span>
-            )}
-            {(destination.season || destination.peakSeason) && (
-              <span>{destination.season || destination.peakSeason}</span>
-            )}
-            <span>From {formatPrice(destination.priceNum, currency)}</span>
-          </div>
-        </CatalogPhotoCarousel>
       )}
 
       {/* Sub Navigation Bar */}

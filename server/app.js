@@ -216,7 +216,9 @@ const ensureDestinationsSchema = () => {
     .query(`
       ALTER TABLE destinations
         ADD COLUMN IF NOT EXISTS adventure_enabled BOOLEAN DEFAULT FALSE,
-        ADD COLUMN IF NOT EXISTS customization_options JSONB DEFAULT '[]'::jsonb
+        ADD COLUMN IF NOT EXISTS customization_options JSONB DEFAULT '[]'::jsonb,
+        ADD COLUMN IF NOT EXISTS video_url TEXT,
+        ADD COLUMN IF NOT EXISTS poster_url TEXT
     `)
     .catch((error) => {
       destinationsSchemaReady = undefined
@@ -404,6 +406,8 @@ async function fetchPublicDestinations() {
     season: r.season,
     duration: r.duration,
     tagline: r.tagline,
+    videoUrl: r.video_url || '',
+    posterUrl: r.poster_url || '',
     description: r.description,
     highlights: parseJsonField(r.highlights, []),
     gallery: parseJsonField(r.gallery, []),
@@ -456,7 +460,7 @@ app.post('/api/destinations', requireAdminAuth, async (req, res) => {
     const save = () =>
       pool.query(
         `INSERT INTO destinations (
-          slug, city, country, state, region, price, price_num, image, season, duration, tagline, description,
+          slug, city, country, state, region, price, price_num, image, season, duration, tagline, video_url, poster_url, description,
           highlights, gallery, best_time_to_visit, ideal_for, is_trending, adventure_enabled, customization_options, display_order,
           google_rating, google_reviews_count, google_maps_url,
           nearest_airport, nearest_railway, recommended_stay_days, peak_season, avg_temp,
@@ -464,12 +468,12 @@ app.post('/api/destinations', requireAdminAuth, async (req, res) => {
           must_try_food, key_attractions, network_coverage
         )
         VALUES (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-          $13, $14, $15, $16, $17, $18, $19, $20,
-          $21, $22, $23,
-          $24, $25, $26, $27, $28,
-          $29, $30, $31, $32,
-          $33, $34, $35
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
+          $15, $16, $17, $18, $19, $20, $21, $22,
+          $23, $24, $25,
+          $26, $27, $28, $29, $30,
+          $31, $32, $33, $34,
+          $35, $36, $37
         )
         ON CONFLICT (slug) DO UPDATE SET
           city = EXCLUDED.city,
@@ -482,6 +486,8 @@ app.post('/api/destinations', requireAdminAuth, async (req, res) => {
           season = EXCLUDED.season,
           duration = EXCLUDED.duration,
           tagline = EXCLUDED.tagline,
+          video_url = EXCLUDED.video_url,
+          poster_url = EXCLUDED.poster_url,
           description = EXCLUDED.description,
           highlights = EXCLUDED.highlights,
           gallery = EXCLUDED.gallery,
@@ -509,7 +515,7 @@ app.post('/api/destinations', requireAdminAuth, async (req, res) => {
         [
           slug, d.city, d.country, d.state, d.region || '',
           d.price || `₹${priceNum.toLocaleString('en-IN')}`, priceNum, d.image, d.season || '',
-          d.duration || '', d.tagline || '', d.description || '',
+          d.duration || '', d.tagline || '', d.videoUrl || '', d.posterUrl || '', d.description || '',
           highlights, gallery, d.bestTimeToVisit || '', d.idealFor || '',
           d.isTrending ?? true, Boolean(d.adventureEnabled), customizationOptions, d.displayOrder || 0,
           d.googleRating ?? null, d.googleReviewsCount ?? null, d.googleMapsUrl || null,
