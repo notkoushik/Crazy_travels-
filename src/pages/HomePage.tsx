@@ -647,6 +647,8 @@ export function HomePage({
   const [searchTravellers, setSearchTravellers] = useState('2 adults')
   const destinationTrack = useRef<HTMLDivElement>(null)
   const [isDestinationsVisible, setIsDestinationsVisible] = useState(false)
+  const packagesTrackRef = useRef<HTMLDivElement>(null)
+  const [isPackagesVisible, setIsPackagesVisible] = useState(false)
   const socialTrackRef = useRef<HTMLDivElement>(null)
   const [reelNavigation, setReelNavigation] = useState({ previous: false, next: false })
   const [isSocialVisible, setIsSocialVisible] = useState(false)
@@ -663,11 +665,29 @@ export function HomePage({
     return () => obs.disconnect()
   }, [])
 
+  useEffect(() => {
+    const track = packagesTrackRef.current
+    if (!track || typeof IntersectionObserver === 'undefined') return
+    const obs = new IntersectionObserver(
+      (entries) => setIsPackagesVisible(entries.some((e) => e.isIntersecting)),
+      { threshold: 0.05 }
+    )
+    obs.observe(track)
+    return () => obs.disconnect()
+  }, [])
+
   useAutoHorizontalScroll({
     trackRef: destinationTrack,
     enabled: isDestinationsVisible,
     itemCount: trendingDestinations.length,
     intervalMs: 2600,
+  })
+
+  useAutoHorizontalScroll({
+    trackRef: packagesTrackRef,
+    enabled: isPackagesVisible,
+    itemCount: displayPackages.length,
+    intervalMs: 3200,
   })
 
   useAutoHorizontalScroll({
@@ -756,6 +776,13 @@ export function HomePage({
 
   const scrollDestinations = (direction: number) => {
     destinationTrack.current?.scrollBy({ left: direction * 520, behavior: 'smooth' })
+  }
+
+  const scrollPackages = (direction: number) => {
+    const track = packagesTrackRef.current
+    if (!track) return
+    const step = Math.max(320, track.clientWidth * 0.72)
+    track.scrollBy({ left: direction * step, behavior: 'smooth' })
   }
 
   const handleSearch = (e: FormEvent) => {
@@ -1184,12 +1211,35 @@ export function HomePage({
         <>
           <section className="shell section" aria-labelledby="home-packages-heading">
             <div className="section-heading">
-              <h2 id="home-packages-heading">Holiday packages</h2>
-              <button type="button" onClick={() => navigate('packages')} className="section-link">
-                View all packages <Icon name="arrow" size={17} />
-              </button>
+              <div>
+                <span className="kicker">Curated itineraries</span>
+                <h2 id="home-packages-heading">Holiday packages</h2>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="hidden sm:flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    className="destination-arrow previous"
+                    onClick={() => scrollPackages(-1)}
+                    aria-label="Previous holiday packages"
+                  >
+                    <Icon name="chevron" size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="destination-arrow next"
+                    onClick={() => scrollPackages(1)}
+                    aria-label="Next holiday packages"
+                  >
+                    <Icon name="chevron" size={18} />
+                  </button>
+                </div>
+                <button type="button" onClick={() => navigate('packages')} className="section-link">
+                  View all packages <Icon name="arrow" size={17} />
+                </button>
+              </div>
             </div>
-            <div className="package-grid package-browse" tabIndex={0} role="group" aria-label="Browse holiday package cards">
+            <div ref={packagesTrackRef} className="package-grid package-browse" tabIndex={0} role="group" aria-label="Browse holiday package cards">
               {displayPackages.map((trip) => (
                 <HomePackageCard
                   key={trip.id}

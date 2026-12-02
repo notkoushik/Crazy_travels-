@@ -74,7 +74,7 @@ export function CatalogPhotoCarousel({
   }
 
   return (
-    <div className={`catalog-carousel ${className}`} role="region" aria-label={`${title} photos`} aria-roledescription={count > 1 ? 'carousel' : undefined}>
+    <div className={`catalog-carousel group/carousel ${className}`} role="region" aria-label={`${title} photos`} aria-roledescription={count > 1 ? 'carousel' : undefined}>
       <div className={`catalog-carousel-frame ${frameClassName}`}>
         <div
           id={id}
@@ -105,8 +105,30 @@ export function CatalogPhotoCarousel({
           ))}
         </div>
         {children}
+        {card && count > 1 && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent z-10" />
+        )}
+        {card && count > 1 && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 pointer-events-auto">
+            {photos.map((url, i) => (
+              <button
+                key={`dot-${url}-${i}`}
+                type="button"
+                aria-label={`Show photo ${i + 1} of ${count}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setPlaying(false)
+                  scrollToPhoto(track.current, i, reducedMotion)
+                }}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === active ? 'w-4 bg-white shadow-xs' : 'w-1.5 bg-white/60 hover:bg-white/90'
+                }`}
+              />
+            ))}
+          </div>
+        )}
         {card && count > 1 && !reducedMotion && (
-          <button type="button" className="destination-gallery-play" aria-label={playing ? 'Pause photo slideshow' : 'Play photo slideshow'}
+          <button type="button" className="destination-gallery-play opacity-0 group-hover/carousel:opacity-100 group-focus-within/carousel:opacity-100 transition-opacity duration-200" aria-label={playing ? 'Pause photo slideshow' : 'Play photo slideshow'}
             aria-controls={id} onClick={(e) => { e.stopPropagation(); setPlaying((current) => !current) }}>
             {playing ? <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M4 2h3v12H4zm5 0h3v12H9z" /></svg> : <Icon name="play" size={14} />}
           </button>
@@ -118,7 +140,7 @@ export function CatalogPhotoCarousel({
               e.stopPropagation()
               onViewAll()
             }}
-            className="absolute left-3 bottom-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-black/70 hover:bg-black/90 text-white px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs border border-white/20 shadow-sm transition-colors"
+            className="opacity-0 group-hover/carousel:opacity-100 group-focus-within/carousel:opacity-100 absolute left-3 bottom-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-black/70 hover:bg-black/90 text-white px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs border border-white/20 shadow-sm transition-all duration-200"
             aria-label={`View all ${count} photos for ${title}`}
           >
             <Icon name="grid" size={11} />
@@ -126,7 +148,7 @@ export function CatalogPhotoCarousel({
           </button>
         )}
         {card && count > 1 && (
-          <div className="destination-gallery-arrows">
+          <div className="destination-gallery-arrows opacity-0 group-hover/carousel:opacity-100 group-focus-within/carousel:opacity-100 transition-opacity duration-200">
             <button type="button" aria-label="Previous photo" aria-controls={id} disabled={active === 0} onClick={(e) => { e.stopPropagation(); move(-1) }}>
               <Icon name="chevron" size={18} className="rotate-180" />
             </button>
