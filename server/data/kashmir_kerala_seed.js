@@ -176,9 +176,9 @@ export default {
       "image": "/catalog-photos/dal-lake.jpg",
       "gallery": [
         "/catalog-photos/dal-lake.jpg",
-        "/catalog-photos/groups/couple.jpg",
-        "/catalog-photos/groups/Couple_2.jpg",
-        "/catalog-photos/destinations/himalays.jpg"
+        "/catalog-photos/places/gulmarg-snow.jpg",
+        "/catalog-photos/places/pahalgam-lidder.jpg",
+        "/catalog-photos/places/sonamarg-meadow.jpg"
       ],
       "overview": "A romantic 4-day, 3-night Kashmir honeymoon by private sedan cab covering Srinagar Mughal Gardens, 1-hour Dal Lake Shikara ride, Gulmarg snow meadows, and Pahalgam valleys with honeymoon bed decoration and winter room heaters.",
       "highlights": [
@@ -321,12 +321,12 @@ export default {
       "discount": "35% OFF",
       "rating": 4.8,
       "reviewCount": 62,
-      "image": "/catalog-photos/dal-lake.jpg",
+      "image": "/catalog-photos/places/pahalgam-lidder.jpg",
       "gallery": [
+        "/catalog-photos/places/pahalgam-lidder.jpg",
         "/catalog-photos/dal-lake.jpg",
-        "/catalog-photos/groups/Family.jpg",
-        "/catalog-photos/groups/Family_2.jpg",
-        "/catalog-photos/destinations/himalays.jpg"
+        "/catalog-photos/places/gulmarg-snow.jpg",
+        "/catalog-photos/places/sonamarg-meadow.jpg"
       ],
       "overview": "A compact 4-day, 3-night family and group Kashmir tour by sedan cab covering Srinagar local shrines & gardens, Dal Lake Shikara ride, Gulmarg, and Pahalgam with breakfast, dinner, and 24/7 Telugu support.",
       "highlights": [
@@ -468,12 +468,12 @@ export default {
       "discount": "26% OFF",
       "rating": 4.9,
       "reviewCount": 81,
-      "image": "/catalog-photos/dal-lake.jpg",
+      "image": "/catalog-photos/places/gulmarg-snow.jpg",
       "gallery": [
+        "/catalog-photos/places/gulmarg-snow.jpg",
         "/catalog-photos/dal-lake.jpg",
-        "/catalog-photos/groups/couple.jpg",
-        "/catalog-photos/groups/Couple_2.jpg",
-        "/catalog-photos/destinations/himalays.jpg"
+        "/catalog-photos/places/pahalgam-lidder.jpg",
+        "/catalog-photos/places/sonamarg-meadow.jpg"
       ],
       "overview": "A 5-day, 4-night romantic Kashmir itinerary adding Sonmarg (\"Meadow of Gold\") and an overnight stay in Pahalgam alongside 3 nights in Srinagar, Dal Lake Shikara ride, and Gulmarg.",
       "highlights": [
@@ -629,12 +629,12 @@ export default {
       "discount": "30% OFF",
       "rating": 4.8,
       "reviewCount": 59,
-      "image": "/catalog-photos/dal-lake.jpg",
+      "image": "/catalog-photos/places/sonamarg-meadow.jpg",
       "gallery": [
-        "/catalog-photos/dal-lake.jpg",
-        "/catalog-photos/groups/Family.jpg",
-        "/catalog-photos/groups/Family_2.jpg",
-        "/catalog-photos/destinations/himalays.jpg"
+        "/catalog-photos/places/sonamarg-meadow.jpg",
+        "/catalog-photos/places/pahalgam-lidder.jpg",
+        "/catalog-photos/places/gulmarg-snow.jpg",
+        "/catalog-photos/dal-lake.jpg"
       ],
       "overview": "A balanced 5-day, 4-night family & group Kashmir circuit covering Srinagar, Gulmarg, Sonmarg, and an overnight stay in Pahalgam with 4 breakfasts, 4 dinners, and private sedan cab.",
       "highlights": [
@@ -789,12 +789,12 @@ export default {
       "discount": "24% OFF",
       "rating": 4.9,
       "reviewCount": 88,
-      "image": "/catalog-photos/dal-lake.jpg",
+      "image": "/catalog-photos/places/sonamarg-meadow.jpg",
       "gallery": [
+        "/catalog-photos/places/sonamarg-meadow.jpg",
+        "/catalog-photos/places/gulmarg-snow.jpg",
         "/catalog-photos/dal-lake.jpg",
-        "/catalog-photos/groups/couple.jpg",
-        "/catalog-photos/groups/Couple_2.jpg",
-        "/catalog-photos/destinations/himalays.jpg"
+        "/catalog-photos/places/pahalgam-lidder.jpg"
       ],
       "overview": "Our most complete 6-day, 5-night Kashmir honeymoon featuring 3 nights in Srinagar and 2 nights in Pahalgam—giving couples dedicated time for Sonmarg, Gulmarg, and Pahalgam’s Aru, Betaab & Chandanwari valleys.",
       "highlights": [
@@ -963,12 +963,12 @@ export default {
       "discount": "30% OFF",
       "rating": 4.8,
       "reviewCount": 65,
-      "image": "/catalog-photos/dal-lake.jpg",
+      "image": "/catalog-photos/places/gulmarg-snow.jpg",
       "gallery": [
-        "/catalog-photos/dal-lake.jpg",
-        "/catalog-photos/groups/Family.jpg",
-        "/catalog-photos/groups/Family_2.jpg",
-        "/catalog-photos/destinations/himalays.jpg"
+        "/catalog-photos/places/gulmarg-snow.jpg",
+        "/catalog-photos/places/sonamarg-meadow.jpg",
+        "/catalog-photos/places/pahalgam-lidder.jpg",
+        "/catalog-photos/dal-lake.jpg"
       ],
       "overview": "A unhurried 6-day, 5-night Kashmir tour for families and groups with 3 nights in Srinagar and 2 nights in Pahalgam, covering Dal Lake, Sonmarg, Gulmarg, and Pahalgam’s scenic valleys.",
       "highlights": [
@@ -1136,12 +1136,12 @@ export default {
       "discount": "14% OFF",
       "rating": 4.8,
       "reviewCount": 71,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/athirappilly-falls.jpg",
       "gallery": [
+        "/catalog-photos/places/athirappilly-falls.jpg",
+        "/catalog-photos/places/munnar-tea-hills.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Friends_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/varkala-cliff-beach.jpg"
       ],
       "overview": "A classic 4-day, 3-night Kerala bachelor group getaway by personal cab covering Munnar waterfalls & tea hills, Alleppey backwaters & beach, and Fort Kochi heritage landmarks.",
       "highlights": [
@@ -1284,12 +1284,12 @@ export default {
       "discount": "14% OFF",
       "rating": 4.9,
       "reviewCount": 84,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/munnar-tea-hills.jpg",
       "gallery": [
+        "/catalog-photos/places/munnar-tea-hills.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Couple_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/athirappilly-falls.jpg",
+        "/catalog-photos/places/kovalam-beach-trivandrum.jpg"
       ],
       "overview": "A romantic 4-day, 3-night Kerala honeymoon by personal cab with 2 nights in misty Munnar and 1 night in Alleppey backwaters, complete with honeymoon bed decoration and Fort Kochi tour.",
       "highlights": [
@@ -1435,9 +1435,9 @@ export default {
       "image": "/catalog-photos/kerala-houseboat.jpg",
       "gallery": [
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Family_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/munnar-tea-hills.jpg",
+        "/catalog-photos/places/athirappilly-falls.jpg",
+        "/catalog-photos/places/kovalam-beach-trivandrum.jpg"
       ],
       "overview": "A relaxed 4-day, 3-night family group tour across Munnar’s tea gardens, waterfalls, Alleppey backwaters, and Fort Kochi with private cab and daily breakfast.",
       "highlights": [
@@ -1580,12 +1580,12 @@ export default {
       "discount": "12% OFF",
       "rating": 4.8,
       "reviewCount": 69,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/athirappilly-falls.jpg",
       "gallery": [
+        "/catalog-photos/places/athirappilly-falls.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Friends_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/munnar-tea-hills.jpg",
+        "/catalog-photos/places/varkala-cliff-beach.jpg"
       ],
       "overview": "A 5-day, 4-night Kerala group circuit adding Thekkady’s Periyar Lake boating and Kathakali/martial arts shows to Munnar’s hills, Alleppey backwaters, and Fort Kochi.",
       "highlights": [
@@ -1743,9 +1743,9 @@ export default {
       "image": "/catalog-photos/kerala-houseboat.jpg",
       "gallery": [
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Couple_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/munnar-tea-hills.jpg",
+        "/catalog-photos/places/athirappilly-falls.jpg",
+        "/catalog-photos/places/varkala-cliff-beach.jpg"
       ],
       "overview": "A 5-day, 4-night Kerala honeymoon through Munnar tea estates, Thekkady Periyar wildlife & cultural shows, Alleppey backwaters, and Fort Kochi with honeymoon bed decoration.",
       "highlights": [
@@ -1900,12 +1900,12 @@ export default {
       "discount": "12% OFF",
       "rating": 4.8,
       "reviewCount": 73,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/munnar-tea-hills.jpg",
       "gallery": [
+        "/catalog-photos/places/munnar-tea-hills.jpg",
+        "/catalog-photos/places/athirappilly-falls.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Family_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/kovalam-beach-trivandrum.jpg"
       ],
       "overview": "A 5-day, 4-night Kerala family package covering Munnar, Thekkady Periyar Lake & evening shows, Alleppey backwaters, and Cochin heritage sights by personal cab.",
       "highlights": [
@@ -2060,12 +2060,12 @@ export default {
       "discount": "11% OFF",
       "rating": 4.8,
       "reviewCount": 58,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/varkala-cliff-beach.jpg",
       "gallery": [
-        "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Friends_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/varkala-cliff-beach.jpg",
+        "/catalog-photos/places/kovalam-beach-trivandrum.jpg",
+        "/catalog-photos/places/munnar-tea-hills.jpg",
+        "/catalog-photos/kerala-houseboat.jpg"
       ],
       "overview": "A 5-day, 4-night Kerala coastal & hill squad trip combining Munnar and Alleppey with Varkala Cliff beach activities and Thiruvananthapuram temples & landmarks.",
       "highlights": [
@@ -2219,12 +2219,12 @@ export default {
       "discount": "11% OFF",
       "rating": 4.9,
       "reviewCount": 77,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/kovalam-beach-trivandrum.jpg",
       "gallery": [
+        "/catalog-photos/places/kovalam-beach-trivandrum.jpg",
+        "/catalog-photos/places/munnar-tea-hills.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Couple_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/varkala-cliff-beach.jpg"
       ],
       "overview": "A 5-day, 4-night Kerala honeymoon linking misty Munnar and Alleppey backwaters with dramatic Varkala Cliff sunsets and Thiruvananthapuram’s Padmanabhaswamy Temple.",
       "highlights": [
@@ -2378,12 +2378,12 @@ export default {
       "discount": "11% OFF",
       "rating": 4.8,
       "reviewCount": 64,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/kovalam-beach-trivandrum.jpg",
       "gallery": [
+        "/catalog-photos/places/kovalam-beach-trivandrum.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Family_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/munnar-tea-hills.jpg",
+        "/catalog-photos/places/athirappilly-falls.jpg"
       ],
       "overview": "A 5-day, 4-night family group itinerary spanning Munnar waterfalls, Alleppey backwaters, Varkala Beach & Cliff, and Thiruvananthapuram’s temple & museum circuit.",
       "highlights": [
@@ -2537,12 +2537,12 @@ export default {
       "discount": "13% OFF",
       "rating": 4.8,
       "reviewCount": 72,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/varkala-cliff-beach.jpg",
       "gallery": [
-        "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Friends_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/varkala-cliff-beach.jpg",
+        "/catalog-photos/places/athirappilly-falls.jpg",
+        "/catalog-photos/places/munnar-tea-hills.jpg",
+        "/catalog-photos/kerala-houseboat.jpg"
       ],
       "overview": "The complete 6-day, 5-night Kerala bachelor circuit covering Munnar hills, Thekkady Periyar Lake, Alleppey backwaters, Varkala Cliff water sports, and Thiruvananthapuram.",
       "highlights": [
@@ -2710,12 +2710,12 @@ export default {
       "discount": "13% OFF",
       "rating": 4.9,
       "reviewCount": 89,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/varkala-cliff-beach.jpg",
       "gallery": [
+        "/catalog-photos/places/varkala-cliff-beach.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Couple_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/munnar-tea-hills.jpg",
+        "/catalog-photos/places/kovalam-beach-trivandrum.jpg"
       ],
       "overview": "A 6-day, 5-night Kerala honeymoon spanning Munnar tea estates, Thekkady cultural shows, Alleppey backwaters, Varkala Cliff sunsets, and Thiruvananthapuram.",
       "highlights": [
@@ -2883,12 +2883,12 @@ export default {
       "discount": "13% OFF",
       "rating": 4.8,
       "reviewCount": 75,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/varkala-cliff-beach.jpg",
       "gallery": [
+        "/catalog-photos/places/varkala-cliff-beach.jpg",
+        "/catalog-photos/places/munnar-tea-hills.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Family_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/athirappilly-falls.jpg"
       ],
       "overview": "A 6-day, 5-night family group holiday across Munnar, Thekkady, Alleppey backwaters, Varkala Beach & Cliff, and Thiruvananthapuram with personal cab and 5 breakfasts.",
       "highlights": [
@@ -3056,12 +3056,12 @@ export default {
       "discount": "13% OFF",
       "rating": 4.8,
       "reviewCount": 61,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/jatayu-earth-center.jpg",
       "gallery": [
-        "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Friends_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/jatayu-earth-center.jpg",
+        "/catalog-photos/places/varkala-cliff-beach.jpg",
+        "/catalog-photos/places/athirappilly-falls.jpg",
+        "/catalog-photos/places/munnar-tea-hills.jpg"
       ],
       "overview": "A 6-day, 5-night Kerala group tour featuring Munnar, Thekkady, Alleppey backwaters, Jatayu Earth’s Center, Kovalam/Trivandrum Beach, and Thiruvananthapuram landmarks.",
       "highlights": [
@@ -3228,12 +3228,12 @@ export default {
       "discount": "13% OFF",
       "rating": 4.9,
       "reviewCount": 83,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/jatayu-earth-center.jpg",
       "gallery": [
+        "/catalog-photos/places/jatayu-earth-center.jpg",
+        "/catalog-photos/places/varkala-cliff-beach.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Couple_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/munnar-tea-hills.jpg"
       ],
       "overview": "A 6-day, 5-night Kerala honeymoon combining Munnar’s tea hills, Thekkady, Alleppey backwaters, Jatayu Earth’s Center, and Kovalam/Trivandrum Beach with honeymoon bed decoration.",
       "highlights": [
@@ -3400,12 +3400,12 @@ export default {
       "discount": "13% OFF",
       "rating": 4.8,
       "reviewCount": 68,
-      "image": "/catalog-photos/kerala-houseboat.jpg",
+      "image": "/catalog-photos/places/jatayu-earth-center.jpg",
       "gallery": [
+        "/catalog-photos/places/jatayu-earth-center.jpg",
+        "/catalog-photos/places/munnar-tea-hills.jpg",
         "/catalog-photos/kerala-houseboat.jpg",
-        "/catalog-photos/groups/Family_3.jpg",
-        "/catalog-photos/radhanagar-beach.jpg",
-        "/catalog-photos/tsomgo-lake.jpg"
+        "/catalog-photos/places/kovalam-beach-trivandrum.jpg"
       ],
       "overview": "A 6-day, 5-night Kerala family holiday covering Munnar waterfalls & tea estates, Thekkady Periyar Lake, Alleppey backwaters, Jatayu Earth’s Center, and Thiruvananthapuram.",
       "highlights": [

@@ -3,6 +3,7 @@ import cors from 'cors'
 import crypto from 'crypto'
 import { fileURLToPath } from 'url'
 import kashmirKeralaSeed from './data/kashmir_kerala_seed.js'
+import { PACKAGE_PHOTO_UPGRADES } from './data/package_photo_upgrades.js'
 import { registerCatalogMedia } from './catalog_media.js'
 import { registerReelMedia } from './reel_media.js'
 import { fetchStorefrontConfig, registerStorefrontRoutes } from './storefront_routes.js'
@@ -576,9 +577,36 @@ const ensurePackagesSchema = () => {
   return packagesSchemaReady
 }
 
+let packagePhotosUpgradeReady
+const ensurePackagePhotosUpgraded = () => {
+  packagePhotosUpgradeReady ??= (async () => {
+    await ensurePackagesSchema()
+    for (const [id, { image, gallery }] of Object.entries(PACKAGE_PHOTO_UPGRADES)) {
+      await pool.query(
+        `UPDATE packages
+         SET image = $2, gallery = $3::jsonb
+         WHERE id = $1
+           AND (
+             image LIKE '/catalog-photos/groups/%'
+             OR image LIKE '/catalog-photos/destinations/%'
+             OR image LIKE '/Video/optimized/%'
+             OR image = '/catalog-photos/kerala-houseboat.jpg'
+             OR image = '/catalog-photos/dal-lake.jpg'
+           )`,
+        [id, image, JSON.stringify(gallery)]
+      )
+    }
+  })().catch((err) => {
+    packagePhotosUpgradeReady = undefined
+    console.error('Package photo upgrade failed:', err.message)
+  })
+  return packagePhotosUpgradeReady
+}
+
 async function fetchPublicPackages() {
   await ensurePackagesSchema().catch(() => {})
   await ensureKashmirKeralaCatalog().catch((err) => console.error('Kashmir/Kerala seed failed:', err.message))
+  await ensurePackagePhotosUpgraded().catch(() => {})
   const { rows } = await pool.query('SELECT * FROM packages ORDER BY created_at DESC')
   return rows.map((r) => ({
     id: r.id,
