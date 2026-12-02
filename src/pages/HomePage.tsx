@@ -432,9 +432,14 @@ export function HomePage({
   const displayStays = store.stays
   const displayReviews = store.reviews
 
-  const trendingDestinations = [...store.destinations]
-    .filter((destination) => destination.isTrending !== false)
-    .sort((a, b) => ((a as any).displayOrder ?? 0) - ((b as any).displayOrder ?? 0))
+  const trendingDestinations = Array.from(
+    new Map(
+      store.destinations
+        .filter((destination) => destination.isTrending !== false)
+        .sort((a, b) => ((a as any).displayOrder ?? 0) - ((b as any).displayOrder ?? 0))
+        .map((destination) => [destination.slug, destination])
+    ).values()
+  )
 
   const homeStays = displayStays
     .filter((stay) => stay.isHomeFeatured !== false)
