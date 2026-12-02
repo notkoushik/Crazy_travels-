@@ -507,7 +507,7 @@ export function HomePage({
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = window.setTimeout(() => {
       setBoardSlideIndex((prev) => (prev + 1) % boardSlides.length)
-    }, 3000)
+    }, 2500)
     return () => window.clearTimeout(timer)
   }, [boardSlideIndex, isBoardPaused, boardSlides.length])
 
@@ -646,15 +646,35 @@ export function HomePage({
   const [searchDate, setSearchDate] = useState('')
   const [searchTravellers, setSearchTravellers] = useState('2 adults')
   const destinationTrack = useRef<HTMLDivElement>(null)
+  const [isDestinationsVisible, setIsDestinationsVisible] = useState(false)
   const socialTrackRef = useRef<HTMLDivElement>(null)
   const [reelNavigation, setReelNavigation] = useState({ previous: false, next: false })
   const [isSocialVisible, setIsSocialVisible] = useState(false)
   const [activeSocialReelIndex, setActiveSocialReelIndex] = useState(0)
 
+  useEffect(() => {
+    const track = destinationTrack.current
+    if (!track || typeof IntersectionObserver === 'undefined') return
+    const obs = new IntersectionObserver(
+      (entries) => setIsDestinationsVisible(entries.some((e) => e.isIntersecting)),
+      { threshold: 0.05 }
+    )
+    obs.observe(track)
+    return () => obs.disconnect()
+  }, [])
+
+  useAutoHorizontalScroll({
+    trackRef: destinationTrack,
+    enabled: isDestinationsVisible,
+    itemCount: trendingDestinations.length,
+    intervalMs: 2600,
+  })
+
   useAutoHorizontalScroll({
     trackRef: socialTrackRef,
     enabled: isSocialVisible,
     itemCount: displayReels.length,
+    intervalMs: 2800,
   })
 
   const scrollSocial = (direction: -1 | 1) => {

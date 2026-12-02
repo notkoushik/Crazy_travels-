@@ -42,8 +42,8 @@ export function CustomizationGroupCard({
       setActiveIndex((current) => (current + 1) % slideCount)
       intervalId = window.setInterval(() => {
         setActiveIndex((current) => (current + 1) % slideCount)
-      }, 4400)
-    }, 3600 + staggerOffsetMs)
+      }, 2400)
+    }, 1200 + Math.round(staggerOffsetMs * 0.5))
 
     return () => {
       window.clearTimeout(delayTimer)

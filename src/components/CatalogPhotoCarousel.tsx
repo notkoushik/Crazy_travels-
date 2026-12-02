@@ -64,7 +64,7 @@ export function CatalogPhotoCarousel({
       if (active === 0) playDirection.current = 1
       if (active === count - 1) playDirection.current = -1
       scrollToPhoto(track.current, active + playDirection.current, false)
-    }, 5500)
+    }, 2400)
     return () => window.clearTimeout(timeout)
   }, [active, autoPlay, count, inView])
 

@@ -90,7 +90,7 @@ export function DestinationPage({
     if (heroPaused || heroMediaSlides.length < 2) return
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const current = heroMediaSlides[heroSlideIdx % heroMediaSlides.length]
-    const delayMs = current?.type === 'video' ? 8500 : 5000
+    const delayMs = current?.type === 'video' ? 6000 : 2800
     const timer = window.setTimeout(() => {
       setHeroSlideIdx((prev) => (prev + 1) % heroMediaSlides.length)
     }, delayMs)
