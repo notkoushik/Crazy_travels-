@@ -31,125 +31,134 @@ export function DashboardTab({
   onAddNewPackage,
 }: DashboardTabProps) {
   return (
-    <div className="space-y-8 max-w-7xl font-inter">
-      {/* Top Welcome & Quick Actions */}
+    <div className="w-full space-y-6 font-inter">
+      {/* Header & Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
-            Executive Dashboard
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
+            Dashboard
           </h1>
-          <p className="text-xs md:text-sm text-slate-500 mt-1">
-            Real-time operational summary across packages, live customer reservations, and CRM inquiries.
+          <p className="text-sm text-slate-500 mt-1">
+            Overview of your destinations, bookings, and customer trip inquiries.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={onAddNewDestination}
-            className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all shadow-2xs flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all shadow-2xs flex items-center gap-1.5"
           >
             <Icon name="plus" size={14} className="text-slate-500" /> Add Destination
           </button>
           <button
             onClick={onAddNewPackage}
-            className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5"
           >
             <Icon name="plus" size={14} /> Add Tour Package
           </button>
         </div>
       </div>
 
-      {/* 4 Metric KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Total Booked Volume</span>
-            <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600">
+      {/* 4 Clean Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Booked Revenue</span>
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <Icon name="wallet" size={16} />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2 tracking-tight tabular-nums font-inter-tight">
+          <div className="text-2xl font-bold text-slate-900 mt-3 tracking-tight tabular-nums font-inter-tight">
             ₹{totalRevenue.toLocaleString('en-IN')}
           </div>
-          <div className="text-xs text-slate-600 mt-2">Recorded estimates for confirmed and completed bookings</div>
+          <p className="text-xs text-slate-500 mt-1.5">Confirmed &amp; completed trips</p>
         </div>
 
-        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Quote Requests &amp; Bookings</span>
-            <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600">
+        <button
+          type="button"
+          onClick={() => setActiveTab('bookings')}
+          className="text-left p-5 rounded-2xl bg-white border border-slate-200/80 hover:border-slate-300 shadow-2xs transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Bookings</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
               <Icon name="calendar" size={16} />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2 tracking-tight tabular-nums font-inter-tight">
-            {bookings.length} reservations
+          <div className="text-2xl font-bold text-slate-900 mt-3 tracking-tight tabular-nums font-inter-tight">
+            {bookings.length} total
           </div>
-          <div className="text-xs text-slate-500 mt-2">
-            {confirmedBookingsCount} confirmed & voucher issued
-          </div>
-        </div>
+          <p className="text-xs text-slate-500 mt-1.5">{confirmedBookingsCount} confirmed</p>
+        </button>
 
-        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Customer Inquiries</span>
-            <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600">
+        <button
+          type="button"
+          onClick={() => setActiveTab('inquiries')}
+          className="text-left p-5 rounded-2xl bg-white border border-slate-200/80 hover:border-slate-300 shadow-2xs transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Trip Inquiries</span>
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
               <Icon name="messageSquare" size={16} />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2 tracking-tight tabular-nums font-inter-tight">
-            {inquiries.length} inquiries
+          <div className="text-2xl font-bold text-slate-900 mt-3 tracking-tight tabular-nums font-inter-tight">
+            {inquiries.length} requests
           </div>
-          <div className="text-xs text-blue-600 mt-2 font-medium">
-            {newInquiriesCount} new leads awaiting callback
-          </div>
-        </div>
+          <p className="text-xs text-blue-600 mt-1.5 font-semibold">
+            {newInquiriesCount} new waiting for callback
+          </p>
+        </button>
 
-        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Featured Destinations</span>
-            <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600">
+        <button
+          type="button"
+          onClick={() => setActiveTab('destinations')}
+          className="text-left p-5 rounded-2xl bg-white border border-slate-200/80 hover:border-slate-300 shadow-2xs transition-colors"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Destinations</span>
+            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
               <Icon name="map" size={16} />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2 tracking-tight tabular-nums font-inter-tight">
-            {destinationsCount} active
+          <div className="text-2xl font-bold text-slate-900 mt-3 tracking-tight tabular-nums font-inter-tight">
+            {destinationsCount} live
           </div>
-          <div className="text-xs text-slate-500 mt-2">
-            Published destination listings
-          </div>
-        </div>
+          <p className="text-xs text-slate-500 mt-1.5">Active places on website</p>
+        </button>
       </div>
 
-      {/* Two Column Layout: Recent Bookings & Inquiries */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent Bookings Box */}
-        <div className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between">
+      {/* Two Column Clean Lists: Recent Bookings & Trip Inquiries */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Recent Bookings */}
+        <section className="rounded-2xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
             <div>
               <h2 className="font-bold text-base text-slate-900 font-inter-tight">
-                Recent Customer Bookings
+                Recent Bookings
               </h2>
-              <p className="text-xs text-slate-500">Latest reservation departures</p>
+              <p className="text-xs text-slate-500">Latest customer reservations</p>
             </div>
             <button
               onClick={() => setActiveTab('bookings')}
-              className="text-xs text-slate-700 hover:text-slate-900 font-semibold"
+              className="text-xs text-slate-700 hover:text-slate-900 font-semibold px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
             >
               View All ({bookings.length}) →
             </button>
           </div>
 
-          <div className="space-y-2.5">
-            {bookings.slice(0, 4).map((b) => (
+          <div className="divide-y divide-slate-100">
+            {bookings.slice(0, 5).map((b) => (
               <div
                 key={b.bookingId}
-                className="p-3.5 rounded-lg bg-slate-50/70 border border-slate-200/60 flex items-center justify-between text-xs hover:bg-slate-100/70 transition-colors"
+                onClick={() => setSelectedBooking(b)}
+                className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/90 cursor-pointer transition-colors"
               >
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-semibold text-slate-900">{b.bookingId}</span>
+                    <span className="font-semibold text-sm text-slate-900 truncate">{b.customerName}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                        b.status === 'Confirmed' || b.status === 'Voucher Issued'
+                      className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                        b.status === 'Confirmed' || b.status === 'Voucher Issued' || b.status === 'Completed'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : 'bg-amber-50 text-amber-700 border-amber-200'
                       }`}
@@ -157,54 +166,52 @@ export function DashboardTab({
                       {b.status}
                     </span>
                   </div>
-                  <div className="text-slate-800 font-medium mt-1">{b.customerName}</div>
-                  <div className="text-slate-500 text-[11px]">{b.packageName}</div>
+                  <div className="text-xs text-slate-500 truncate mt-0.5">
+                    <span className="font-mono text-[11px] text-slate-400 mr-1.5">{b.bookingId}</span>
+                    · {b.packageName}
+                  </div>
                 </div>
 
-                <div className="text-right">
+                <div className="text-right shrink-0">
                   <div className="font-bold text-slate-900 text-sm tabular-nums font-inter-tight">
                     ₹{b.totalPrice.toLocaleString('en-IN')}
                   </div>
-                  <button
-                    onClick={() => setSelectedBooking(b)}
-                    className="mt-1 text-[11px] text-slate-600 hover:text-slate-900 font-medium underline"
-                  >
-                    Details
-                  </button>
+                  <span className="text-[11px] text-slate-500 font-medium">Open →</span>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Recent Inquiries Box */}
-        <div className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between">
+        {/* Recent Trip Inquiries */}
+        <section className="rounded-2xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
             <div>
               <h2 className="font-bold text-base text-slate-900 font-inter-tight">
-                Custom Trip Leads (CRM)
+                Recent Trip Inquiries
               </h2>
-              <p className="text-xs text-slate-500">Incoming tailor-made tour requests</p>
+              <p className="text-xs text-slate-500">Customers requesting custom itineraries</p>
             </div>
             <button
               onClick={() => setActiveTab('inquiries')}
-              className="text-xs text-slate-700 hover:text-slate-900 font-semibold"
+              className="text-xs text-slate-700 hover:text-slate-900 font-semibold px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
             >
-              Manage Leads ({inquiries.length}) →
+              View All ({inquiries.length}) →
             </button>
           </div>
 
-          <div className="space-y-2.5">
-            {inquiries.slice(0, 4).map((inq) => (
+          <div className="divide-y divide-slate-100">
+            {inquiries.slice(0, 5).map((inq) => (
               <div
                 key={inq.id}
-                className="p-3.5 rounded-lg bg-slate-50/70 border border-slate-200/60 flex items-center justify-between text-xs hover:bg-slate-100/70 transition-colors"
+                onClick={() => setSelectedInquiry(inq)}
+                className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/90 cursor-pointer transition-colors"
               >
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900">{inq.fullName}</span>
+                    <span className="font-semibold text-sm text-slate-900 truncate">{inq.fullName}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                      className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                         inq.status === 'New'
                           ? 'bg-blue-50 text-blue-700 border-blue-200'
                           : 'bg-slate-100 text-slate-700 border-slate-200'
@@ -213,27 +220,21 @@ export function DashboardTab({
                       {inq.status}
                     </span>
                   </div>
-                  <div className="text-slate-600 font-medium mt-1">
-                    {inq.preferredDestination} · {inq.travelMonth}
+                  <div className="text-xs text-slate-500 truncate mt-0.5">
+                    {inq.preferredDestination} · {inq.travelMonth} · {inq.phone}
                   </div>
-                  <div className="text-slate-400 text-[11px]">{inq.phone}</div>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-[11px] text-slate-500 block font-mono">
-                    {inq.budgetPerPerson}
-                  </span>
-                  <button
-                    onClick={() => setSelectedInquiry(inq)}
-                    className="mt-1 text-[11px] text-slate-600 hover:text-slate-900 font-medium underline"
-                  >
-                    View Lead
-                  </button>
+                <div className="text-right shrink-0">
+                  <div className="text-xs font-semibold text-slate-700 font-mono">
+                    {inq.budgetPerPerson || 'Custom'}
+                  </div>
+                  <span className="text-[11px] text-slate-500 font-medium">Open →</span>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   )

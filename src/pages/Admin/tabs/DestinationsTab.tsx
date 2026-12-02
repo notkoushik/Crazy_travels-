@@ -18,14 +18,14 @@ export function DestinationsTab({
   onDeleteDestination,
 }: DestinationsTabProps) {
   return (
-    <div className="space-y-6 max-w-7xl font-inter">
+    <div className="w-full space-y-6 font-inter">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
-            Destinations & Fort Window Spotlight
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
+            Destinations
           </h1>
-          <p className="text-xs md:text-sm text-slate-500 mt-1">
-            Manage the trending destinations featured on the homepage in the iconic Rajasthan fort window arch design.
+          <p className="text-sm text-slate-500 mt-1">
+            Manage destination pages, pricing, add-on stops, and the homepage oval card photos.
           </p>
         </div>
         <button
