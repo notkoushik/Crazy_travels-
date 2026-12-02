@@ -976,34 +976,41 @@
 .social-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; align-items: center; }
 .social-intro h2 { margin-top: 13px; font-family: var(--travel-heading-font); font-size: 48px; font-weight: 400; line-height: 1.03; }
 .social-intro p { margin-top: 18px; color: #52635d; font-size: 12px; line-height: 1.6; }
-.social-track-wrap { position: relative; min-width: 0; }
+.social-track-wrap { position: relative; min-width: 0; padding-inline: 54px; }
 .social-edge-arrow {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 20;
   display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
   border: 1px solid rgba(11, 73, 65, 0.16); border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94); color: var(--forest);
-  box-shadow: 0 8px 22px rgba(7, 47, 43, 0.18); backdrop-filter: blur(6px);
-  transition: transform .18s ease, background .18s ease;
+  background: rgba(255, 255, 255, 0.96); color: var(--forest);
+  box-shadow: 0 8px 22px rgba(7, 47, 43, 0.14);
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
 }
-.social-edge-arrow:hover { background: #ffffff; transform: translateY(-50%) scale(1.06); }
-.social-edge-arrow-left { left: 10px; }
-.social-edge-arrow-right { right: 10px; }
+.social-edge-arrow:hover { background: var(--forest); color: #ffffff; transform: translateY(-50%) scale(1.06); }
+.social-edge-arrow-left { left: 0; }
+.social-edge-arrow-right { right: 0; }
 .social-track {
   display: flex;
   gap: 18px;
   overflow-x: auto;
+  scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   scrollbar-width: none;
 }
 @media (max-width: 639px) {
+  .social-track-wrap {
+    padding-inline: 0;
+  }
   .social-edge-arrow {
     display: none;
   }
 }
 .social-track::-webkit-scrollbar { display: none; }
-.social-card { position: relative; flex: 0 0 240px; height: 390px; overflow: hidden; border-radius: 18px; color: white; scroll-snap-align: start; }
+.social-card { position: relative; flex: 0 0 calc((100% - 36px) / 3); min-width: 215px; height: 400px; overflow: hidden; border-radius: 18px; color: white; scroll-snap-align: start; }
+@media (max-width: 1024px) and (min-width: 640px) {
+  .social-card { flex: 0 0 calc((100% - 18px) / 2); }
+}
 .planner { margin-block: 95px; min-height: 380px; display: grid; grid-template-columns: .9fr 1.1fr; overflow: hidden; border-radius: 22px; background: var(--sand); }
 .planner-art { position: relative; display: grid; place-items: center; background: var(--coral); color: white; overflow: hidden; }
 .planner-art > svg { position: relative; z-index: 2; transform: rotate(-15deg); }
