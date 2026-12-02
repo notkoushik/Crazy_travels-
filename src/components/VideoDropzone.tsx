@@ -10,6 +10,30 @@ interface VideoDropzoneProps {
   placeholder?: string
   helperText?: string
   accept?: string
+  requireLandscape?: boolean
+}
+
+function assertLandscapeVideo(file: File): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file)
+    const video = document.createElement('video')
+    video.preload = 'metadata'
+    const cleanup = () => URL.revokeObjectURL(objectUrl)
+    video.onloadedmetadata = () => {
+      const { videoWidth, videoHeight } = video
+      cleanup()
+      if (videoWidth > 0 && videoHeight > 0 && videoWidth <= videoHeight) {
+        reject(new Error('Only horizontal (landscape) videos are accepted. Vertical videos cannot be uploaded.'))
+      } else {
+        resolve()
+      }
+    }
+    video.onerror = () => {
+      cleanup()
+      reject(new Error('Could not read video dimensions. Please choose a valid MP4 or WebM file.'))
+    }
+    video.src = objectUrl
+  })
 }
 
 const ACCEPTED_VIDEO_TYPES = ['video/mp4', 'video/webm']
@@ -29,12 +53,16 @@ async function parseJsonError(response: Response, fallback: string) {
 export async function uploadVideoFromDevice(
   file: File,
   onProgress?: (percent: number) => void,
+  requireLandscape = true,
 ): Promise<string> {
   if (!ACCEPTED_VIDEO_TYPES.includes(file.type)) {
     throw new Error('Choose an MP4 or WebM video file.')
   }
   if (file.size < 1 || file.size > MAX_VIDEO_BYTES) {
     throw new Error('Choose a video file that is 60 MB or smaller.')
+  }
+  if (requireLandscape) {
+    await assertLandscapeVideo(file)
   }
 
   const startRes = await fetch('/api/reel-videos', {
@@ -88,7 +116,8 @@ export function VideoDropzone({
   onUploadingChange,
   label = 'Video',
   placeholder = '/Video/optimized/destination_kedarnath.mp4 or https://...',
-  helperText = 'Upload an MP4 or WebM video from your device (up to 60 MB) or paste a video link.',
+  helperText = 'Upload a horizontal (landscape) MP4 or WebM video (up to 60 MB) or paste a link.',
+  requireLandscape = true,
 }: VideoDropzoneProps) {
   const fieldId = useId()
   const fileInput = useRef<HTMLInputElement>(null)
@@ -106,7 +135,7 @@ export function VideoDropzone({
     setProgress(0)
     onUploadingChange?.(true)
     try {
-      const uploadedUrl = await uploadVideoFromDevice(file, (pct) => setProgress(pct))
+      const uploadedUrl = await uploadVideoFromDevice(file, (pct) => setProgress(pct), requireLandscape)
       onChange(uploadedUrl)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The video upload did not finish.')

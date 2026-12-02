@@ -51,7 +51,7 @@ export const heroSlides = [
     actionRoute: 'destination/manali',
   },
   {
-    image: '/Video/optimized/destination_kinnaur_poster.jpg',
+    image: '/catalog-photos/High_quality/Manali/9.avif',
     eyebrow: 'Parvati riverside escape',
     title: 'Slow mornings in Kasol & Manikaran.',
     copy: 'Pine forest trails, riverside cafés, geothermal hot springs at Manikaran Sahib, and cosy valley camps.',
@@ -84,7 +84,7 @@ export const DEFAULT_MANALI_CUSTOMIZATION_STOPS: DestinationCustomizationStop[] 
       'HPCA Cricket Stadium & Kangra tea gardens',
     ],
     allowedDurations: ['3D/2N', '4D/3N', '5D/4N'],
-    image: '/Video/optimized/destination_kinnaur_poster.jpg',
+    image: '/catalog-photos/High_quality/Manali/9.avif',
   },
   {
     id: 'dalhousie',
@@ -204,7 +204,7 @@ export const nationalDestinations: DestinationItem[] = [
       socialHimachal,
       '/Video/optimized/destination_himachal_poster.jpg',
       '/Video/optimized/destination_adventure_poster.jpg',
-      '/Video/optimized/destination_kinnaur_poster.jpg',
+      '/catalog-photos/High_quality/Manali/9.avif',
       '/Instagram_videos/thumbnails/reel_05_poster.jpg',
     ],
     bestTimeToVisit: 'April to July for crisp alpine weather; December to March for Solang & Atal Tunnel snow',
@@ -238,12 +238,12 @@ export const nationalDestinations: DestinationItem[] = [
     region: 'North India',
     price: '₹8,499',
     priceNum: 8499,
-    image: '/Video/optimized/destination_kinnaur_poster.jpg',
+    image: '/catalog-photos/High_quality/Manali/9.avif',
     season: 'All Year (Peak Apr–Jul & Dec–Jan)',
     duration: '4–5 days',
     tagline: 'Parvati riverside camps, cafés & Manikaran hot springs',
-    videoUrl: '/Video/optimized/destination_kinnaur.mp4',
-    posterUrl: '/Video/optimized/destination_kinnaur_poster.jpg',
+    videoUrl: '/Video/optimized/destination_himachal.mp4',
+    posterUrl: '/catalog-photos/High_quality/Manali/9.avif',
     description:
       'Combine Manali and Kullu with India’s beloved Parvati Valley hub—Kasol Market, riverside hotels or camps, Manikaran Sahib Gurudwara, and natural geothermal hot springs.',
     highlights: [
@@ -252,7 +252,7 @@ export const nationalDestinations: DestinationItem[] = [
       'Seamless extension with Manali local sights, Solang Valley & Kullu',
     ],
     gallery: [
-      '/Video/optimized/destination_kinnaur_poster.jpg',
+      '/catalog-photos/High_quality/Manali/9.avif',
       '/Instagram_videos/thumbnails/reel_05_poster.jpg',
       '/Video/optimized/destination_himachal_poster.jpg',
       '/Video/optimized/destination_adventure_poster.jpg',
@@ -305,7 +305,7 @@ export const nationalDestinations: DestinationItem[] = [
       '/Video/optimized/destination_adventure_poster.jpg',
       '/Video/optimized/destination_kedarnath_poster.jpg',
       '/Video/optimized/destination_himachal_poster.jpg',
-      '/Video/optimized/destination_kinnaur_poster.jpg',
+      '/catalog-photos/High_quality/Manali/9.avif',
     ],
     bestTimeToVisit: 'March to July for crisp hill weather; December to February for Kufri winter snow',
     idealFor: 'Families, Honeymoon Couples & Road Trip Squads',
@@ -408,7 +408,7 @@ export const nationalDestinations: DestinationItem[] = [
     "season": "All Year (Peak Oct–Feb, Monsoon/Green Mar–Sep)",
     "duration": "4–6 days",
     "tagline": "Munnar tea estates, Alleppey backwaters & Varkala cliffs",
-    "videoUrl": "/Video/optimized/destination_kinnaur.mp4",
+    "videoUrl": "/Video/optimized/destination_himachal.mp4",
     "posterUrl": "/catalog-photos/kerala-houseboat.jpg",
     "description": "Discover God’s Own Country by private personal cab—covering Munnar waterfalls & tea hills, Thekkady Periyar Lake, Alleppey backwaters, Varkala cliffs, Jatayu Earth’s Center, and Thiruvananthapuram across 4D/3N, 5D/4N, and 6D/5N circuits.",
     "highlights": [
@@ -542,7 +542,7 @@ export const allPackages: PackageItem[] = [
   "image": "/Video/optimized/destination_himachal_poster.jpg",
   "gallery": [
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg",
     "/Instagram_videos/thumbnails/reel_05_poster.jpg"
   ],
@@ -658,9 +658,9 @@ export const allPackages: PackageItem[] = [
   "discount": "29% OFF",
   "rating": 4.8,
   "reviewCount": 85,
-  "image": "/Video/optimized/destination_kinnaur_poster.jpg",
+  "image": "/catalog-photos/High_quality/Manali/9.avif",
   "gallery": [
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg",
     "/Instagram_videos/thumbnails/reel_05_poster.jpg",
     "/Video/optimized/destination_kedarnath_poster.jpg"
@@ -901,7 +901,7 @@ export const allPackages: PackageItem[] = [
     "/Instagram_videos/thumbnails/reel_05_poster.jpg",
     "/Video/optimized/destination_kedarnath_poster.jpg",
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg"
+    "/catalog-photos/High_quality/Manali/9.avif"
   ],
   "overview": "A 4-day, 3-night bachelor tour covering Manali, Atal Tunnel, Kullu, and Kasol with 3 nights stay in Manali, round-trip Delhi bus tickets, and a personal cab throughout.",
   "highlights": [
@@ -1032,7 +1032,7 @@ export const allPackages: PackageItem[] = [
   "gallery": [
     "/Video/optimized/destination_kedarnath_poster.jpg",
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg"
   ],
   "overview": "A fast-paced 4-day, 3-night Shimla–Manali bachelor road trip conducted entirely by private cab from Delhi. Spans 2 nights in Manali and 1 night in Shimla, covering Solang Valley, Atal Tunnel, Kullu, Kufri, and Shimla Mall Road.",
@@ -1163,7 +1163,7 @@ export const allPackages: PackageItem[] = [
   "image": "/Video/optimized/destination_himachal_poster.jpg",
   "gallery": [
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg",
     "/Instagram_videos/thumbnails/reel_05_poster.jpg"
   ],
@@ -1292,9 +1292,9 @@ export const allPackages: PackageItem[] = [
   "discount": "27% OFF",
   "rating": 4.9,
   "reviewCount": 80,
-  "image": "/Video/optimized/destination_kinnaur_poster.jpg",
+  "image": "/catalog-photos/High_quality/Manali/9.avif",
   "gallery": [
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg",
     "/Instagram_videos/thumbnails/reel_05_poster.jpg",
     "/Video/optimized/destination_kedarnath_poster.jpg"
@@ -1561,7 +1561,7 @@ export const allPackages: PackageItem[] = [
     "/Instagram_videos/thumbnails/reel_05_poster.jpg",
     "/Video/optimized/destination_kedarnath_poster.jpg",
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg"
+    "/catalog-photos/High_quality/Manali/9.avif"
   ],
   "overview": "A 4-day, 3-night Shimla–Manali family holiday travelling completely by private cab from Delhi. Includes 2 nights in Manali and 1 night in Shimla, covering Solang Valley, Atal Tunnel, Kullu, Kufri, and Shimla local heritage spots.",
   "highlights": [
@@ -1691,7 +1691,7 @@ export const allPackages: PackageItem[] = [
   "gallery": [
     "/Video/optimized/destination_kedarnath_poster.jpg",
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg"
   ],
   "overview": "A 4-day, 3-night Kasol–Manali honeymoon package priced per couple with 3 comfortable nights in Manali, a romantic candlelight dinner and bed decoration with cake, round-trip Delhi bus tickets, and 4 days of personal taxi sightseeing.",
@@ -1822,7 +1822,7 @@ export const allPackages: PackageItem[] = [
   "image": "/Video/optimized/destination_himachal_poster.jpg",
   "gallery": [
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg",
     "/Instagram_videos/thumbnails/reel_05_poster.jpg"
   ],
@@ -1951,9 +1951,9 @@ export const allPackages: PackageItem[] = [
   "discount": "29% OFF",
   "rating": 4.8,
   "reviewCount": 75,
-  "image": "/Video/optimized/destination_kinnaur_poster.jpg",
+  "image": "/catalog-photos/High_quality/Manali/9.avif",
   "gallery": [
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg",
     "/Instagram_videos/thumbnails/reel_05_poster.jpg",
     "/Video/optimized/destination_kedarnath_poster.jpg"
@@ -2235,7 +2235,7 @@ export const allPackages: PackageItem[] = [
     "/Instagram_videos/thumbnails/reel_05_poster.jpg",
     "/Video/optimized/destination_kedarnath_poster.jpg",
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg"
+    "/catalog-photos/High_quality/Manali/9.avif"
   ],
   "overview": "A comprehensive 5-day, 4-night Shimla–Manali bachelor tour by private cab featuring 3 nights in Manali and 1 night in Shimla. Highlights include Atal Tunnel, Solang Valley, Kullu rafting & paragliding, Pandoh Dam en route, and Kufri.",
   "highlights": [
@@ -2380,7 +2380,7 @@ export const allPackages: PackageItem[] = [
   "gallery": [
     "/Video/optimized/destination_kedarnath_poster.jpg",
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg"
   ],
   "overview": "The ultimate 5-day, 4-night bachelor expedition by private cab spanning Manali (2N), Kasol (1N), and Shimla (1N). Covers snow peaks, Kullu adventure sports, Kasol riverside vibes, Manikaran hot springs, and Shimla landmarks.",
@@ -2525,7 +2525,7 @@ export const allPackages: PackageItem[] = [
   "image": "/Video/optimized/destination_himachal_poster.jpg",
   "gallery": [
     "/Video/optimized/destination_himachal_poster.jpg",
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg",
     "/Instagram_videos/thumbnails/reel_05_poster.jpg"
   ],
@@ -2667,9 +2667,9 @@ export const allPackages: PackageItem[] = [
   "discount": "22% OFF",
   "rating": 4.9,
   "reviewCount": 70,
-  "image": "/Video/optimized/destination_kinnaur_poster.jpg",
+  "image": "/catalog-photos/High_quality/Manali/9.avif",
   "gallery": [
-    "/Video/optimized/destination_kinnaur_poster.jpg",
+    "/catalog-photos/High_quality/Manali/9.avif",
     "/Video/optimized/destination_adventure_poster.jpg",
     "/Instagram_videos/thumbnails/reel_05_poster.jpg",
     "/Video/optimized/destination_kedarnath_poster.jpg"
@@ -6364,7 +6364,7 @@ export const hotelStays: StayItem[] = [
     price: '₹4,200',
     priceNum: 4200,
     rating: 4.8,
-    image: '/Video/optimized/destination_kinnaur_poster.jpg',
+    image: '/catalog-photos/High_quality/Manali/9.avif',
     amenities: ['Parvati Riverfront', 'Swiss & Cedar Cottages', 'Bonfire Evenings', 'Café Access', '24/7 Care'],
     description:
       'Wake to the gentle roar of the Parvati River with direct access to Kasol Market cafés and the Manikaran hot-spring route.',
@@ -6410,7 +6410,7 @@ export const roadTrips: RoadTripItem[] = [
     days: '4 Days',
     distance: '85 km (Valley Sector)',
     difficulty: 'Easy',
-    image: '/Video/optimized/destination_kinnaur_poster.jpg',
+    image: '/catalog-photos/High_quality/Manali/9.avif',
     highlights: [
       'Parvati riverside camping & café hopping in Kasol',
       'Sacred Manikaran Sahib Gurudwara & geothermal hot springs',
@@ -6463,7 +6463,7 @@ export const stories: StoryItem[] = [
     author: 'Vikram & Squad',
     date: 'March 2026',
     readTime: '4 min read',
-    image: '/Video/optimized/destination_kinnaur_poster.jpg',
+    image: '/catalog-photos/High_quality/Manali/9.avif',
     snippet:
       'Between riverside cafés in Kasol and steaming geothermal waters at Manikaran Sahib, Parvati Valley moves at its own unhurried pace.',
     content: [
@@ -6513,7 +6513,7 @@ export const offers: OfferItem[] = [
     description:
       'Included on all 3D/2N, 4D/3N, and 5D/4N Manali, Kasol & Shimla couple packages: one night candlelight dinner and honeymoon bed decoration with cake.',
     minBooking: 'Applicable on all Couple tiers',
-    image: '/Video/optimized/destination_kinnaur_poster.jpg',
+    image: '/catalog-photos/High_quality/Manali/9.avif',
   },
   {
     id: 'offer-shimla-loop',
@@ -6630,7 +6630,7 @@ export const officeLocations: OfficeLocation[] = [
 export const socialStories = [
   { place: 'Manali & Solang', image: socialHimachal, duration: '0:30', caption: 'Snow slopes and hot mountain tea above Solang Valley.' },
   { place: 'Atal Tunnel & Sissu', image: '/Video/optimized/destination_himachal_poster.jpg', duration: '0:45', caption: 'Crossing into crisp Lahaul winter views past Atal Tunnel.' },
-  { place: 'Kasol & Manikaran', image: '/Video/optimized/destination_kinnaur_poster.jpg', duration: '0:35', caption: 'Parvati riverside cafés and steaming Manikaran hot springs.' },
+  { place: 'Kasol & Manikaran', image: '/catalog-photos/High_quality/Manali/9.avif', duration: '0:35', caption: 'Parvati riverside cafés and steaming Manikaran hot springs.' },
   { place: 'Shimla & Kufri', image: '/Video/optimized/destination_adventure_poster.jpg', duration: '0:50', caption: 'Golden twilight over The Ridge, Christ Church & Kufri.' },
 ]
 

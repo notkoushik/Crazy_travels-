@@ -57,6 +57,20 @@ export const destinationVideos: Record<string, DestinationVideoInfo> = {
     tagline: 'Breezy mountain valleys, wooden havens and high-altitude road trips',
     locationBadge: 'Himachal Pradesh',
   },
+  kasol: {
+    videoUrl: '/Video/optimized/destination_himachal.mp4',
+    posterUrl: '/Video/optimized/destination_himachal_poster.jpg',
+    title: 'Parvati Valley, Pine Forests & Riverside Trails',
+    tagline: 'Slow mornings by the Parvati River and misty Himalayan valleys',
+    locationBadge: 'Kasol & Parvati Valley',
+  },
+  shimla: {
+    videoUrl: '/Video/optimized/destination_shimla.mp4',
+    posterUrl: '/Video/optimized/destination_shimla_poster.jpg',
+    title: 'Colonial Ridges, Pine Hills & Kufri Peaks',
+    tagline: 'Heritage Mall Road walks, misty cedar ridges and snow views',
+    locationBadge: 'Shimla & Kufri',
+  },
   kedarnath: {
     videoUrl: '/Video/optimized/destination_kedarnath.mp4',
     posterUrl: '/Video/optimized/destination_kedarnath_poster.jpg',
@@ -79,8 +93,8 @@ export const destinationVideos: Record<string, DestinationVideoInfo> = {
     locationBadge: 'Rajasthan · Royal Heritage',
   },
   goa: {
-    videoUrl: '/Video/optimized/destination_kerala_backwaters.mp4',
-    posterUrl: '/Video/optimized/destination_kerala_backwaters_poster.jpg',
+    videoUrl: '/Video/optimized/destination_kerala.mp4',
+    posterUrl: '/Video/optimized/destination_kerala_poster.jpg',
     title: 'Coastal Sunsets, Secret Coves & Palms',
     tagline: 'Secluded beaches, colonial villas and gentle river cruises',
     locationBadge: 'Goa Coastal Retreat',

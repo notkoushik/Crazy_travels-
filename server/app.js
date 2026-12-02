@@ -402,6 +402,11 @@ const ensureDestinationPhotosUpgraded = () => {
         [slug, image, JSON.stringify(gallery)]
       )
     }
+    await pool.query(
+      `UPDATE destinations
+       SET video_url = ''
+       WHERE video_url IN ('/Video/optimized/destination_kinnaur.mp4', '/Video/optimized/destination_kerala_backwaters.mp4')`
+    )
   })().catch((err) => {
     destinationPhotosUpgradeReady = undefined
     console.error('Destination photo upgrade failed:', err.message)

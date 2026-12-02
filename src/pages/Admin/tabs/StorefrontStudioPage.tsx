@@ -70,6 +70,11 @@ const HERO_VIDEO_PRESETS = [
     posterUrl: '/Video/optimized/destination_sikkim_poster.jpg',
   },
   {
+    label: 'Shimla Colonial Ridges & Snow Hills (1080p HD)',
+    videoUrl: '/Video/optimized/destination_shimla.mp4',
+    posterUrl: '/Video/optimized/destination_shimla_poster.jpg',
+  },
+  {
     label: 'Ladakh High Passes & Monasteries (16:9 HD)',
     videoUrl: '/Video/optimized/destination_ladakh.mp4',
     posterUrl: '/Video/optimized/destination_ladakh_poster.jpg',

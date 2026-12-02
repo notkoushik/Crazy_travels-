@@ -169,7 +169,7 @@ export const defaultStorefrontConfig: StorefrontConfig = {
       title: 'Built around you',
       description: 'Your pace, preferences and non-negotiables come first.',
       displayOrder: 2,
-      stageImage: '/Video/optimized/destination_kinnaur_poster.jpg',
+      stageImage: '/catalog-photos/High_quality/Manali/9.avif',
     },
     {
       id: 'pillar-3',
