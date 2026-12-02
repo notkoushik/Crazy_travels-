@@ -1,4 +1,16 @@
+let specialsGallerySchemaReady
+function ensureSpecialsGallerySchema(pool) {
+  specialsGallerySchemaReady ??= pool
+    .query(`ALTER TABLE homepage_specials ADD COLUMN IF NOT EXISTS gallery JSONB DEFAULT '[]'::jsonb`)
+    .catch((err) => {
+      specialsGallerySchemaReady = undefined
+      throw err
+    })
+  return specialsGallerySchemaReady
+}
+
 export async function fetchStorefrontConfig(pool) {
+  await ensureSpecialsGallerySchema(pool).catch(() => {})
   const [specialsRes, boardRes, pillarsRes, statsRes, headersRes] = await Promise.all([
     pool.query('SELECT * FROM homepage_specials ORDER BY slot_index ASC'),
     pool.query('SELECT * FROM homepage_board_feature LIMIT 1'),
@@ -26,6 +38,7 @@ export async function fetchStorefrontConfig(pool) {
       description: r.description,
       priceNum: r.price_num,
       image: r.image,
+      gallery: Array.isArray(r.gallery) ? r.gallery : [],
       actionRoute: r.action_route,
       actionLabel: r.action_label,
     })),
@@ -85,8 +98,10 @@ export function registerStorefrontRoutes(app, pool, requireAdminAuth) {
   // ========================================================
   app.put('/api/storefront/specials/:slotIndex', requireAdminAuth, async (req, res) => {
     try {
+      await ensureSpecialsGallerySchema(pool)
       const slotIndex = parseInt(req.params.slotIndex, 10)
-      const { badge, title, description, priceNum, image, actionRoute, actionLabel } = req.body
+      const { badge, title, description, priceNum, image, gallery, actionRoute, actionLabel } = req.body
+      const galleryJson = Array.isArray(gallery) ? JSON.stringify(gallery.filter(Boolean)) : null
 
       const result = await pool.query(
         `UPDATE homepage_specials
@@ -95,12 +110,13 @@ export function registerStorefrontRoutes(app, pool, requireAdminAuth) {
              description = COALESCE($3, description),
              price_num = COALESCE($4, price_num),
              image = COALESCE($5, image),
-             action_route = COALESCE($6, action_route),
-             action_label = COALESCE($7, action_label),
+             gallery = COALESCE($6::jsonb, gallery),
+             action_route = COALESCE($7, action_route),
+             action_label = COALESCE($8, action_label),
              updated_at = NOW()
-         WHERE slot_index = $8
+         WHERE slot_index = $9
          RETURNING *`,
-        [badge, title, description, priceNum, image, actionRoute, actionLabel, slotIndex]
+        [badge, title, description, priceNum, image, galleryJson, actionRoute, actionLabel, slotIndex]
       )
 
       if (result.rows.length === 0) {

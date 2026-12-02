@@ -451,10 +451,19 @@ export function HomePage({
   const special4 = sf.specials.find((s) => s.slotIndex === 4) || defaultStorefrontConfig.specials[3]
 
   const boardFeature = sf.boardFeature || defaultStorefrontConfig.boardFeature!
+  const legacyBoardImages = new Set([
+    '/catalog-photos/wayfare-social-himachal.webp',
+    '/catalog-photos/tsomgo-lake.jpg',
+    '/Video/optimized/destination_himachal_poster.jpg',
+  ])
+  const primaryBoardImage =
+    boardFeature.image && !legacyBoardImages.has(boardFeature.image)
+      ? boardFeature.image
+      : '/catalog-photos/High_quality/Manali/2.avif'
   const boardSlides = [
     {
       id: boardFeature.id || 'board-main',
-      image: boardFeature.image,
+      image: primaryBoardImage,
       partnerBadge: boardFeature.partnerBadge,
       headline: boardFeature.headline,
       description: boardFeature.description,
@@ -479,6 +488,15 @@ export function HomePage({
       actionLabel: 'Explore Kerala',
       actionRoute: 'destination/kerala' as RouteName,
     },
+    {
+      id: 'board-shimla',
+      image: '/catalog-photos/High_quality/shimla/2.avif',
+      partnerBadge: 'SHIMLA & KUFRI RIDGES',
+      headline: 'Colonial pine ridges and Kufri snow slopes',
+      description: 'Heritage Mall Road walks, scenic toy-train valleys, and cosy Himalayan stays across 4D/3N and 5D/4N routes.',
+      actionLabel: 'Explore Shimla',
+      actionRoute: 'destination/shimla' as RouteName,
+    },
   ]
   const [boardSlideIndex, setBoardSlideIndex] = useState(0)
   const [isBoardPaused, setIsBoardPaused] = useState(false)
@@ -489,7 +507,7 @@ export function HomePage({
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = window.setTimeout(() => {
       setBoardSlideIndex((prev) => (prev + 1) % boardSlides.length)
-    }, 5500)
+    }, 3000)
     return () => window.clearTimeout(timer)
   }, [boardSlideIndex, isBoardPaused, boardSlides.length])
 
@@ -602,11 +620,14 @@ export function HomePage({
     if (!slot || slot.actionRoute.startsWith('destination/') || slot.actionRoute === 'road-trips' || slot.actionRoute === 'packages') {
       return base
     }
-    const mergedImages = slot.image && !base.images.includes(slot.image)
-      ? [slot.image, ...base.images]
-      : slot.image
-        ? [slot.image, ...base.images.filter((img) => img !== slot.image)]
-        : base.images
+    const mergedImages =
+      slot.gallery && slot.gallery.length > 0
+        ? slot.gallery
+        : slot.image && !base.images.includes(slot.image)
+          ? [slot.image, ...base.images]
+          : slot.image
+            ? [slot.image, ...base.images.filter((img) => img !== slot.image)]
+            : base.images
     return {
       ...base,
       badge: slot.badge || base.badge,

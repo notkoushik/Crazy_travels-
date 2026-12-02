@@ -45,6 +45,7 @@ export interface SpecialItem {
   description: string
   priceNum?: number
   image: string
+  gallery?: string[]
   actionRoute: string
   actionLabel: string
 }
@@ -150,7 +151,7 @@ export const defaultStorefrontConfig: StorefrontConfig = {
     partnerBadge: 'Himachal Signature Circuit',
     headline: 'Manali, Kasol & Shimla — built around your pace',
     description: 'Start from any verified 3D/2N, 4D/3N, or 5D/4N route and add stops like Dharamshala, Dalhousie, Tosh, or Amritsar right on your itinerary.',
-    image: '/Video/optimized/destination_himachal_poster.jpg',
+    image: '/catalog-photos/High_quality/Manali/2.avif',
     actionRoute: 'destination/manali',
     actionLabel: 'Explore Manali',
   },

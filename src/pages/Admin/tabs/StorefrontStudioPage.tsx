@@ -18,6 +18,7 @@ import { Icon } from '../../../components/Icon'
 import { ImageDropzone } from '../../../components/ImageDropzone'
 import { VideoDropzone } from '../../../components/VideoDropzone'
 import { CatalogPhoto } from '../../../components/CatalogPhoto'
+import { GalleryEditor } from '../components/GalleryEditor'
 import { resolveDestinationCardImage } from '../../../data/destinationMedia'
 
 interface StorefrontStudioPageProps {
@@ -746,6 +747,51 @@ export function StorefrontStudioPage({
                     onChange={(url) => setSpecialForm((prev) => ({ ...prev, image: url }))}
                     helperText="Upload a high-resolution photo or paste a path like /catalog-photos/groups/couple.jpg"
                   />
+                </div>
+
+                <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-white p-4">
+                  {(() => {
+                    const defaultGalleries: Record<number, string[]> = {
+                      1: [
+                        '/catalog-photos/groups/couple.jpg',
+                        '/catalog-photos/groups/Couple_3.jpg',
+                        '/catalog-photos/groups/Couple_4.jpg',
+                        '/catalog-photos/groups/Couple_2.jpg',
+                      ],
+                      2: [
+                        '/catalog-photos/groups/Family_2.jpg',
+                        '/catalog-photos/groups/Family.jpg',
+                        '/catalog-photos/groups/Family_4.jpg',
+                      ],
+                      3: [
+                        '/catalog-photos/groups/Friends_3.jpg',
+                        '/catalog-photos/groups/Frineds.jpg',
+                        '/catalog-photos/groups/Friends_4.jpg',
+                        '/catalog-photos/groups/frineds_2.jpg',
+                        '/catalog-photos/groups/Friends_5.jpg',
+                      ],
+                      4: [
+                        '/catalog-photos/High_quality/kashmir/3.avif',
+                        '/catalog-photos/High_quality/Manali/4.avif',
+                        '/catalog-photos/High_quality/shimla/3.avif',
+                      ],
+                    }
+                    const currentGallery =
+                      specialForm.gallery ??
+                      (activeSpecial?.gallery && activeSpecial.gallery.length > 0
+                        ? activeSpecial.gallery
+                        : defaultGalleries[selectedSpecialIndex] || [])
+                    const primaryImg = specialForm.image ?? activeSpecial?.image ?? currentGallery[0] ?? ''
+                    return (
+                      <GalleryEditor
+                        cover={primaryImg}
+                        value={currentGallery}
+                        onChange={(nextGallery) =>
+                          setSpecialForm((prev) => ({ ...prev, gallery: nextGallery }))
+                        }
+                      />
+                    )
+                  })()}
                 </div>
               </div>
 
