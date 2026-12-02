@@ -79,9 +79,11 @@ export function DestinationPage({
   ]
   const [heroSlideIdx, setHeroSlideIdx] = useState(0)
   const [heroPaused, setHeroPaused] = useState(false)
+  const [isPortraitVideo, setIsPortraitVideo] = useState(false)
 
   useEffect(() => {
     setHeroSlideIdx(0)
+    setIsPortraitVideo(false)
   }, [destination.slug, destVideo?.videoUrl])
 
   useEffect(() => {
@@ -137,16 +139,37 @@ export function DestinationPage({
           onMouseLeave={() => setHeroPaused(false)}
         >
           {activeHeroSlide.type === 'video' ? (
-            <video
-              key={activeHeroSlide.url}
-              src={activeHeroSlide.url}
-              poster={activeHeroSlide.poster}
-              autoPlay
-              loop
-              muted={isVideoMuted}
-              playsInline
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-            />
+            <>
+              {isPortraitVideo && (
+                <img
+                  src={activeHeroSlide.poster || destination.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl brightness-50 pointer-events-none"
+                />
+              )}
+              <video
+                key={activeHeroSlide.url}
+                src={activeHeroSlide.url}
+                poster={activeHeroSlide.poster}
+                autoPlay
+                loop
+                muted={isVideoMuted}
+                playsInline
+                preload="auto"
+                onLoadedMetadata={(e) => {
+                  const v = e.currentTarget
+                  if (v.videoWidth > 0 && v.videoHeight > 0) {
+                    setIsPortraitVideo(v.videoWidth < v.videoHeight)
+                  }
+                }}
+                className={
+                  isPortraitVideo
+                    ? 'relative z-10 mx-auto h-full w-auto max-w-full object-contain'
+                    : 'absolute inset-0 w-full h-full object-cover'
+                }
+              />
+            </>
           ) : (
             <CatalogPhoto
               key={activeHeroSlide.url}
