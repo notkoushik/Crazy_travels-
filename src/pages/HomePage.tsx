@@ -1157,11 +1157,6 @@ export function HomePage({
                 {boardFeature.actionLabel} <Icon name="arrow" size={17} />
               </button>
             </div>
-            <div className="board-progress">
-              <i />
-              <i className="active" />
-              <i />
-            </div>
           </div>
         </div>
       </section>
