@@ -490,7 +490,7 @@ export function HomePage({
     },
     {
       id: 'board-shimla',
-      image: '/catalog-photos/High_quality/shimla/2.avif',
+      image: '/catalog-photos/High_quality/shimla/7.avif',
       partnerBadge: 'SHIMLA & KUFRI RIDGES',
       headline: 'Colonial pine ridges and Kufri snow slopes',
       description: 'Heritage Mall Road walks, scenic toy-train valleys, and cosy Himalayan stays across 4D/3N and 5D/4N routes.',
