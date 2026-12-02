@@ -211,6 +211,11 @@ export function DestinationEditor({
   const [customizationStops, setCustomizationStops] = useState<CustomizationStopDraft[]>(() =>
     (destination?.customizationOptions ?? []).map(stopToDraft)
   )
+  const [expandedStopKeys, setExpandedStopKeys] = useState<Record<string, boolean>>({})
+
+  const toggleStopExpanded = (key: string) => {
+    setExpandedStopKeys((prev) => ({ ...prev, [key]: !prev[key] }))
+  }
 
   const updateStop = (key: string, patch: Partial<Omit<CustomizationStopDraft, 'key'>>) => {
     setCustomizationStops((current) =>
@@ -602,22 +607,44 @@ export function DestinationEditor({
       >
         <DestinationAddonPickerRow
           currentStops={customizationStops}
-          onPick={(stop) => setCustomizationStops((current) => [...current, stopToDraft(stop)])}
+          onPick={(stop) => {
+            const draft = stopToDraft(stop)
+            setCustomizationStops((current) => [...current, draft])
+            setExpandedStopKeys((prev) => ({ ...prev, [draft.key]: true }))
+          }}
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-medium text-emerald-900" aria-live="polite">
             {customizationStops.length}{' '}
             {customizationStops.length === 1 ? 'add-on location' : 'add-on locations'} configured
           </p>
-          <button
-            type="button"
-            onClick={() =>
-              setCustomizationStops((current) => [...current, newCustomizationStop()])
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50"
-          >
-            <Icon name="plus" size={14} /> Add customization stop
-          </button>
+          <div className="flex items-center gap-2">
+            {customizationStops.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const anyCollapsed = customizationStops.some((s) => !expandedStopKeys[s.key])
+                  const next: Record<string, boolean> = {}
+                  for (const s of customizationStops) next[s.key] = anyCollapsed
+                  setExpandedStopKeys(next)
+                }}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                {customizationStops.some((s) => !expandedStopKeys[s.key]) ? 'Expand all' : 'Collapse all'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                const draft = newCustomizationStop()
+                setCustomizationStops((current) => [...current, draft])
+                setExpandedStopKeys((prev) => ({ ...prev, [draft.key]: true }))
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 shadow-2xs"
+            >
+              <Icon name="plus" size={14} /> Add customization stop
+            </button>
+          </div>
         </div>
 
         {!customizationStops.length && (
@@ -627,192 +654,233 @@ export function DestinationEditor({
           </p>
         )}
 
-        {customizationStops.map((stop, index) => {
-          const allDurationChoices = [
-            ...durationOptions,
-            ...stop.allowedDurations.filter(
-              (item) => !durationOptions.includes(item as (typeof durationOptions)[number])
-            ),
-          ]
-          const previewPrice = Number(stop.priceDelta.replace(/,/g, ''))
-          return (
-            <div
-              key={stop.key}
-              className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-emerald-900 px-2 py-0.5 text-xs font-bold text-white">
-                    Customization {index + 1}
-                  </span>
-                  <h3 className="text-sm font-semibold text-slate-900">
-                    {stop.name.trim() || `Add-On Location #${index + 1}`}
-                  </h3>
-                  <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                    +{stop.extraDays || '0'}D / +{stop.extraNights || '0'}N
-                    {stop.priceDelta.trim() && Number.isFinite(previewPrice) && previewPrice >= 0
-                      ? ` · +₹${Math.round(previewPrice).toLocaleString('en-IN')}`
-                      : ''}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
+        <div className="space-y-3">
+          {customizationStops.map((stop, index) => {
+            const allDurationChoices = [
+              ...durationOptions,
+              ...stop.allowedDurations.filter(
+                (item) => !durationOptions.includes(item as (typeof durationOptions)[number])
+              ),
+            ]
+            const previewPrice = Number(stop.priceDelta.replace(/,/g, ''))
+            const isExpanded = Boolean(expandedStopKeys[stop.key])
+            return (
+              <div
+                key={stop.key}
+                className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden transition-all"
+              >
+                {/* Compact Accordion Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-50/70">
                   <button
                     type="button"
-                    disabled={index === 0}
-                    onClick={() => moveStop(index, -1)}
-                    aria-label={`Move customization ${index + 1} up`}
-                    className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 disabled:opacity-35"
+                    onClick={() => toggleStopExpanded(stop.key)}
+                    className="flex flex-1 min-w-0 items-center gap-3 text-left"
                   >
-                    Move up
+                    <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-slate-200 bg-white flex items-center justify-center">
+                      {stop.image ? (
+                        <img src={stop.image} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <Icon name="pin" size={16} className="text-slate-400" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-emerald-900 px-2 py-0.5 text-[10px] font-bold text-white">
+                          #{index + 1}
+                        </span>
+                        <h3 className="text-sm font-bold text-slate-900 truncate">
+                          {stop.name.trim() || `Add-On Location #${index + 1}`}
+                        </h3>
+                        <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 tabular-nums">
+                          +{stop.extraDays || '0'}D / +{stop.extraNights || '0'}N
+                          {stop.priceDelta.trim() && Number.isFinite(previewPrice) && previewPrice >= 0
+                            ? ` · +₹${Math.round(previewPrice).toLocaleString('en-IN')}`
+                            : ''}
+                        </span>
+                      </div>
+                      {stop.subtitle.trim() && (
+                        <p className="text-xs text-slate-500 truncate mt-0.5">{stop.subtitle}</p>
+                      )}
+                    </div>
                   </button>
-                  <button
-                    type="button"
-                    disabled={index === customizationStops.length - 1}
-                    onClick={() => moveStop(index, 1)}
-                    aria-label={`Move customization ${index + 1} down`}
-                    className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 disabled:opacity-35"
-                  >
-                    Move down
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeStop(stop.key)}
-                    aria-label={`Remove customization ${index + 1}`}
-                    className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-red-50 hover:text-red-700"
-                  >
-                    Remove
-                  </button>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={index === 0}
+                      onClick={() => moveStop(index, -1)}
+                      aria-label={`Move customization ${index + 1} up`}
+                      title="Move up"
+                      className="rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 disabled:opacity-30"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index === customizationStops.length - 1}
+                      onClick={() => moveStop(index, 1)}
+                      aria-label={`Move customization ${index + 1} down`}
+                      title="Move down"
+                      className="rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 disabled:opacity-30"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleStopExpanded(stop.key)}
+                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    >
+                      {isExpanded ? 'Done' : 'Edit'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeStop(stop.key)}
+                      aria-label={`Remove customization ${index + 1}`}
+                      title="Remove stop"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                    >
+                      <Icon name="trash" size={14} />
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="grid content-start gap-1.5 text-sm">
-                  <span className="font-medium text-slate-800">
-                    Location name <span className="text-emerald-800">*</span>
-                  </span>
-                  <input
-                    type="text"
-                    value={stop.name}
-                    onChange={(event) => updateStop(stop.key, { name: event.target.value })}
-                    placeholder="e.g. Dharamshala"
-                    maxLength={120}
-                    required
-                    className={inputClass}
-                  />
-                </label>
-
-                <label className="grid content-start gap-1.5 text-sm">
-                  <span className="font-medium text-slate-800">Subtitle / Route note</span>
-                  <input
-                    type="text"
-                    value={stop.subtitle}
-                    onChange={(event) => updateStop(stop.key, { subtitle: event.target.value })}
-                    placeholder="e.g. McLeodganj, Dalai Lama Temple & Bhagsunag"
-                    maxLength={200}
-                    className={inputClass}
-                  />
-                </label>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <label className="grid content-start gap-1.5 text-sm">
-                  <span className="font-medium text-slate-800">Extra days</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={stop.extraDays}
-                    onChange={(event) => updateStop(stop.key, { extraDays: event.target.value })}
-                    placeholder="e.g. 1"
-                    className={inputClass}
-                  />
-                </label>
-
-                <label className="grid content-start gap-1.5 text-sm">
-                  <span className="font-medium text-slate-800">Extra nights</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={stop.extraNights}
-                    onChange={(event) => updateStop(stop.key, { extraNights: event.target.value })}
-                    placeholder="e.g. 1"
-                    className={inputClass}
-                  />
-                </label>
-
-                <label className="grid content-start gap-1.5 text-sm">
-                  <span className="font-medium text-slate-800">Price delta (₹ INR)</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={stop.priceDelta}
-                    onChange={(event) => updateStop(stop.key, { priceDelta: event.target.value })}
-                    placeholder="e.g. 2500"
-                    className={inputClass}
-                  />
-                </label>
-
-                <div className="sm:col-span-2 lg:col-span-2">
-                  <ImageDropzone
-                    value={stop.image}
-                    onChange={(nextUrl) => updateStop(stop.key, { image: nextUrl })}
-                    label="Add-on photo (optional — upload from device or paste URL)"
-                  />
-                </div>
-              </div>
-
-              <label className="grid content-start gap-1.5 text-sm">
-                <span className="font-medium text-slate-800">Highlights</span>
-                <textarea
-                  rows={3}
-                  value={stop.highlightsText}
-                  onChange={(event) =>
-                    updateStop(stop.key, { highlightsText: event.target.value })
-                  }
-                  placeholder={
-                    'McLeodganj Tibetan monastery & market walk\nBhagsunag Waterfall & Dal Lake viewpoint'
-                  }
-                  className={`${inputClass} resize-y`}
-                />
-                <span className="text-xs text-slate-600">
-                  Enter one highlight per line (or comma-separated).
-                </span>
-              </label>
-
-              <div className="space-y-2">
-                <span className="block text-sm font-medium text-slate-800">
-                  Allowed durations (optional)
-                </span>
-                <div className="flex flex-wrap gap-3">
-                  {allDurationChoices.map((durationLabel) => {
-                    const checked = stop.allowedDurations.includes(durationLabel)
-                    return (
-                      <label
-                        key={durationLabel}
-                        className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          checked
-                            ? 'border-emerald-800 bg-emerald-50 text-emerald-900'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
+                {/* Expanded Form Body */}
+                {isExpanded && (
+                  <div className="p-4 sm:p-5 space-y-5 border-t border-slate-100">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="grid content-start gap-1.5 text-sm">
+                        <span className="font-medium text-slate-800">
+                          Location name <span className="text-emerald-800">*</span>
+                        </span>
                         <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleStopDuration(stop.key, durationLabel)}
-                          className="size-3.5 accent-emerald-800"
+                          type="text"
+                          value={stop.name}
+                          onChange={(event) => updateStop(stop.key, { name: event.target.value })}
+                          placeholder="e.g. Dharamshala"
+                          maxLength={120}
+                          required
+                          className={inputClass}
                         />
-                        {durationLabel}
                       </label>
-                    )
-                  })}
-                </div>
-                <p className="text-xs text-slate-500">
-                  Check specific base durations (3+C / 4+C / 5+C) or leave all unchecked to allow
-                  this stop on any package duration.
-                </p>
+
+                      <label className="grid content-start gap-1.5 text-sm">
+                        <span className="font-medium text-slate-800">Subtitle / Route note</span>
+                        <input
+                          type="text"
+                          value={stop.subtitle}
+                          onChange={(event) => updateStop(stop.key, { subtitle: event.target.value })}
+                          placeholder="e.g. McLeodganj, Dalai Lama Temple & Bhagsunag"
+                          maxLength={200}
+                          className={inputClass}
+                        />
+                      </label>
+                    </div>
+
+                    <div className="grid gap-5 lg:grid-cols-12 items-start">
+                      <div className="lg:col-span-7 space-y-4">
+                        <div className="grid grid-cols-3 gap-3">
+                          <label className="grid content-start gap-1.5 text-sm">
+                            <span className="font-medium text-slate-800">Extra days</span>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={stop.extraDays}
+                              onChange={(event) => updateStop(stop.key, { extraDays: event.target.value })}
+                              placeholder="e.g. 1"
+                              className={inputClass}
+                            />
+                          </label>
+
+                          <label className="grid content-start gap-1.5 text-sm">
+                            <span className="font-medium text-slate-800">Extra nights</span>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={stop.extraNights}
+                              onChange={(event) => updateStop(stop.key, { extraNights: event.target.value })}
+                              placeholder="e.g. 1"
+                              className={inputClass}
+                            />
+                          </label>
+
+                          <label className="grid content-start gap-1.5 text-sm">
+                            <span className="font-medium text-slate-800">Price delta (₹)</span>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              value={stop.priceDelta}
+                              onChange={(event) => updateStop(stop.key, { priceDelta: event.target.value })}
+                              placeholder="e.g. 2500"
+                              className={inputClass}
+                            />
+                          </label>
+                        </div>
+
+                        <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                          <span className="block text-xs font-semibold text-slate-800">
+                            Allowed durations (optional)
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            {allDurationChoices.map((durationLabel) => {
+                              const checked = stop.allowedDurations.includes(durationLabel)
+                              return (
+                                <label
+                                  key={durationLabel}
+                                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                                    checked
+                                      ? 'border-emerald-800 bg-emerald-50 text-emerald-900'
+                                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => toggleStopDuration(stop.key, durationLabel)}
+                                    className="size-3.5 accent-emerald-800"
+                                  />
+                                  {durationLabel}
+                                </label>
+                              )
+                            })}
+                          </div>
+                          <p className="text-[11px] text-slate-500">
+                            Leave all unchecked to allow this stop on any package duration.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="lg:col-span-5">
+                        <ImageDropzone
+                          value={stop.image}
+                          onChange={(nextUrl) => updateStop(stop.key, { image: nextUrl })}
+                          label="Add-on photo (optional)"
+                        />
+                      </div>
+                    </div>
+
+                    <label className="grid content-start gap-1.5 text-sm">
+                      <span className="font-medium text-slate-800">Highlights</span>
+                      <textarea
+                        rows={3}
+                        value={stop.highlightsText}
+                        onChange={(event) =>
+                          updateStop(stop.key, { highlightsText: event.target.value })
+                        }
+                        placeholder={
+                          'McLeodganj Tibetan monastery & market walk\nBhagsunag Waterfall & Dal Lake viewpoint'
+                        }
+                        className={`${inputClass} resize-y`}
+                      />
+                      <span className="text-xs text-slate-500">
+                        Enter one highlight per line (or comma-separated).
+                      </span>
+                    </label>
+                  </div>
+                )}
               </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
       </EditorSection>
       <EditorSection id="destination-photos" title="Photos">
         <ImageDropzone
