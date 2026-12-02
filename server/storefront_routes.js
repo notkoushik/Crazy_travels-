@@ -21,10 +21,13 @@ export async function fetchStorefrontConfig(pool) {
 
   const headersMap = {}
   for (const row of headersRes.rows) {
+    const isOldHeroVideo =
+      row.section_key === 'hero_video' &&
+      row.kicker === '/Video/optimized/destination_kedarnath.mp4'
     headersMap[row.section_key] = {
-      kicker: row.kicker,
-      title: row.title,
-      subtitle: row.subtitle,
+      kicker: isOldHeroVideo ? '/Video/optimized/destination_himachal.mp4' : row.kicker,
+      title: isOldHeroVideo ? '/Video/optimized/destination_himachal_poster.jpg' : row.title,
+      subtitle: isOldHeroVideo ? 'Manali & Himalayan Valleys (1080p HD)' : row.subtitle,
     }
   }
 

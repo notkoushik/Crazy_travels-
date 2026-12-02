@@ -207,9 +207,9 @@ export const defaultStorefrontConfig: StorefrontConfig = {
       subtitle: 'Handcrafted journeys across India and beyond',
     },
     hero_video: {
-      kicker: '/Video/optimized/destination_kedarnath.mp4',
-      title: '/Video/optimized/destination_kedarnath_poster.jpg',
-      subtitle: 'Sacred Kedarnath & Himalayan Peaks',
+      kicker: '/Video/optimized/destination_himachal.mp4',
+      title: '/Video/optimized/destination_himachal_poster.jpg',
+      subtitle: 'Manali & Himalayan Valleys (1080p HD)',
     },
     trending: {
       kicker: 'Himachal, thoughtfully planned',

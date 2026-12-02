@@ -753,17 +753,31 @@ export function HomePage({
       <div className="shell-wide mb-8">
         <section className="hero-window-banner" aria-label="Crazy Tours Travel Showcase">
           {/* Ambient Video Background */}
-          <video
-            key={headers.hero_video?.kicker || heroVideoConfig.videoUrl}
-            src={headers.hero_video?.kicker || heroVideoConfig.videoUrl}
-            poster={headers.hero_video?.title || heroVideoConfig.posterUrl}
-            autoPlay
-            loop
-            muted={isHeroMuted}
-            playsInline
-            preload="metadata"
-            className="hero-video-bg"
-          />
+          {(() => {
+            const rawHeroVideo = headers.hero_video?.kicker
+            const activeHeroVideo =
+              rawHeroVideo && rawHeroVideo !== '/Video/optimized/destination_kedarnath.mp4'
+                ? rawHeroVideo
+                : heroVideoConfig.videoUrl
+            const rawHeroPoster = headers.hero_video?.title
+            const activeHeroPoster =
+              rawHeroPoster && rawHeroPoster !== '/Video/optimized/destination_kedarnath_poster.jpg'
+                ? rawHeroPoster
+                : heroVideoConfig.posterUrl
+            return (
+              <video
+                key={activeHeroVideo}
+                src={activeHeroVideo}
+                poster={activeHeroPoster}
+                autoPlay
+                loop
+                muted={isHeroMuted}
+                playsInline
+                preload="auto"
+                className="hero-video-bg"
+              />
+            )
+          })()}
           <div className="hero-window-scrim" />
           <div className="hero-window-frame" />
 
