@@ -18,6 +18,7 @@ import { Icon } from '../../../components/Icon'
 import { ImageDropzone } from '../../../components/ImageDropzone'
 import { VideoDropzone } from '../../../components/VideoDropzone'
 import { CatalogPhoto } from '../../../components/CatalogPhoto'
+import { resolveDestinationCardImage } from '../../../data/destinationMedia'
 
 interface StorefrontStudioPageProps {
   storefront: StorefrontConfig
@@ -35,6 +36,7 @@ interface StorefrontStudioPageProps {
     soulfulPackages?: Array<{ id: string; featured: boolean; homeSpotlightOrder: number }>
     featuredStays?: Array<{ id: string; isHomeFeatured: boolean; homeDisplayOrder: number }>
   }) => Promise<void>
+  onSaveDestination?: (dest: DestinationItem) => Promise<void>
   onToast: (msg: string) => void
   navigate: (route: RouteName) => void
 }
@@ -96,11 +98,15 @@ export function StorefrontStudioPage({
   onSaveTrustStats,
   onSaveSectionHeader,
   onSaveCuratedSelection,
+  onSaveDestination,
   onToast,
   navigate,
 }: StorefrontStudioPageProps) {
   const [activeSection, setActiveSection] = useState<StudioSection>('hero')
   const [saving, setSaving] = useState(false)
+  const [editingImageSlug, setEditingImageSlug] = useState<string | null>(null)
+  const [draftDestinationImage, setDraftDestinationImage] = useState('')
+  const [savingDestinationImage, setSavingDestinationImage] = useState(false)
 
   // Section 1: Specials State
   const [selectedSpecialIndex, setSelectedSpecialIndex] = useState(1)
@@ -276,6 +282,29 @@ export function StorefrontStudioPage({
       onToast(e.message || 'Failed to save trending order')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleSaveDestinationPhoto = async (slug: string) => {
+    const dest = destinations.find((d) => d.slug === slug)
+    if (!dest || !onSaveDestination) return
+    const nextImage = draftDestinationImage.trim()
+    if (!nextImage) {
+      onToast('Please upload or paste a valid image URL first.')
+      return
+    }
+    try {
+      setSavingDestinationImage(true)
+      await onSaveDestination({ ...dest, image: nextImage })
+      setTrendingItems((prev) =>
+        prev.map((item) => (item.slug === slug ? { ...item, image: nextImage } : item))
+      )
+      setEditingImageSlug(null)
+      onToast(`${dest.city} homepage image updated!`)
+    } catch (e: any) {
+      onToast(e.message || 'Failed to update destination image')
+    } finally {
+      setSavingDestinationImage(false)
     }
   }
 
@@ -767,17 +796,65 @@ export function StorefrontStudioPage({
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-slate-200 relative">
-                      <CatalogPhoto src={item.image} alt={item.city} className="w-full h-full object-cover" />
+                    <div className="w-14 h-20 rounded-full overflow-hidden shrink-0 border border-slate-200 relative bg-slate-100">
+                      <CatalogPhoto
+                        src={resolveDestinationCardImage(item.slug, item.image)}
+                        alt={item.city}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
                         {item.country}
                       </span>
                       <h4 className="text-sm font-bold text-slate-900 truncate">{item.city}</h4>
                       <p className="text-xs text-slate-500 font-medium">From {item.price}</p>
+                      {onSaveDestination && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (editingImageSlug === item.slug) {
+                              setEditingImageSlug(null)
+                            } else {
+                              setEditingImageSlug(item.slug)
+                              setDraftDestinationImage(resolveDestinationCardImage(item.slug, item.image))
+                            }
+                          }}
+                          className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                        >
+                          <Icon name="edit" size={11} />
+                          <span>{editingImageSlug === item.slug ? 'Close' : 'Change Image'}</span>
+                        </button>
+                      )}
                     </div>
                   </div>
+
+                  {editingImageSlug === item.slug && onSaveDestination && (
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2.5">
+                      <ImageDropzone
+                        value={draftDestinationImage}
+                        onChange={setDraftDestinationImage}
+                        label={`Homepage card image for ${item.city}`}
+                      />
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingImageSlug(null)}
+                          className="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-200/70"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingDestinationImage}
+                          onClick={() => handleSaveDestinationPhoto(item.slug)}
+                          className="px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold disabled:opacity-50"
+                        >
+                          {savingDestinationImage ? 'Saving...' : 'Save Image'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                     <label className="flex items-center gap-2 cursor-pointer">

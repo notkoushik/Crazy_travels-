@@ -390,6 +390,7 @@ function AdminDashboardContent({
               onSaveTrustStats={store.saveTrustStats}
               onSaveSectionHeader={store.saveSectionHeader}
               onSaveCuratedSelection={store.saveCuratedSelection}
+              onSaveDestination={handleSaveDestination}
               onToast={onToast}
               navigate={navigate}
             />

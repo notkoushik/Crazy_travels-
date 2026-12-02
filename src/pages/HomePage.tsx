@@ -10,6 +10,8 @@ import { Icon } from '../components/Icon'
 import { LazyReelVideo } from '../components/LazyReelVideo'
 import { useAutoHorizontalScroll } from '../hooks/useAutoHorizontalScroll'
 import { CrazyToursLogo } from '../components/CrazyToursLogo'
+import { SnowfallOverlay } from '../components/SnowfallOverlay'
+import { resolveDestinationCardImage } from '../data/destinationMedia'
 import { getPackageLowestPrice } from '../components/PackageCategoryCards'
 import { today } from '../components/TravelDatePicker'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
@@ -699,9 +701,11 @@ export function HomePage({
           <div className="hero-window-frame" />
 
           <div className="hero-window-content">
-            {/* Top row: Sound toggle */}
+            {/* Top row: Brand mark & Sound toggle */}
             <div className="hero-top-row">
-              <div />
+              <div className="hero-logo-mark">
+                <CrazyToursLogo showWordmark={false} light size={62} />
+              </div>
               <button
                 type="button"
                 onClick={() => setIsHeroMuted(!isHeroMuted)}
@@ -715,9 +719,6 @@ export function HomePage({
 
             {/* Left Column: Pure English Brand Information (Right side empty for landscape view) */}
             <div className="hero-info-panel">
-              <div className="hero-logo-mark">
-                <CrazyToursLogo showWordmark={false} light size={46} />
-              </div>
               <p className="hero-eyebrow">{headers.hero?.kicker || heroVideoConfig.eyebrow}</p>
 
               <h1 className="hero-title">{headers.hero?.title || heroVideoConfig.title}</h1>
@@ -898,12 +899,15 @@ export function HomePage({
               {trendingDestinations.map((destination, index) => {
                 const theme = getDestinationTheme(destination.slug, index)
                 const primaryLabel = getPrimaryDestinationLabel(destination.city)
+                const cardImage = resolveDestinationCardImage(destination.slug, destination.image)
+                const showSnowfall = destination.slug.toLowerCase().trim() === 'manali'
                 return (
                   <article className="destination-card group" key={destination.slug}>
                     <CatalogPhoto
-                      src={theme.capsuleImage || destination.image}
+                      src={cardImage}
                       alt={`${destination.city}, ${destination.country}`}
                     />
+                    {showSnowfall && <SnowfallOverlay className="z-[5]" />}
                     {theme.skyGradient && (
                       <div
                         aria-hidden="true"
@@ -1102,7 +1106,16 @@ export function HomePage({
           {recommendedPackages.length > 0 && <section className="journeys" aria-labelledby="home-recommended-heading">
             <div className="shell section">
               <div className="section-heading light">
-                <h2 id="home-recommended-heading">Recommended packages</h2>
+                <div>
+                  <span className="kicker">Curated spotlight</span>
+                  <h2 id="home-recommended-heading">Recommended packages</h2>
+                  <p className="mt-2 max-w-xl text-sm text-[#c4d7d2] leading-relaxed">
+                    Our most requested itineraries with private cabs, handpicked stays, and dedicated Telugu tour captains.
+                  </p>
+                </div>
+                <button type="button" onClick={() => navigate('packages')} className="text-link">
+                  View all packages <Icon name="arrow" size={17} />
+                </button>
               </div>
               <div className="package-grid">
                 {recommendedPackages.map((trip) => (

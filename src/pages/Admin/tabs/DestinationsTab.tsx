@@ -1,5 +1,6 @@
 import React from 'react'
 import { CatalogPhoto } from '../../../components/CatalogPhoto'
+import { resolveDestinationCardImage } from '../../../data/destinationMedia'
 import { DestinationItem } from '../../../types/travel'
 import { Icon } from '../../../components/Icon'
 
@@ -43,11 +44,15 @@ export function DestinationsTab({
             className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between space-y-4"
           >
             <div className="flex items-start gap-4">
-              {/* Mini Arch Window Preview */}
-              <div className="w-20 h-28 flex-none rounded-t-[40px] rounded-b-lg overflow-hidden border border-slate-200 shadow-xs relative bg-slate-100">
-                <CatalogPhoto src={dest.image} alt={dest.city} className="w-full h-full object-cover" />
+              {/* Mini Oval Capsule Preview */}
+              <div className="w-20 h-32 flex-none rounded-full overflow-hidden border border-slate-200 shadow-xs relative bg-slate-100">
+                <CatalogPhoto
+                  src={resolveDestinationCardImage(dest.slug, dest.image)}
+                  alt={dest.city}
+                  className="w-full h-full object-cover"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
-                <span className="absolute bottom-1 inset-x-0 text-[9px] font-bold text-center text-white truncate px-1">
+                <span className="absolute bottom-2 inset-x-0 text-[9px] font-bold text-center text-white truncate px-2">
                   {dest.city}
                 </span>
               </div>
