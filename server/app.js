@@ -3,7 +3,7 @@ import cors from 'cors'
 import crypto from 'crypto'
 import { fileURLToPath } from 'url'
 import kashmirKeralaSeed from './data/kashmir_kerala_seed.js'
-import { PACKAGE_PHOTO_UPGRADES } from './data/package_photo_upgrades.js'
+import { DESTINATION_PHOTO_UPGRADES, PACKAGE_PHOTO_UPGRADES } from './data/package_photo_upgrades.js'
 import { registerCatalogMedia } from './catalog_media.js'
 import { registerReelMedia } from './reel_media.js'
 import { fetchStorefrontConfig, registerStorefrontRoutes } from './storefront_routes.js'
@@ -388,9 +388,31 @@ const ensureKashmirKeralaCatalog = () => {
   return kashmirKeralaSeedReady
 }
 
+let destinationPhotosUpgradeReady
+const ensureDestinationPhotosUpgraded = () => {
+  destinationPhotosUpgradeReady ??= (async () => {
+    await ensureDestinationsSchema()
+    for (const [slug, { image, gallery }] of Object.entries(DESTINATION_PHOTO_UPGRADES)) {
+      await pool.query(
+        `UPDATE destinations
+         SET image = $2, gallery = $3::jsonb
+         WHERE slug = $1
+           AND image NOT LIKE '/api/media/%'
+           AND image NOT LIKE '/catalog-photos/High_quality/%'`,
+        [slug, image, JSON.stringify(gallery)]
+      )
+    }
+  })().catch((err) => {
+    destinationPhotosUpgradeReady = undefined
+    console.error('Destination photo upgrade failed:', err.message)
+  })
+  return destinationPhotosUpgradeReady
+}
+
 async function fetchPublicDestinations() {
   await ensureDestinationsSchema().catch(() => {})
   await ensureKashmirKeralaCatalog().catch((err) => console.error('Kashmir/Kerala seed failed:', err.message))
+  await ensureDestinationPhotosUpgraded().catch(() => {})
   const { rows } = await pool.query(
     'SELECT * FROM destinations ORDER BY display_order ASC, city ASC'
   )
@@ -592,13 +614,8 @@ const ensurePackagePhotosUpgraded = () => {
         `UPDATE packages
          SET image = $2, gallery = $3::jsonb
          WHERE id = $1
-           AND (
-             image LIKE '/catalog-photos/groups/%'
-             OR image LIKE '/catalog-photos/destinations/%'
-             OR image LIKE '/Video/optimized/%'
-             OR image = '/catalog-photos/kerala-houseboat.jpg'
-             OR image = '/catalog-photos/dal-lake.jpg'
-           )`,
+           AND image NOT LIKE '/api/media/%'
+           AND image NOT LIKE '/catalog-photos/High_quality/%'`,
         [id, image, JSON.stringify(gallery)]
       )
     }

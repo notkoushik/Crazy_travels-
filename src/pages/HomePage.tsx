@@ -458,7 +458,7 @@ export function HomePage({
     },
     {
       id: 'board-kashmir',
-      image: '/catalog-photos/dal-lake.jpg',
+      image: '/catalog-photos/High_quality/kashmir/2.avif',
       partnerBadge: 'KASHMIR VALLEY COLLECTION',
       headline: 'Srinagar, Gulmarg & Pahalgam in winter bloom',
       description: 'Private Dal Lake shikara evenings, Gulmarg snow meadows, and heated boutique stays with local tour captains.',
@@ -467,7 +467,7 @@ export function HomePage({
     },
     {
       id: 'board-kerala',
-      image: '/catalog-photos/kerala-houseboat.jpg',
+      image: '/catalog-photos/High_quality/Kerala/2.avif',
       partnerBadge: 'KERALA BACKWATERS & HILLS',
       headline: 'Munnar tea estates to Alleppey houseboats',
       description: 'Misty Western Ghats viewpoints, private luxury backwater cruises, and curated family & honeymoon routes.',
