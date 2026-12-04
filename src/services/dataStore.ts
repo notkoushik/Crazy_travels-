@@ -901,7 +901,10 @@ export const dataStore = {
         headers: getAdminHeaders(),
         body: JSON.stringify(offer),
       })
-      if (!res.ok) throw new Error('Failed to save offer')
+      if (!res.ok) {
+        const result = await res.json().catch(() => null)
+        throw new Error(result?.error || 'Failed to save offer')
+      }
       await dataStore.fetchInitialData()
     } catch (err) {
       console.error('Error in saveOffer:', err)

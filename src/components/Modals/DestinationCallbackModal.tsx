@@ -135,20 +135,27 @@ export function DestinationCallbackModal({
         resolvedDestination?.idealFor?.split(',')[0]?.trim() || regionLabel,
       ].filter(Boolean)
 
+  const trimmedPhone = phone.trim()
+  const digitsOnly = trimmedPhone.replace(/\D/g, '')
+  const isInternational = /^(?:\+|00)/.test(trimmedPhone)
+  const internationalDigits = isInternational
+    ? digitsOnly.replace(/^00/, '')
+    : countryCode.slice(1) + digitsOnly
+  const formattedPhone = isInternational ? `+${internationalDigits}` : `${countryCode} ${trimmedPhone}`
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (pendingRef.current) return
     setError('')
 
     const trimmedName = name.trim()
-    const digitsOnly = phone.replace(/\D/g, '')
     const trimmedEmail = email.trim()
 
     if (!trimmedName) {
       setError('Please enter your name.')
       return
     }
-    if (digitsOnly.length < 7 || digitsOnly.length > 15) {
+    if ((!isInternational && digitsOnly.length < 7) || !/^[1-9]\d{7,14}$/.test(internationalDigits)) {
       setError('Please enter a valid mobile number.')
       return
     }
@@ -161,7 +168,6 @@ export function DestinationCallbackModal({
       return
     }
 
-    const formattedPhone = `${countryCode} ${phone.trim()}`
     pendingRef.current = true
     setBusy(true)
 
@@ -278,7 +284,7 @@ export function DestinationCallbackModal({
                   Thank you, <span className="font-semibold text-slate-800">{name.trim()}</span>.
                   Our {destinationName} specialist will call you at{' '}
                   <span className="font-semibold text-slate-800">
-                    {countryCode} {phone.trim()}
+                    {formattedPhone}
                   </span>{' '}
                   shortly.
                 </p>

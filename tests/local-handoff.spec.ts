@@ -169,6 +169,15 @@ test('admin edits an offer and expired offers remain private', async ({ page }) 
   await go(staff, 'admin/offers')
   const cell = staff.getByRole('heading', { name: fixture.offer, exact: true }).locator('xpath=../../..')
   await cell.getByRole('button', { name: 'Edit', exact: true }).click()
+  const expiry = staff.getByPlaceholder('YYYY-MM-DD or Year-Round')
+  await expiry.fill('2099-02-30')
+  const [invalid] = await Promise.all([
+    staff.waitForResponse((value) => new URL(value.url()).pathname === '/api/offers' && value.request().method() === 'POST'),
+    staff.getByRole('button', { name: 'Save Offer', exact: true }).click(),
+  ])
+  expect(invalid.status()).toBe(400)
+  await expect(staff.getByText(/Enter a valid expiry date/)).toBeVisible()
+  await expiry.fill('2099-12-31')
   await staff.getByPlaceholder('e.g. Royal Rajasthan Early Bird').fill(fixture.offer + ' updated')
   await saveFromPanel('Save Offer', 'POST', 'offers')
   await go(page, 'offers')
@@ -254,6 +263,29 @@ test('callback, support and trip inquiries reach the CRM and can be updated', as
     const rows = await json('inquiries', { headers: adminHeaders })
     return rows.find((entry: { fullName: string }) => entry.fullName === fixture.customer + ' support')?.status
   }).toBe('Contacted')
+})
+
+test('detail callbacks save the correct phone and source for staff', async ({ page }) => {
+  for (const [route, number, expectedPhone] of [
+    ['package/' + runId, '+1 202 555 0143', '+12025550143'],
+    ['destination/' + runId, '202 555 0143', '+1 202 555 0143'],
+  ]) {
+    const customerName = fixture.customer + ' ' + route
+    await go(page, route)
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('Enter Name').fill(customerName)
+    await dialog.getByLabel('Country code').selectOption('+1')
+    await dialog.getByLabel('Mobile No.').fill(number)
+    await dialog.getByRole('button', { name: 'Request a Callback' }).click()
+    await expect(dialog.getByRole('heading', { name: 'Callback Request Received!' })).toBeVisible()
+    await expect(dialog).toContainText(expectedPhone)
+    const rows = await json('inquiries', { headers: adminHeaders })
+    expect(rows.find((row: { fullName: string }) => row.fullName === customerName)).toMatchObject({
+      phone: expectedPhone,
+      sourcePage: route,
+      status: 'New',
+    })
+  }
 })
 
 test('admin dashboard and database sync use local data', async () => {
@@ -420,6 +452,28 @@ test('mobile navigation and saved trips work without covering homepage search', 
   await page.reload()
   await expect(page.getByRole('button', { name: '1 saved trips' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('desktop and mobile customers can change the displayed currency', async ({ page }) => {
+  await go(page, 'packages')
+  const card = page.locator('article').filter({ hasText: fixture.package })
+  await expect(card).toContainText('₹18,000')
+  const picker = page.getByRole('dialog', { name: 'Display currency' })
+  const desktopButton = page.getByRole('button', { name: 'Display currency (INR)', exact: true })
+  await desktopButton.click()
+  await expect(picker).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(picker).toBeHidden()
+  await expect(desktopButton).toBeFocused()
+  await desktopButton.click()
+  await picker.getByRole('button', { name: /United States Dollar/ }).click()
+  await expect(card).toContainText('$216')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Toggle navigation menu' }).click()
+  await page.getByRole('button', { name: 'Display currency (USD)', exact: true }).click()
+  await picker.getByRole('button', { name: /Indian Rupee/ }).click()
+  await expect(card).toContainText('₹18,000')
 })
 
 test('public navigation and information pages render', async ({ page }) => {

@@ -346,6 +346,7 @@
   :root { --site-nav-height: 66px; }
   .site-nav-row { grid-template-columns: 1fr auto; width: calc(100% - 36px); }
   .site-nav-links { display: none; }
+  .site-currency-button { display: none; }
   .site-menu-toggle { display: inline-flex; }
   .site-mobile-menu:not([hidden]) {
     position: absolute;
@@ -424,19 +425,22 @@
   aspect-ratio: 1;
 }
 .signature-logo-name {
-  display: grid;
-  justify-items: center;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.26em;
+  white-space: nowrap;
   font-family: var(--travel-heading-font);
-  font-size: clamp(30px, 6vw, 46px);
+  font-size: clamp(24px, 5.5vw, 46px);
   font-weight: 620;
   line-height: 1.15;
+  text-align: center;
 }
 .signature-logo-descriptor {
-  font-family: var(--font-sans);
-  margin-top: 4px;
-  font-size: clamp(14px, 2.4vw, 17px);
-  font-weight: 500;
-  line-height: 1.25;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
 }
 .hero-track { position: absolute; inset: 0; display: flex; transition: transform .8s cubic-bezier(.7, 0, .2, 1); will-change: transform; }
 .hero-slide {

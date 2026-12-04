@@ -122,7 +122,7 @@ export interface PackageItem {
   inclusions: string[]
   exclusions: string[]
   itinerary: ItineraryDay[]
-  theme: 'Honeymoon' | 'Family' | 'Adventure' | 'Heritage' | 'Scenic' | 'Wildlife'
+  theme: 'Honeymoon' | 'Romantic' | 'Family' | 'Adventure' | 'Heritage' | 'Scenic' | 'Wildlife'
   featured?: boolean
   googleRating?: number
   googleReviewsCount?: number
