@@ -194,14 +194,17 @@
 .site-nav-action:hover { background: #ffffff; border-color: #0e4d92; color: var(--travel-blue-dark); }
 .site-account-button {
   width: auto;
-  padding-inline: 13px;
+  padding-inline: 15px;
   gap: 7px;
+  border-color: rgba(11, 73, 65, 0.28);
+  background: #f4f9f7;
+  color: #0b4941;
   border-radius: 24px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
-.site-account-button span { max-width: 82px; overflow: hidden; text-overflow: ellipsis; }
+.site-account-button span { white-space: nowrap; }
 .site-saved-count {
   position: absolute;
   top: -3px;
