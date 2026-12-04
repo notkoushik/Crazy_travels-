@@ -31,6 +31,7 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [travelers, setTravelers] = useState('Couple (2 Adults)')
+  const [customTravelerCount, setCustomTravelerCount] = useState('8')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
@@ -77,7 +78,10 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
         travelEnd: range.end || undefined,
         sourcePage: context.page,
         sourceTitle: context.title,
-        travelersCount: travelers,
+        travelersCount:
+          travelers === 'custom'
+            ? `${Math.max(1, Math.min(99, Number.parseInt(customTravelerCount, 10) || 1))} Persons`
+            : travelers,
         budgetPerPerson: '',
         tripType: 'Trip inquiry',
         status: 'New',
@@ -193,16 +197,41 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
                 </option>
               ))}
             </select>
-            <select
-              aria-label="Travellers"
-              className="inquiry-field"
-              value={travelers}
-              onChange={(event) => setTravelers(event.target.value)}
-            >
-              {['Couple (2 Adults)', 'Family (3–4)', 'Friends group (5+)', 'Solo traveller'].map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
+            {travelers === 'custom' ? (
+              <div className="inquiry-field flex items-center gap-1.5">
+                <input
+                  type="number"
+                  min={1}
+                  max={99}
+                  inputMode="numeric"
+                  aria-label="Custom number of persons"
+                  value={customTravelerCount}
+                  onChange={(event) => setCustomTravelerCount(event.target.value)}
+                  className="w-full min-w-0 bg-transparent text-sm font-semibold focus:outline-none"
+                />
+                <span className="text-xs text-[#51645d] shrink-0">persons</span>
+                <button
+                  type="button"
+                  onClick={() => setTravelers('Couple (2 Adults)')}
+                  aria-label="Back to preset traveler groups"
+                  className="text-xs font-bold text-[#0b4941] hover:text-[#ef4934] shrink-0"
+                >
+                  ×
+                </button>
+              </div>
+            ) : (
+              <select
+                aria-label="Travellers"
+                className="inquiry-field"
+                value={travelers}
+                onChange={(event) => setTravelers(event.target.value)}
+              >
+                {['Couple (2 Adults)', 'Family (3–4)', 'Friends group (5+)', 'Solo traveller'].map((value) => (
+                  <option key={value} value={value}>{value}</option>
+                ))}
+                <option value="custom">Custom (Enter Persons)</option>
+              </select>
+            )}
           </div>
           {error && (
             <p role="alert" className="text-xs font-semibold text-[#9b3225]">

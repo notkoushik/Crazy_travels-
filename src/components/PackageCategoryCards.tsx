@@ -75,6 +75,13 @@ export function getPackageLowestPrice(pkg: PackageItem): { amount: number; perUn
   return { amount, perUnit }
 }
 
+export function getDisplayCategoryLabel(category: PackageCategory, destinationSlug?: string): string {
+  if (category === 'Family' && destinationSlug?.toLowerCase().trim() === 'kashmir') {
+    return 'Family / Friends'
+  }
+  return category
+}
+
 interface CategoryMeta {
   category: PackageCategory
   badge: string
@@ -332,13 +339,26 @@ export function PackageCategoryCards({
     )
   }
 
+  const isKashmir = destination.slug.toLowerCase().trim() === 'kashmir'
+
   // Strictly hide categories with 0 packages; show Adventure ONLY when destination.adventureEnabled && count > 0
-  const visibleCategories = CATEGORY_CARDS.filter((meta) => {
+  // Kashmir does not offer standalone Bachelors trips — Family covers Family / Friends
+  const visibleCategories: CategoryMeta[] = CATEGORY_CARDS.filter((meta) => {
     const count = categoryBuckets.get(meta.category)?.length ?? 0
     if (count === 0) return false
+    if (isKashmir && meta.category === 'Bachelors') return false
     if (meta.category === 'Adventure' && !destination.adventureEnabled) return false
     return true
-  })
+  }).map((meta) =>
+    isKashmir && meta.category === 'Family'
+      ? {
+          ...meta,
+          badge: 'FAMILY / FRIENDS',
+          title: 'Family / Friends',
+          subtitle: 'Comfortable pacing, curated hotels & memories for families and friend groups.',
+        }
+      : meta,
+  )
 
   const [selectedCategory, setSelectedCategory] = useState<PackageCategory | null>(initialCategory ?? null)
   const [selectedDuration, setSelectedDuration] = useState<string>('All')
@@ -511,10 +531,10 @@ export function PackageCategoryCards({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#efe9de]">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#c25132]">
-                  {selectedCategory} Departures
+                  {getDisplayCategoryLabel(selectedCategory, destination.slug)} Departures
                 </span>
                 <h3 className="mt-1 font-serif text-2xl sm:text-3xl font-normal text-[#072f2b]">
-                  {destination.city} {selectedCategory} Packages
+                  {destination.city} {getDisplayCategoryLabel(selectedCategory, destination.slug)} Packages
                 </h3>
               </div>
 
@@ -610,7 +630,7 @@ export function PackageCategoryCards({
                           {durationChip}
                         </span>
                         <span className="rounded-full bg-[#072f2b]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-xs">
-                          {pkgCategory}
+                          {getDisplayCategoryLabel(pkgCategory, pkg.destinationSlug || destination.slug)}
                         </span>
                       </div>
                       <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white">

@@ -1283,20 +1283,20 @@ export default {
         "tiers": [
           {
             "name": "Standard",
-            "offSeasonPrice": 17999,
-            "seasonPrice": 20999
+            "offSeasonPrice": 26999,
+            "seasonPrice": 29999
           },
           {
             "name": "Premium",
-            "offSeasonPrice": 19999,
-            "seasonPrice": 22999
+            "offSeasonPrice": 29999,
+            "seasonPrice": 33999
           }
         ]
       },
-      "price": "₹17,999",
-      "priceNum": 17999,
-      "originalPrice": "₹20,999",
-      "discount": "14% OFF",
+      "price": "₹26,999",
+      "priceNum": 26999,
+      "originalPrice": "₹29,999",
+      "discount": "10% OFF",
       "rating": 4.9,
       "reviewCount": 84,
       "image": "/catalog-photos/High_quality/Kerala/1.avif",
@@ -1742,20 +1742,20 @@ export default {
         "tiers": [
           {
             "name": "Standard",
-            "offSeasonPrice": 21999,
-            "seasonPrice": 24999
+            "offSeasonPrice": 31999,
+            "seasonPrice": 36999
           },
           {
             "name": "Premium",
-            "offSeasonPrice": 23999,
-            "seasonPrice": 26999
+            "offSeasonPrice": 35999,
+            "seasonPrice": 40999
           }
         ]
       },
-      "price": "₹21,999",
-      "priceNum": 21999,
-      "originalPrice": "₹24,999",
-      "discount": "12% OFF",
+      "price": "₹31,999",
+      "priceNum": 31999,
+      "originalPrice": "₹36,999",
+      "discount": "14% OFF",
       "rating": 4.9,
       "reviewCount": 91,
       "image": "/catalog-photos/High_quality/Kerala/4.avif",
@@ -2044,7 +2044,7 @@ export default {
     {
       "id": "kerala-bachelors-trivandrum-5d4n",
       "slug": "kerala-bachelors-trivandrum-5d4n",
-      "title": "Kerala & Trivandrum Bachelor Trip (5D/4N)",
+      "title": "Kerala, Varkala & Trivandrum Bachelor Trip (5D/4N)",
       "place": "Munnar, Alleppey, Varkala & Trivandrum",
       "state": "Kerala",
       "duration": "5 Days / 4 Nights",
@@ -2053,7 +2053,7 @@ export default {
       "category": "Bachelors",
       "travellerGroup": "Friends & bachelors",
       "destinationSlug": "kerala",
-      "routeSummary": "2N Munnar · 1N Alleppey · 1N Varkala/TVM",
+      "routeSummary": "2N Munnar · 1N Alleppey · 1N Varkala / Trivandrum",
       "summary": "A 5-day, 4-night Kerala coastal & hill squad trip combining Munnar and Alleppey with Varkala Cliff beach activities and Thiruvananthapuram temples & landmarks.",
       "brochurePdfUrl": "/Packages/5DAYS_4NIGHTS TRIVANDRUM PACKAGE.pdf",
       "pricingTiers": {
@@ -2204,7 +2204,7 @@ export default {
     {
       "id": "kerala-couple-trivandrum-5d4n",
       "slug": "kerala-couple-trivandrum-5d4n",
-      "title": "Kerala & Trivandrum Honeymoon (5D/4N)",
+      "title": "Kerala, Varkala & Trivandrum Honeymoon (5D/4N)",
       "place": "Munnar, Alleppey, Varkala & Trivandrum",
       "state": "Kerala",
       "duration": "5 Days / 4 Nights",
@@ -2213,7 +2213,7 @@ export default {
       "category": "Couple",
       "travellerGroup": "Couples",
       "destinationSlug": "kerala",
-      "routeSummary": "2N Munnar · 1N Alleppey · 1N Varkala/TVM",
+      "routeSummary": "2N Munnar · 1N Alleppey · 1N Varkala / Trivandrum",
       "summary": "A 5-day, 4-night Kerala honeymoon linking misty Munnar and Alleppey backwaters with dramatic Varkala Cliff sunsets and Thiruvananthapuram’s Padmanabhaswamy Temple.",
       "brochurePdfUrl": "/Packages/5DAYS_4NIGHTS HONEYMOON TRIVANDRUM PACKAGE.pdf",
       "pricingTiers": {
@@ -2224,20 +2224,20 @@ export default {
         "tiers": [
           {
             "name": "Standard",
-            "offSeasonPrice": 23999,
-            "seasonPrice": 26999
+            "offSeasonPrice": 35999,
+            "seasonPrice": 41999
           },
           {
             "name": "Premium",
-            "offSeasonPrice": 25999,
-            "seasonPrice": 29999
+            "offSeasonPrice": 39999,
+            "seasonPrice": 45999
           }
         ]
       },
-      "price": "₹23,999",
-      "priceNum": 23999,
-      "originalPrice": "₹26,999",
-      "discount": "11% OFF",
+      "price": "₹35,999",
+      "priceNum": 35999,
+      "originalPrice": "₹41,999",
+      "discount": "14% OFF",
       "rating": 4.9,
       "reviewCount": 77,
       "image": "/catalog-photos/High_quality/Kerala/7.avif",
@@ -2364,7 +2364,7 @@ export default {
     {
       "id": "kerala-family-trivandrum-5d4n",
       "slug": "kerala-family-trivandrum-5d4n",
-      "title": "Kerala & Trivandrum Family Tour (5D/4N)",
+      "title": "Kerala, Varkala & Trivandrum Family Tour (5D/4N)",
       "place": "Munnar, Alleppey, Varkala & Trivandrum",
       "state": "Kerala",
       "duration": "5 Days / 4 Nights",
@@ -2373,7 +2373,7 @@ export default {
       "category": "Family",
       "travellerGroup": "Families",
       "destinationSlug": "kerala",
-      "routeSummary": "2N Munnar · 1N Alleppey · 1N Varkala/TVM",
+      "routeSummary": "2N Munnar · 1N Alleppey · 1N Varkala / Trivandrum",
       "summary": "A 5-day, 4-night family group itinerary spanning Munnar waterfalls, Alleppey backwaters, Varkala Beach & Cliff, and Thiruvananthapuram’s temple & museum circuit.",
       "brochurePdfUrl": "/Packages/5DAYS_4NIGHTS FAMILY TRIVANDRUM PACKAGE.pdf",
       "pricingTiers": {
@@ -2718,19 +2718,19 @@ export default {
         "tiers": [
           {
             "name": "Standard",
-            "offSeasonPrice": 26999,
-            "seasonPrice": 30999
+            "offSeasonPrice": 41999,
+            "seasonPrice": 47999
           },
           {
             "name": "Premium",
-            "offSeasonPrice": 28999,
-            "seasonPrice": 32999
+            "offSeasonPrice": 46999,
+            "seasonPrice": 52999
           }
         ]
       },
-      "price": "₹26,999",
-      "priceNum": 26999,
-      "originalPrice": "₹30,999",
+      "price": "₹41,999",
+      "priceNum": 41999,
+      "originalPrice": "₹47,999",
       "discount": "13% OFF",
       "rating": 4.9,
       "reviewCount": 89,
@@ -3239,19 +3239,19 @@ export default {
         "tiers": [
           {
             "name": "Standard",
-            "offSeasonPrice": 26999,
-            "seasonPrice": 30999
+            "offSeasonPrice": 41999,
+            "seasonPrice": 47999
           },
           {
             "name": "Premium",
-            "offSeasonPrice": 28999,
-            "seasonPrice": 32999
+            "offSeasonPrice": 46999,
+            "seasonPrice": 52999
           }
         ]
       },
-      "price": "₹26,999",
-      "priceNum": 26999,
-      "originalPrice": "₹30,999",
+      "price": "₹41,999",
+      "priceNum": 41999,
+      "originalPrice": "₹47,999",
       "discount": "13% OFF",
       "rating": 4.9,
       "reviewCount": 83,

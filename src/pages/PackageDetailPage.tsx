@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon'
 import {
   CategoryVideoReviews,
   doesPackageMatchDestination,
+  getDisplayCategoryLabel,
   getPackageCategory,
   getPackageDurationChip,
 } from '../components/PackageCategoryCards'
@@ -471,7 +472,9 @@ export function PackageDetailPage({
           {packageItem.place || matchedDestination?.city || packageItem.state}
         </button>
         <span aria-hidden="true">/</span>
-        <span className="font-semibold text-[#0b4941]">{category}</span>
+        <span className="font-semibold text-[#0b4941]">
+          {getDisplayCategoryLabel(category, packageItem.destinationSlug)}
+        </span>
         <span aria-hidden="true">/</span>
         <span className="font-semibold text-[#072f2b] line-clamp-1">
           {packageItem.title}

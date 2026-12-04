@@ -6,6 +6,7 @@ import { Currency, PackageCategory, PackageItem, RouteName, TravelSearch } from 
 import { Icon } from '../components/Icon'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
 import {
+  getDisplayCategoryLabel,
   getPackageCategory,
   getPackageDurationChip,
   getPackageLowestPrice,
@@ -19,11 +20,13 @@ interface PackagesPageProps {
   search?: TravelSearch
   initialCategory?: 'All' | PackageCategory
   navigate: (route: RouteName) => void
-  onBook: (title: string, price: number, packageId: string) => void
+  onBook: (title: string, price: number, packageId: string, customAdults?: number) => void
   saved: string[]
   onToggleSave: (id: string) => void
   currency: Currency
 }
+
+const PRESET_GUEST_OPTIONS = new Set(['All', '2', '4', '6', '10', '12', '12+'])
 
 const CATEGORY_FILTERS: readonly ('All' | PackageCategory)[] = [
   'All',
@@ -51,6 +54,14 @@ export function PackagesPage({
   const [selectedGuests, setSelectedGuests] = useState<string>(
     search?.guests || (search?.adults ? String(search.adults) : 'All'),
   )
+  const [isCustomGuests, setIsCustomGuests] = useState<boolean>(() => {
+    const initial = search?.guests || (search?.adults ? String(search.adults) : 'All')
+    return Boolean(initial) && !PRESET_GUEST_OPTIONS.has(initial)
+  })
+  const [customGuestsInput, setCustomGuestsInput] = useState<string>(() => {
+    const initial = search?.guests || (search?.adults ? String(search.adults) : '')
+    return initial && !PRESET_GUEST_OPTIONS.has(initial) ? initial.replace(/[^\d]/g, '') || '8' : '8'
+  })
   const [backendFiltered, setBackendFiltered] = useState<PackageItem[] | null>(null)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const searchBoxRef = useRef<HTMLDivElement>(null)
@@ -114,7 +125,14 @@ export function PackagesPage({
   React.useEffect(() => {
     if (!search) return
     setSearchQuery(search.destination ?? '')
-    setSelectedGuests(search.guests || (search.adults ? String(search.adults) : 'All'))
+    const nextGuests = search.guests || (search.adults ? String(search.adults) : 'All')
+    setSelectedGuests(nextGuests)
+    if (!PRESET_GUEST_OPTIONS.has(nextGuests)) {
+      setIsCustomGuests(true)
+      setCustomGuestsInput(nextGuests.replace(/[^\d]/g, '') || '8')
+    } else {
+      setIsCustomGuests(false)
+    }
   }, [search])
 
   React.useEffect(() => {
@@ -344,20 +362,67 @@ export function PackagesPage({
           <div className="w-full md:w-auto flex flex-wrap items-center gap-3 text-xs font-semibold text-gray-600">
             <div className="flex items-center gap-1.5">
               <span>Persons:</span>
-              <select
-                aria-label="Number of persons"
-                value={selectedGuests}
-                onChange={(e) => setSelectedGuests(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none bg-white font-medium"
-              >
-                <option value="All">All Group Sizes</option>
-                <option value="2">2 Persons</option>
-                <option value="4">4 Persons</option>
-                <option value="6">6 Persons</option>
-                <option value="10">10 Persons</option>
-                <option value="12">12 Persons</option>
-                <option value="12+">12+ Persons</option>
-              </select>
+              {isCustomGuests ? (
+                <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#0b4941] bg-white px-2.5 py-1">
+                  <input
+                    type="number"
+                    min={1}
+                    max={99}
+                    inputMode="numeric"
+                    aria-label="Custom number of persons"
+                    value={customGuestsInput}
+                    onChange={(e) => {
+                      const raw = e.target.value
+                      setCustomGuestsInput(raw)
+                      const num = Number.parseInt(raw, 10)
+                      if (Number.isFinite(num) && num >= 1) {
+                        setSelectedGuests(String(Math.min(99, num)))
+                      }
+                    }}
+                    className="w-14 bg-transparent text-xs font-semibold text-[#072f2b] focus:outline-none"
+                  />
+                  <span className="text-[11px] font-medium text-gray-500">persons</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCustomGuests(false)
+                      setSelectedGuests('All')
+                    }}
+                    aria-label="Back to preset group sizes"
+                    title="Reset group size"
+                    className="grid size-5 place-items-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-[#ef4934]"
+                  >
+                    <Icon name="x" size={12} />
+                  </button>
+                </div>
+              ) : (
+                <select
+                  aria-label="Number of persons"
+                  value={selectedGuests}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    if (val === 'custom') {
+                      setIsCustomGuests(true)
+                      const num = Math.max(1, Math.min(99, Number.parseInt(customGuestsInput, 10) || 8))
+                      setCustomGuestsInput(String(num))
+                      setSelectedGuests(String(num))
+                      return
+                    }
+                    setIsCustomGuests(false)
+                    setSelectedGuests(val)
+                  }}
+                  className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none bg-white font-medium"
+                >
+                  <option value="All">All Group Sizes</option>
+                  <option value="2">2 Persons</option>
+                  <option value="4">4 Persons</option>
+                  <option value="6">6 Persons</option>
+                  <option value="10">10 Persons</option>
+                  <option value="12">12 Persons</option>
+                  <option value="12+">12+ Persons</option>
+                  <option value="custom">Custom (Enter Persons)</option>
+                </select>
+              )}
             </div>
             <div className="flex items-center gap-1.5">
               <span>Duration:</span>
@@ -398,6 +463,7 @@ export function PackagesPage({
               setSelectedCategory('All')
               setSelectedDuration('All')
               setSearchQuery('')
+              setIsCustomGuests(false)
               setSelectedGuests('All')
               setBackendFiltered(null)
             }}
@@ -485,7 +551,7 @@ export function PackagesPage({
                         size="sm"
                       />
                       <span className="bg-[#0b4941]/10 text-[#0b4941] px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wider">
-                        {category}
+                        {getDisplayCategoryLabel(category, pkg.destinationSlug)}
                       </span>
                     </div>
                   </div>
@@ -522,7 +588,15 @@ export function PackagesPage({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onBook(pkg.title, amount, pkg.id)}
+                      onClick={() => {
+                        const activeGuestCount =
+                          selectedGuests === 'All'
+                            ? undefined
+                            : selectedGuests === '12+'
+                              ? 13
+                              : Math.min(99, Number.parseInt(selectedGuests, 10) || 2)
+                        onBook(pkg.title, amount, pkg.id, activeGuestCount)
+                      }}
                       className="px-4 py-2 rounded-xl bg-[#bf392a] hover:bg-[#a82e22] text-white text-xs font-bold transition-all shadow-md shadow-[#ef4934]/30"
                     >
                       Book

@@ -11,6 +11,7 @@ import { Icon } from '../components/Icon'
 import { LazyReelVideo } from '../components/LazyReelVideo'
 import { useAutoHorizontalScroll } from '../hooks/useAutoHorizontalScroll'
 import { CrazyToursLogo } from '../components/CrazyToursLogo'
+import { HotelComingSoonShowcase } from '../components/HotelComingSoonShowcase'
 import { resolveDestinationCardImage } from '../data/destinationMedia'
 import { getPackageLowestPrice } from '../components/PackageCategoryCards'
 import { today } from '../components/TravelDatePicker'
@@ -193,8 +194,9 @@ const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
     capsuleImage: '/catalog-photos/High_quality/Manali/3.avif',
     fontFamily: "'Oswald', sans-serif",
     titleClass: 'text-[38px] font-bold uppercase tracking-[0.04em] leading-none',
-    textColor: '#103c78',
-    skyGradient: 'linear-gradient(180deg, rgba(224, 240, 255, 0.94) 0%, rgba(224, 240, 255, 0.72) 26%, rgba(224, 240, 255, 0) 52%)',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, rgba(11, 29, 54, 0.86) 0%, rgba(11, 29, 54, 0.48) 28%, rgba(11, 29, 54, 0) 56%)',
+    textShadow: '0 2px 10px rgba(5, 19, 36, 0.5)',
     variant: 'alpine',
   },
   kasol: {
@@ -202,14 +204,17 @@ const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
     fontFamily: "'Oswald', sans-serif",
     titleClass: 'text-[36px] font-bold uppercase tracking-[0.04em] leading-none',
     textColor: '#ffffff',
-    textShadow: '0 2px 10px rgba(7, 47, 107, 0.28)',
+    skyGradient: 'linear-gradient(180deg, rgba(12, 24, 34, 0.82) 0%, rgba(12, 24, 34, 0.42) 28%, rgba(12, 24, 34, 0) 54%)',
+    textShadow: '0 2px 10px rgba(5, 19, 36, 0.48)',
     variant: 'alpine',
   },
   shimla: {
     capsuleImage: '/catalog-photos/destinations/shimla-capsule.jpg',
     fontFamily: "'Cinzel', serif",
     titleClass: 'text-[34px] font-bold tracking-[0.05em] leading-[1.04]',
-    textColor: '#115e38',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, rgba(7, 47, 43, 0.86) 0%, rgba(7, 47, 43, 0.48) 28%, rgba(7, 47, 43, 0) 56%)',
+    textShadow: '0 2px 10px rgba(5, 34, 30, 0.5)',
     variant: 'heritage',
   },
   kashmir: {
@@ -217,8 +222,8 @@ const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
     fontFamily: "'Cinzel', serif",
     titleClass: 'text-[34px] font-bold uppercase tracking-[0.05em] leading-[1.04]',
     textColor: '#ffffff',
-    skyGradient: 'linear-gradient(180deg, #0c4a6e 0%, rgba(12, 74, 110, 0.85) 26%, rgba(12, 74, 110, 0) 54%)',
-    textShadow: '0 2px 10px rgba(7, 39, 77, 0.35)',
+    skyGradient: 'linear-gradient(180deg, rgba(11, 37, 69, 0.86) 0%, rgba(11, 37, 69, 0.48) 28%, rgba(11, 37, 69, 0) 56%)',
+    textShadow: '0 2px 10px rgba(7, 24, 48, 0.48)',
     variant: 'heritage',
   },
   kerala: {
@@ -226,8 +231,8 @@ const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
     fontFamily: "'Cinzel', serif",
     titleClass: 'text-[34px] font-bold uppercase tracking-[0.05em] leading-[1.04]',
     textColor: '#ffffff',
-    skyGradient: 'linear-gradient(180deg, #065f46 0%, rgba(6, 95, 70, 0.85) 26%, rgba(6, 95, 70, 0) 54%)',
-    textShadow: '0 2px 10px rgba(6, 78, 59, 0.35)',
+    skyGradient: 'linear-gradient(180deg, rgba(6, 56, 44, 0.86) 0%, rgba(6, 56, 44, 0.48) 28%, rgba(6, 56, 44, 0) 56%)',
+    textShadow: '0 2px 10px rgba(4, 39, 31, 0.48)',
     variant: 'heritage',
   },
 }
@@ -237,23 +242,24 @@ const FALLBACK_DESTINATION_THEMES: readonly DestinationCardTheme[] = [
     fontFamily: "'Oswald', sans-serif",
     titleClass: 'text-[34px] font-bold uppercase tracking-[0.04em] leading-none',
     textColor: '#ffffff',
-    skyGradient: 'linear-gradient(180deg, #0284c7 0%, rgba(2, 132, 199, 0.88) 26%, rgba(2, 132, 199, 0) 52%)',
-    textShadow: '0 2px 10px rgba(7, 47, 107, 0.25)',
+    skyGradient: 'linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.48) 28%, rgba(15, 23, 42, 0) 56%)',
+    textShadow: '0 2px 10px rgba(7, 16, 32, 0.5)',
     variant: 'alpine',
   },
   {
     fontFamily: "'Oswald', sans-serif",
     titleClass: 'text-[34px] font-bold uppercase tracking-[0.04em] leading-none',
-    textColor: '#dc2626',
-    skyGradient: 'linear-gradient(180deg, #fee2e2 0%, rgba(254, 226, 226, 0.92) 26%, rgba(254, 226, 226, 0) 52%)',
+    textColor: '#ffffff',
+    skyGradient: 'linear-gradient(180deg, rgba(17, 24, 39, 0.86) 0%, rgba(17, 24, 39, 0.48) 28%, rgba(17, 24, 39, 0) 56%)',
+    textShadow: '0 2px 10px rgba(0, 0, 0, 0.5)',
     variant: 'alpine',
   },
   {
     fontFamily: "'Cinzel', serif",
     titleClass: 'text-[30px] font-bold tracking-[0.05em] leading-[1.06]',
     textColor: '#ffffff',
-    skyGradient: 'linear-gradient(180deg, #1d4ed8 0%, rgba(29, 78, 216, 0.88) 26%, rgba(29, 78, 216, 0) 52%)',
-    textShadow: '0 2px 10px rgba(15, 23, 42, 0.25)',
+    skyGradient: 'linear-gradient(180deg, rgba(7, 47, 43, 0.86) 0%, rgba(7, 47, 43, 0.48) 28%, rgba(7, 47, 43, 0) 56%)',
+    textShadow: '0 2px 10px rgba(5, 28, 25, 0.5)',
     variant: 'heritage',
   },
 ]
@@ -283,7 +289,7 @@ function DestinationWordmark({
         {theme.textShadow && (
           <defs>
             <filter id={filterId} x="-15%" y="-15%" width="130%" height="140%">
-              <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#072f6b" floodOpacity="0.28" />
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#051324" floodOpacity="0.45" />
             </filter>
           </defs>
         )}
@@ -647,6 +653,7 @@ export function HomePage({
   const [searchDestination, setSearchDestination] = useState('')
   const [searchDate, setSearchDate] = useState('')
   const [searchTravellers, setSearchTravellers] = useState('2')
+  const [customTravellers, setCustomTravellers] = useState('8')
   const destinationTrack = useRef<HTMLDivElement>(null)
   const [destinationNavigation, setDestinationNavigation] = useState({ previous: false, next: false })
   const [isDestinationsVisible, setIsDestinationsVisible] = useState(false)
@@ -832,14 +839,21 @@ export function HomePage({
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault()
+    const rawCustom = Number.parseInt(customTravellers, 10)
+    const clampedCustom = Number.isFinite(rawCustom) && rawCustom > 0 ? Math.min(99, rawCustom) : 2
     const parsedAdults =
-      searchTravellers === '12+' ? 13 : Number.parseInt(searchTravellers, 10) || 2
+      searchTravellers === 'custom'
+        ? clampedCustom
+        : searchTravellers === '12+'
+          ? 13
+          : Number.parseInt(searchTravellers, 10) || 2
+    const guestsValue = searchTravellers === 'custom' ? String(parsedAdults) : searchTravellers
     onSearch({
       destination: searchDestination.trim(),
       departure: searchDate,
       adults: parsedAdults,
       children: 0,
-      guests: searchTravellers,
+      guests: guestsValue,
     })
   }
 
@@ -992,19 +1006,46 @@ export function HomePage({
 
               <div className="hero-search-segment">
                 <Icon name="user" size={18} className="hero-search-icon" />
-                <select
-                  className="hero-search-select"
-                  value={searchTravellers}
-                  onChange={(e) => setSearchTravellers(e.target.value)}
-                  aria-label="Number of persons"
-                >
-                  <option value="2">2 Persons</option>
-                  <option value="4">4 Persons</option>
-                  <option value="6">6 Persons</option>
-                  <option value="10">10 Persons</option>
-                  <option value="12">12 Persons</option>
-                  <option value="12+">12+ Persons</option>
-                </select>
+                {searchTravellers === 'custom' ? (
+                  <div className="flex items-center gap-1.5 w-full">
+                    <input
+                      type="number"
+                      min={1}
+                      max={99}
+                      inputMode="numeric"
+                      aria-label="Custom number of persons"
+                      placeholder="Enter persons"
+                      value={customTravellers}
+                      onChange={(e) => setCustomTravellers(e.target.value)}
+                      className="hero-search-input w-24 min-w-0 font-semibold"
+                    />
+                    <span className="text-xs font-medium text-slate-500 shrink-0">persons</span>
+                    <button
+                      type="button"
+                      onClick={() => setSearchTravellers('2')}
+                      aria-label="Back to preset group sizes"
+                      title="Back to preset sizes"
+                      className="ml-auto grid size-6 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-[#ef4934]"
+                    >
+                      <Icon name="x" size={13} />
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    className="hero-search-select"
+                    value={searchTravellers}
+                    onChange={(e) => setSearchTravellers(e.target.value)}
+                    aria-label="Number of persons"
+                  >
+                    <option value="2">2 Persons</option>
+                    <option value="4">4 Persons</option>
+                    <option value="6">6 Persons</option>
+                    <option value="10">10 Persons</option>
+                    <option value="12">12 Persons</option>
+                    <option value="12+">12+ Persons</option>
+                    <option value="custom">Custom (Enter Persons)</option>
+                  </select>
+                )}
               </div>
 
               <button type="submit" className="hero-search-submit" aria-label="Search journeys">
@@ -1398,7 +1439,7 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Hotel Stays Showcase */}
+      {/* Hotel Stays Showcase — Coming Soon */}
       <section className="stays-section">
         <div className="shell section">
           <div className="section-heading">
@@ -1407,25 +1448,12 @@ export function HomePage({
               <h2>{headers.stays?.title || 'Explore boutique hotel stays'}</h2>
             </div>
             <button onClick={() => navigate('stays')} className="section-link">
-              Browse all stays <Icon name="arrow" size={17} />
+              Hotels preview <Icon name="arrow" size={17} />
             </button>
           </div>
-          <div className="stays-grid">
-            {homeStays.map((stay) => (
-              <article className="stay-card" key={stay.id}>
-                <CatalogPhoto src={stay.image} alt={`${stay.type} in ${stay.city}`} />
-                <div className="stay-card-scrim" />
-                <span>{stay.type}</span>
-                <h3>{stay.city}</h3>
-                <button
-                  onClick={() => onBook(`Stay at ${stay.name} (${stay.city})`, stay.priceNum)}
-                  aria-label={`Explore stays in ${stay.city}`}
-                >
-                  <Icon name="arrow" size={18} />
-                </button>
-              </article>
-            ))}
-          </div>
+          <HotelComingSoonShowcase
+            onRequestStay={() => onBook('Custom Boutique Hotel Stay Request', 0)}
+          />
         </div>
       </section>
 

@@ -243,10 +243,25 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
-  const handleOpenBooking = (title: string, price: number, selectedPackageId?: string) => {
+  const handleOpenBooking = (
+    title: string,
+    price: number,
+    selectedPackageId?: string,
+    customAdults?: number,
+  ) => {
     const pkg = selectedPackageId
       ? catalogPackages.find((item) => item.id === selectedPackageId)
       : undefined
+    const effectiveSearch: TravelSearch | undefined =
+      typeof customAdults === 'number' && customAdults > 0
+        ? {
+            destination: travelSearch?.destination ?? '',
+            departure: travelSearch?.departure ?? '',
+            adults: Math.min(99, customAdults),
+            children: travelSearch?.children ?? 0,
+            guests: String(Math.min(99, customAdults)),
+          }
+        : travelSearch
     const request: TripRequestIntent = {
       entryId: crypto.randomUUID(),
       title,
@@ -255,7 +270,7 @@ export default function App() {
       priceUnit: pkg ? getPackageLowestPrice(pkg).perUnit : undefined,
       image: pkg?.image ?? routeDestination?.image,
       detail: pkg?.duration ?? routeDestination?.city,
-      travelSearch,
+      travelSearch: effectiveSearch,
     }
     setSavedDrawerOpen(false)
     openRequestRoute('trip-request', { tripRequest: request })

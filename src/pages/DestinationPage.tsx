@@ -4,6 +4,7 @@ import { DeferredHeroVideo } from '../components/DeferredHeroVideo'
 import { catalogPhotoUrls } from '../data/catalogPhotos'
 import {
   CategoryVideoReviews,
+  getDisplayCategoryLabel,
   PackageCategoryCards,
 } from '../components/PackageCategoryCards'
 import { getDestinationVideo } from '../data/destinationVideos'
@@ -333,7 +334,7 @@ export function DestinationPage({
           onOpenReel={(reel, index, filteredReels) =>
             onOpenStory?.(reel, index, filteredReels)
           }
-          subtitle={`Real ${selectedCategory.toLowerCase()} traveler stories in ${destination.city} & Himachal. Tap any reel to play in full screen.`}
+          subtitle={`Real ${getDisplayCategoryLabel(selectedCategory, destination.slug).toLowerCase()} traveler stories in ${destination.city}. Tap any reel to play in full screen.`}
         />
       )}
 

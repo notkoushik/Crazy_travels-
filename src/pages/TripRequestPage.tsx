@@ -45,24 +45,39 @@ function GuestCount({ label, value, minimum, onChange }: {
           {label === 'Adults' ? 'Ages 12+' : 'Ages 2–11'}
         </span>
       </div>
-      <div className="inline-flex items-center gap-2.5">
+      <div className="inline-flex items-center gap-2">
         <button
           type="button"
           aria-label={`Remove one from ${label.toLowerCase()}`}
-          disabled={value === minimum}
-          onClick={() => onChange(value - 1)}
+          disabled={value <= minimum}
+          onClick={() => onChange(Math.max(minimum, value - 1))}
           className="grid size-8 place-items-center rounded-full border border-[#cfd8d2] bg-white text-[#173631] transition-colors hover:border-[#0b4941] hover:bg-[#eef5f2] disabled:opacity-35"
         >
           <Icon name="minus" size={14} />
         </button>
-        <output aria-label={`${label} count`} aria-live="polite" className="min-w-6 text-center text-sm font-bold text-[#072f2b]">
-          {value}
-        </output>
+        <input
+          type="number"
+          min={minimum}
+          max={99}
+          inputMode="numeric"
+          aria-label={`${label} count`}
+          value={value}
+          onChange={(event) => {
+            const parsed = Number.parseInt(event.target.value, 10)
+            if (!Number.isFinite(parsed)) {
+              onChange(minimum)
+              return
+            }
+            onChange(Math.max(minimum, Math.min(99, parsed)))
+          }}
+          className="w-12 rounded-lg border border-[#dce4df] bg-[#f8fbf9] py-1 text-center text-sm font-bold text-[#072f2b] outline-none focus:border-[#0b4941] focus:bg-white"
+        />
         <button
           type="button"
           aria-label={`Add one to ${label.toLowerCase()}`}
-          onClick={() => onChange(value + 1)}
-          className="grid size-8 place-items-center rounded-full border border-[#cfd8d2] bg-white text-[#173631] transition-colors hover:border-[#0b4941] hover:bg-[#eef5f2]"
+          disabled={value >= 99}
+          onClick={() => onChange(Math.min(99, value + 1))}
+          className="grid size-8 place-items-center rounded-full border border-[#cfd8d2] bg-white text-[#173631] transition-colors hover:border-[#0b4941] hover:bg-[#eef5f2] disabled:opacity-35"
         >
           <Icon name="plus" size={14} />
         </button>
