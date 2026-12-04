@@ -220,7 +220,7 @@ export function StoryViewerModal({
                 <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 to-rose-600 p-[1.5px]">
                   <img
                     src="/IMG_1611.PNG"
-                    alt="Crazy Tours Travel"
+                    alt="Crazy Tours Travels"
                     className="w-full h-full object-cover rounded-full bg-black"
                   />
                 </div>
@@ -362,10 +362,23 @@ export function StoryViewerModal({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] hover:opacity-95 text-white text-xs font-bold shadow-md transition-all transform active:scale-95"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] hover:opacity-95 text-white text-xs font-bold shadow-md transition-all transform active:scale-95"
             >
               <Icon name="instagram" size={15} />
-              <span>Watch on Instagram</span>
+              <span>@crazytourstravels</span>
+            </a>
+
+            <a
+              href="https://www.instagram.com/crazy_traveller_11/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title="Open @crazy_traveller_11 on Instagram"
+              aria-label="Open @crazy_traveller_11 on Instagram"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md transition-all active:scale-95"
+            >
+              <Icon name="instagram" size={15} />
+              <span>@crazy_traveller_11</span>
             </a>
 
             <button

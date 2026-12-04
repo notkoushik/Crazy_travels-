@@ -46,7 +46,7 @@ export function Header({
           type="button"
           onClick={() => handleNav('home')}
           className="site-brand"
-          aria-label="Crazy Tours Travel home"
+          aria-label="Crazy Tours Travels home"
         >
           <CrazyToursLogo />
         </button>

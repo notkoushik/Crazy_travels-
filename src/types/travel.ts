@@ -305,6 +305,7 @@ export interface TravelSearch {
   departure: string
   adults: number
   children: number
+  guests?: string
 }
 
 export type RouteName =

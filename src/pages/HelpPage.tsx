@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Icon } from '../components/Icon'
-import { buildWhatsAppUrl } from '../utils/contactPhone'
+import { buildMailtoUrl, buildWhatsAppUrl, PRIMARY_CONTACT_EMAIL } from '../utils/contactPhone'
 import { faqs } from '../data/travelData'
 import { dataStore } from '../services/dataStore'
 
@@ -46,7 +46,7 @@ export function HelpPage() {
   }
 
   return (
-    <main className="bg-[#fbfaf7] pb-24 pt-6">
+    <main className="bg-white pb-24 pt-6">
       {/* Banner */}
       <section className="shell-wide mb-12">
         <div className="bg-[#072f2b] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl text-center">
@@ -217,7 +217,7 @@ export function HelpPage() {
             </div>
 
             {/* Quick WhatsApp Box */}
-            <div className="bg-[#fbfaf7] p-6 rounded-3xl border border-gray-200 text-center space-y-3">
+            <div className="bg-white p-6 rounded-3xl border border-gray-200 text-center space-y-3">
               <span className="w-10 h-10 rounded-full bg-green-100 text-green-700 flex items-center justify-center mx-auto">
                 <Icon name="whatsapp" size={20} />
               </span>
@@ -225,14 +225,25 @@ export function HelpPage() {
               <p className="text-xs text-gray-500">
                 Our WhatsApp Concierge is available 24/7 for travelers currently on the road.
               </p>
-              <a
-                href={buildWhatsAppUrl(undefined, 'Hi Crazy Tours Travels, I need help with my trip.')}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block px-5 py-2 rounded-xl bg-green-700 text-white font-bold text-xs hover:bg-green-700"
-              >
-                Open WhatsApp Concierge
-              </a>
+              <div className="flex items-center justify-center gap-2">
+                <a
+                  href={buildWhatsAppUrl(undefined, 'Hi Crazy Tours Travels, I need help with my trip.')}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-green-700 text-white font-bold text-xs hover:bg-green-800"
+                >
+                  <Icon name="whatsapp" size={14} />
+                  <span>Open WhatsApp Concierge</span>
+                </a>
+                <a
+                  href={buildMailtoUrl('Trip Support Request - Crazy Tours Travels')}
+                  aria-label={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                  title={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                  className="inline-flex items-center justify-center p-2 rounded-xl border border-gray-200 bg-white text-[#0b4941] hover:bg-gray-100"
+                >
+                  <Icon name="mail" size={13} />
+                </a>
+              </div>
             </div>
           </div>
         </div>

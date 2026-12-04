@@ -1,11 +1,23 @@
 export const PRIMARY_WHATSAPP_DIGITS = '918688915489'
 export const SECONDARY_WHATSAPP_DIGITS = '917989515104'
 export const DEFAULT_WHATSAPP_DIGITS = PRIMARY_WHATSAPP_DIGITS
+export const PRIMARY_CONTACT_EMAIL = 'crazytourstravelsweb@gmail.com'
 
 export const SUPPORTED_WHATSAPP_NUMBERS = [
   { digits: PRIMARY_WHATSAPP_DIGITS, display: '+91 86889 15489' },
   { digits: SECONDARY_WHATSAPP_DIGITS, display: '+91 79895 15104' },
 ] as const
+
+/**
+ * Builds a `mailto:` URL for the primary contact email with optional subject and body.
+ */
+export function buildMailtoUrl(subject?: string, body?: string): string {
+  const params = new URLSearchParams()
+  if (subject) params.set('subject', subject)
+  if (body) params.set('body', body)
+  const qs = params.toString()
+  return `mailto:${PRIMARY_CONTACT_EMAIL}${qs ? `?${qs}` : ''}`
+}
 
 function normalizeSingleNumber(raw?: string): string | null {
   const digits = (raw ?? '').replace(/\D/g, '')

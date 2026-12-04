@@ -1,5 +1,6 @@
 import React, { type CSSProperties, FormEvent, useEffect, useRef, useState } from 'react'
 import { CatalogPhoto } from '../components/CatalogPhoto'
+import { DeferredHeroVideo } from '../components/DeferredHeroVideo'
 import { CatalogPhotoCarousel } from '../components/CatalogPhotoCarousel'
 import { PhotoGalleryModal } from '../components/PhotoGalleryModal'
 import { catalogPhotoUrls } from '../data/catalogPhotos'
@@ -198,11 +199,11 @@ const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
   },
   kasol: {
     capsuleImage: '/catalog-photos/destinations/kasol-capsule.jpg',
-    fontFamily: "'Pacifico', cursive",
-    titleClass: 'text-[38px] font-normal leading-[1.06]',
+    fontFamily: "'Oswald', sans-serif",
+    titleClass: 'text-[36px] font-bold uppercase tracking-[0.04em] leading-none',
     textColor: '#ffffff',
     textShadow: '0 2px 10px rgba(7, 47, 107, 0.28)',
-    variant: 'valley',
+    variant: 'alpine',
   },
   shimla: {
     capsuleImage: '/catalog-photos/destinations/shimla-capsule.jpg',
@@ -213,32 +214,32 @@ const DESTINATION_THEMES_BY_SLUG: Record<string, DestinationCardTheme> = {
   },
   kashmir: {
     capsuleImage: '/catalog-photos/dal-lake.jpg',
-    fontFamily: "'Berkshire Swash', serif",
-    titleClass: 'text-[38px] font-normal leading-[1.06]',
+    fontFamily: "'Cinzel', serif",
+    titleClass: 'text-[34px] font-bold uppercase tracking-[0.05em] leading-[1.04]',
     textColor: '#ffffff',
     skyGradient: 'linear-gradient(180deg, #0c4a6e 0%, rgba(12, 74, 110, 0.85) 26%, rgba(12, 74, 110, 0) 54%)',
     textShadow: '0 2px 10px rgba(7, 39, 77, 0.35)',
-    variant: 'royal',
+    variant: 'heritage',
   },
   kerala: {
     capsuleImage: '/catalog-photos/kerala-houseboat.jpg',
-    fontFamily: "'Cormorant Garamond', Georgia, serif",
-    titleClass: 'text-[42px] font-bold tracking-[0.02em] leading-[1.02]',
+    fontFamily: "'Cinzel', serif",
+    titleClass: 'text-[34px] font-bold uppercase tracking-[0.05em] leading-[1.04]',
     textColor: '#ffffff',
     skyGradient: 'linear-gradient(180deg, #065f46 0%, rgba(6, 95, 70, 0.85) 26%, rgba(6, 95, 70, 0) 54%)',
     textShadow: '0 2px 10px rgba(6, 78, 59, 0.35)',
-    variant: 'coastal',
+    variant: 'heritage',
   },
 }
 
 const FALLBACK_DESTINATION_THEMES: readonly DestinationCardTheme[] = [
   {
-    fontFamily: "'Kaushan Script', cursive",
-    titleClass: 'text-[34px] font-normal leading-[1.08]',
+    fontFamily: "'Oswald', sans-serif",
+    titleClass: 'text-[34px] font-bold uppercase tracking-[0.04em] leading-none',
     textColor: '#ffffff',
     skyGradient: 'linear-gradient(180deg, #0284c7 0%, rgba(2, 132, 199, 0.88) 26%, rgba(2, 132, 199, 0) 52%)',
     textShadow: '0 2px 10px rgba(7, 47, 107, 0.25)',
-    variant: 'valley',
+    variant: 'alpine',
   },
   {
     fontFamily: "'Oswald', sans-serif",
@@ -645,8 +646,9 @@ export function HomePage({
   const [directoryTab, setDirectoryTab] = useState<keyof typeof directoryGroups>('North India')
   const [searchDestination, setSearchDestination] = useState('')
   const [searchDate, setSearchDate] = useState('')
-  const [searchTravellers, setSearchTravellers] = useState('2 adults')
+  const [searchTravellers, setSearchTravellers] = useState('2')
   const destinationTrack = useRef<HTMLDivElement>(null)
+  const [destinationNavigation, setDestinationNavigation] = useState({ previous: false, next: false })
   const [isDestinationsVisible, setIsDestinationsVisible] = useState(false)
   const packagesTrackRef = useRef<HTMLDivElement>(null)
   const [isPackagesVisible, setIsPackagesVisible] = useState(false)
@@ -657,14 +659,36 @@ export function HomePage({
 
   useEffect(() => {
     const track = destinationTrack.current
-    if (!track || typeof IntersectionObserver === 'undefined') return
+    if (!track) return
+    const update = () => {
+      const previous = track.scrollLeft > 2
+      const next = track.scrollLeft + track.clientWidth < track.scrollWidth - 2
+      setDestinationNavigation((current) =>
+        current.previous === previous && current.next === next ? current : { previous, next }
+      )
+    }
+    const resizeObs = new ResizeObserver(update)
+    resizeObs.observe(track)
+    track.addEventListener('scroll', update, { passive: true })
+    update()
+
+    if (typeof IntersectionObserver === 'undefined') {
+      return () => {
+        resizeObs.disconnect()
+        track.removeEventListener('scroll', update)
+      }
+    }
     const obs = new IntersectionObserver(
       (entries) => setIsDestinationsVisible(entries.some((e) => e.isIntersecting)),
       { threshold: 0.05 }
     )
     obs.observe(track)
-    return () => obs.disconnect()
-  }, [])
+    return () => {
+      resizeObs.disconnect()
+      track.removeEventListener('scroll', update)
+      obs.disconnect()
+    }
+  }, [trendingDestinations.length])
 
   useEffect(() => {
     const track = packagesTrackRef.current
@@ -786,12 +810,36 @@ export function HomePage({
     track.scrollBy({ left: direction * step, behavior: 'smooth' })
   }
 
+  const availableSearchDestinations = Array.from(
+    new Map(
+      [
+        ...trendingDestinations.map((d) => getPrimaryDestinationLabel(d.city)),
+        ...displayPackages.map((p) => p.place.trim()),
+        'Manali',
+        'Kasol',
+        'Shimla',
+        'Kashmir',
+        'Kerala',
+        'Ladakh',
+        'Spiti',
+        'Delhi',
+      ]
+        .map((name) => name.trim())
+        .filter(Boolean)
+        .map((name) => [name.toLowerCase(), name] as const),
+    ).values(),
+  )
+
   const handleSearch = (e: FormEvent) => {
     e.preventDefault()
+    const parsedAdults =
+      searchTravellers === '12+' ? 13 : Number.parseInt(searchTravellers, 10) || 2
     onSearch({
-      destination: searchDestination.trim(), departure: searchDate,
-      adults: searchTravellers === '1 adult' ? 1 : searchTravellers === 'Group of 6+' ? 6 : 2,
-      children: searchTravellers === 'Family of 4' ? 2 : 0,
+      destination: searchDestination.trim(),
+      departure: searchDate,
+      adults: parsedAdults,
+      children: 0,
+      guests: searchTravellers,
     })
   }
 
@@ -799,7 +847,7 @@ export function HomePage({
     <main>
       {/* Clean Scenic Hero Viewport & Brand Showcase (Inspired by Reference Mockup) */}
       <div className="shell-wide mb-8">
-        <section className="hero-window-banner" aria-label="Crazy Tours Travel Showcase">
+        <section className="hero-window-banner" aria-label="Crazy Tours Travels Showcase">
           {/* Ambient Video Background */}
           {(() => {
             const rawHeroVideo = headers.hero_video?.kicker
@@ -813,15 +861,11 @@ export function HomePage({
                 ? rawHeroPoster
                 : heroVideoConfig.posterUrl
             return (
-              <video
+              <DeferredHeroVideo
                 key={activeHeroVideo}
                 src={activeHeroVideo}
                 poster={activeHeroPoster}
-                autoPlay
-                loop
                 muted={isHeroMuted}
-                playsInline
-                preload="auto"
                 className="hero-video-bg"
               />
             )
@@ -830,11 +874,8 @@ export function HomePage({
           <div className="hero-window-frame" />
 
           <div className="hero-window-content">
-            {/* Top row: Brand mark & Sound toggle */}
+            {/* Top row: Sound toggle */}
             <div className="hero-top-row">
-              <div className="hero-logo-mark">
-                <CrazyToursLogo showWordmark={false} light size={62} />
-              </div>
               <button
                 type="button"
                 onClick={() => setIsHeroMuted(!isHeroMuted)}
@@ -846,38 +887,40 @@ export function HomePage({
               </button>
             </div>
 
-            {/* Left Column: Pure English Brand Information (Right side empty for landscape view) */}
+            {/* Left Column: Brand badge + Pure English Brand Information */}
             <div className="hero-info-panel">
-              <p className="hero-eyebrow">{headers.hero?.kicker || heroVideoConfig.eyebrow}</p>
+              <div className="hero-logo-mark inline-block">
+                <CrazyToursLogo showWordmark={false} light={false} size={54} />
+              </div>
 
-              <h1 className="hero-title">{headers.hero?.title || heroVideoConfig.title}</h1>
+              <h1 className="hero-title">
+                {!headers.hero?.title || /^crazy\s+tours\s+travels?$/i.test(headers.hero.title.trim())
+                  ? 'CRAZY TOURS TRAVELS'
+                  : headers.hero.title}
+              </h1>
 
               <p className="hero-subtitle">{headers.hero?.subtitle || heroVideoConfig.subtitle}</p>
 
-              {/* 4 Feature Badges in a single horizontal strip */}
+              {/* 4 Feature Badges from official company bio */}
               <div className="hero-features-strip">
                 <div className="hero-feature-item">
-                  <Icon name="user" size={16} className="hero-feature-icon" />
-                  <span>Telugu-speaking Tour Captains</span>
-                </div>
-                <div className="hero-feature-divider" />
-                <div className="hero-feature-item">
-                  <svg className="hero-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 17H6a2 2 0 0 1-2-2 8 8 0 0 1 16 0 2 2 0 0 1-2 2Z"/>
-                    <path d="M12 5V3"/>
-                    <path d="M4 21h16"/>
-                  </svg>
-                  <span>South Indian &amp; Andhra Meals</span>
+                  <Icon name="compass" size={16} className="hero-feature-icon" />
+                  <span>Beyond Ordinary Trips | 5 Years Of Experience</span>
                 </div>
                 <div className="hero-feature-divider" />
                 <div className="hero-feature-item">
                   <Icon name="shield" size={16} className="hero-feature-icon" />
-                  <span>Verified &amp; Safe Travel</span>
+                  <span>Registered By AP Govt With GST</span>
                 </div>
                 <div className="hero-feature-divider" />
                 <div className="hero-feature-item">
-                  <Icon name="calendar" size={16} className="hero-feature-icon" />
-                  <span>24/7 Trip Support</span>
+                  <Icon name="heart" size={16} className="hero-feature-icon" />
+                  <span>25k+ Happy Travellers</span>
+                </div>
+                <div className="hero-feature-divider" />
+                <div className="hero-feature-item">
+                  <Icon name="pin" size={16} className="hero-feature-icon" />
+                  <span>Kashmir-Kerala-Ladakh-Spiti-Manali-Delhi</span>
                 </div>
               </div>
 
@@ -912,18 +955,23 @@ export function HomePage({
               </div>
             </div>
 
-            {/* Bottom Integrated Search Pill (Inspired by Reference Mockup) */}
+            {/* Bottom Integrated Search Pill */}
             <form ref={searchForm} className="hero-bottom-search-bar" onSubmit={handleSearch}>
               <div className="hero-search-segment">
                 <Icon name="pin" size={18} className="hero-search-icon" />
-                <input
-                  type="text"
-                  className="hero-search-input"
+                <select
+                  className="hero-search-select"
                   value={searchDestination}
                   onChange={(e) => setSearchDestination(e.target.value)}
-                  placeholder="Where do you want to go?"
-                  aria-label="Destination"
-                />
+                  aria-label="Where do you want to go?"
+                >
+                  <option value="">Where do you want to go?</option>
+                  {availableSearchDestinations.map((destName) => (
+                    <option key={destName} value={destName}>
+                      {destName}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="hero-search-divider" />
@@ -948,12 +996,14 @@ export function HomePage({
                   className="hero-search-select"
                   value={searchTravellers}
                   onChange={(e) => setSearchTravellers(e.target.value)}
-                  aria-label="Travelers count"
+                  aria-label="Number of persons"
                 >
-                  <option value="2 adults">2 adults</option>
-                  <option value="1 adult">1 adult</option>
-                  <option value="Family of 4">Family of 4</option>
-                  <option value="Group of 6+">Group of 6+</option>
+                  <option value="2">2 Persons</option>
+                  <option value="4">4 Persons</option>
+                  <option value="6">6 Persons</option>
+                  <option value="10">10 Persons</option>
+                  <option value="12">12 Persons</option>
+                  <option value="12+">12+ Persons</option>
                 </select>
               </div>
 
@@ -1003,67 +1053,75 @@ export function HomePage({
                 {headers.trending?.subtitle || 'Six remarkable places curated for immersive discovery. Each one designed as a deep journey, not a tourist checklist.'}
               </p>
             </div>
-
-            {/* Carousel navigation arrow controls */}
-            <div className="flex items-center gap-3 self-end md:self-auto">
-              <button
-                className="destination-arrow previous"
-                onClick={() => scrollDestinations(-1)}
-                aria-label="Previous destinations"
-              >
-                <Icon name="chevron" size={18} />
-              </button>
-              <button
-                className="destination-arrow next"
-                onClick={() => scrollDestinations(1)}
-                aria-label="Next destinations"
-              >
-                <Icon name="chevron" size={18} />
-              </button>
-            </div>
           </div>
 
           <div className="destination-carousel">
-            <div className="destination-track" ref={destinationTrack}>
-              {trendingDestinations.map((destination, index) => {
-                const theme = getDestinationTheme(destination.slug, index)
-                const primaryLabel = getPrimaryDestinationLabel(destination.city)
-                const cardImage = resolveDestinationCardImage(destination.slug, destination.image)
-                return (
-                  <article className="destination-card group" key={destination.slug}>
-                    <CatalogPhoto
-                      src={cardImage}
-                      alt={`${destination.city}, ${destination.country}`}
-                    />
-                    {theme.skyGradient && (
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0"
-                        style={{ background: theme.skyGradient }}
+            <div className="destination-track-wrap">
+              {destinationNavigation.previous && (
+                <button
+                  type="button"
+                  onClick={() => scrollDestinations(-1)}
+                  className="social-edge-arrow social-edge-arrow-left hidden sm:grid"
+                  aria-label="Previous destinations"
+                  aria-controls="trending-destination-track"
+                >
+                  <Icon name="chevron" size={20} className="rotate-180" />
+                </button>
+              )}
+              <div id="trending-destination-track" className="destination-track" ref={destinationTrack}>
+                {trendingDestinations.map((destination, index) => {
+                  const theme = getDestinationTheme(destination.slug, index)
+                  const primaryLabel = getPrimaryDestinationLabel(destination.city)
+                  const cardImage = resolveDestinationCardImage(destination.slug, destination.image)
+                  return (
+                    <article className="destination-card group" key={destination.slug}>
+                      <CatalogPhoto
+                        src={cardImage}
+                        alt={`${destination.city}, ${destination.country}`}
+                        loading={index < 3 ? 'eager' : 'lazy'}
+                        decoding="async"
                       />
-                    )}
-                    <a
-                      href={`#/destination/${destination.slug}`}
-                      aria-label={`Explore ${destination.city}`}
-                      className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#0b4941]"
-                      onClick={(event) => {
-                        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-                        event.preventDefault()
-                        navigate(`destination/${destination.slug}`)
-                      }}
-                    />
+                      {theme.skyGradient && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{ background: theme.skyGradient }}
+                        />
+                      )}
+                      <a
+                        href={`#/destination/${destination.slug}`}
+                        aria-label={`Explore ${destination.city}`}
+                        className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#0b4941]"
+                        onClick={(event) => {
+                          if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+                          event.preventDefault()
+                          navigate(`destination/${destination.slug}`)
+                        }}
+                      />
 
-                    {/* Top Sky Wordmark (Thomas Cook capsule style) */}
-                    <div className="destination-pill-label absolute top-9 inset-x-3 text-center">
-                      <DestinationWordmark
-                        slug={destination.slug}
-                        label={primaryLabel}
-                        theme={theme}
-                      />
-                    </div>
-                  </article>
-                )
-              })}
+                      {/* Top Sky Wordmark */}
+                      <div className="destination-pill-label absolute top-9 inset-x-3 text-center">
+                        <DestinationWordmark
+                          slug={destination.slug}
+                          label={primaryLabel}
+                          theme={theme}
+                        />
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+              {destinationNavigation.next && (
+                <button
+                  type="button"
+                  onClick={() => scrollDestinations(1)}
+                  className="social-edge-arrow social-edge-arrow-right hidden sm:grid"
+                  aria-label="Next destinations"
+                  aria-controls="trending-destination-track"
+                >
+                  <Icon name="chevron" size={20} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -1087,23 +1145,7 @@ export function HomePage({
               </div>
               <h2 id="home-customization-heading" className="customization-title">
                 We offer{' '}
-                <span className="customization-title-accent">
-                  customization
-                  <svg
-                    className="customization-brush-underline"
-                    viewBox="0 0 240 12"
-                    fill="none"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3 9.5C64 2.8 172 1.8 237 7.2"
-                      stroke="#eab992"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
+                <span className="customization-title-accent">customization</span>
               </h2>
               <p className="customization-subtitle">
                 {headers.customization?.subtitle || 'Crazy Tours offers curated, tailor-made journeys for couples, families, friends, and adventure seekers.'}
@@ -1149,13 +1191,13 @@ export function HomePage({
         <section className="social-section" id="instagram-reels">
           <div className="shell social-layout">
             <div className="social-intro">
-              <span className="kicker">Follow @crazytourstravels</span>
+              <span className="kicker">Follow @crazytourstravels &amp; @crazy_traveller_11</span>
               <h2>Small moments.<br />Real customer stories.</h2>
               <p>
                 Live notes and customer video reviews from travelers across Manali, Kasol, Shimla, and Himachal.
                 Watch them run simultaneously or click any reel to experience full sound and reviews.
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <a
                   href="https://www.instagram.com/crazytourstravels/"
                   target="_blank"
@@ -1163,7 +1205,17 @@ export function HomePage({
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] text-white text-xs font-bold shadow-md hover:opacity-95 transition-all"
                 >
                   <Icon name="instagram" size={15} />
-                  <span>Follow on Instagram</span>
+                  <span>@crazytourstravels</span>
+                </a>
+                <a
+                  href="https://www.instagram.com/crazy_traveller_11/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow @crazy_traveller_11 on Instagram"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#e2e8f0] bg-white text-[#173631] text-xs font-bold shadow-sm hover:bg-white hover:border-[#bc1888] transition-all"
+                >
+                  <Icon name="instagram" size={15} className="text-[#dc2743]" />
+                  <span>@crazy_traveller_11</span>
                 </a>
               </div>
             </div>

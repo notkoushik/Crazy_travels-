@@ -1,13 +1,13 @@
 import React, { useState } from 'react'
 import { Icon } from '../components/Icon'
-import { buildWhatsAppUrl } from '../utils/contactPhone'
+import { buildMailtoUrl, buildTelUrl, buildWhatsAppUrl, PRIMARY_CONTACT_EMAIL } from '../utils/contactPhone'
 import { officeLocations } from '../data/travelData'
 import { dataStore } from '../services/dataStore'
 
 export function ContactPage() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [city, setCity] = useState('Mumbai (Nariman Point)')
+  const [city, setCity] = useState('South India & Kerala Desk')
   const [message, setMessage] = useState('')
   const [reference, setReference] = useState('')
   const [busy, setBusy] = useState(false)
@@ -33,7 +33,7 @@ export function ContactPage() {
   }
 
   return (
-    <main className="bg-[#fbfaf7] pb-24 pt-6">
+    <main className="bg-white pb-24 pt-6">
       {/* Banner */}
       <section className="shell-wide mb-12">
         <div className="bg-[#072f2b] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
@@ -45,7 +45,7 @@ export function ContactPage() {
               We’re here, wherever your journey leads.
             </h1>
             <p className="text-[#dce9e6] text-sm sm:text-base leading-relaxed">
-              Visit our stores in Mumbai, New Delhi, and Bengaluru, connect on WhatsApp for instant inquiries, or call our 24/7 traveler concierge anytime.
+              Connect with our dedicated Kerala, Himachal, and Kashmir travel desks on WhatsApp for instant itineraries, or reach us by email anytime.
             </p>
           </div>
         </div>
@@ -54,12 +54,12 @@ export function ContactPage() {
       {/* Offices & Form Grid */}
       <section className="shell">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* Left 2 Cols: 3 Physical Offices */}
+          {/* Left 2 Cols: 3 Regional Travel Desks */}
           <div className="lg:col-span-2 space-y-6">
             <div className="section-heading">
               <div>
-                <span className="kicker">Visit us in person</span>
-                <h2>Our Stores & Branch Offices</h2>
+                <span className="kicker">Dedicated trip desks</span>
+                <h2>Our Regional Travel Desks</h2>
               </div>
             </div>
 
@@ -76,33 +76,66 @@ export function ContactPage() {
                     <h3 className="font-bold text-base text-gray-900">{loc.city}</h3>
                     <p className="text-xs text-gray-600 leading-relaxed">{loc.address}</p>
                   </div>
-                  <div className="pt-3 border-t border-gray-100 space-y-1.5 text-xs text-gray-700">
-                    <p className="font-bold text-[#0b4941]">📞 {loc.phone}</p>
-                    <p className="text-gray-500 text-[11px]">✉️ {loc.email}</p>
+                  <div className="pt-3 border-t border-gray-100 space-y-2 text-xs text-gray-700">
+                    <a href={buildTelUrl(loc.phone)} className="block font-bold text-[#0b4941] hover:underline">
+                      📞 {loc.phone}
+                    </a>
+                    <a href={buildMailtoUrl(`Inquiry - ${loc.city}`)} className="block text-gray-500 text-[11px] hover:text-[#0b4941] truncate">
+                      ✉️ {loc.email}
+                    </a>
                     <p className="text-gray-600 text-[10px]">⏰ {loc.hours}</p>
+                    <div className="pt-1 flex items-center gap-2">
+                      <a
+                        href={buildWhatsAppUrl(loc.phone, `Hello Crazy Tours Travels (${loc.city}), I would like to plan a trip.`)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1c8a53] hover:bg-[#157042] px-3 py-2 text-[11px] font-bold text-white transition-colors"
+                      >
+                        <Icon name="whatsapp" size={14} />
+                        <span>WhatsApp</span>
+                      </a>
+                      <a
+                        href={buildMailtoUrl(`Trip Inquiry - ${loc.city}`)}
+                        aria-label={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                        title={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                        className="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 p-2 text-[#0b4941] transition-colors"
+                      >
+                        <Icon name="mail" size={13} />
+                      </a>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Toll-Free & WhatsApp Banner */}
+            {/* WhatsApp & Email Concierge Banner */}
             <div className="bg-[#0b4941] p-8 rounded-3xl text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
               <div className="space-y-1 text-center sm:text-left">
                 <span className="text-[10px] uppercase font-bold text-[#ffd0c7] tracking-widest block">
-                  Instant Support Hotline
+                  Instant Concierge Support
                 </span>
-                <h4 className="text-xl font-bold font-serif">Call Toll-Free: +91 8047 112 112</h4>
-                <p className="text-xs text-[#dce9e6]">Available Monday to Saturday, 9:00 AM to 8:00 PM IST</p>
+                <h4 className="text-xl font-bold font-serif">WhatsApp &amp; Call: +91 86889 15489 · +91 79895 15104</h4>
+                <p className="text-xs text-[#dce9e6]">Email: {PRIMARY_CONTACT_EMAIL} · Available 24/7 for travelers</p>
               </div>
-              <a
-                href={buildWhatsAppUrl(undefined, 'Hello Crazy Tours Travels')}
-                target="_blank"
-                rel="noreferrer"
-                className="px-6 py-3 rounded-full bg-green-700 hover:bg-green-800 text-white font-bold text-xs flex items-center gap-2 shadow-lg flex-none"
-              >
-                <Icon name="whatsapp" size={16} />
-                <span>Chat on WhatsApp</span>
-              </a>
+              <div className="flex items-center gap-2.5 flex-none">
+                <a
+                  href={buildWhatsAppUrl(undefined, 'Hello Crazy Tours Travels')}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-6 py-3 rounded-full bg-green-700 hover:bg-green-800 text-white font-bold text-xs flex items-center gap-2 shadow-lg"
+                >
+                  <Icon name="whatsapp" size={16} />
+                  <span>Chat on WhatsApp</span>
+                </a>
+                <a
+                  href={buildMailtoUrl('Trip Inquiry - Crazy Tours Travels')}
+                  aria-label={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                  title={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                  className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 flex items-center justify-center transition-colors"
+                >
+                  <Icon name="mail" size={14} />
+                </a>
+              </div>
             </div>
           </div>
 
@@ -176,9 +209,9 @@ export function ContactPage() {
                       onChange={(e) => setCity(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none"
                     >
-                      <option>Mumbai (Nariman Point)</option>
-                      <option>New Delhi (Connaught Place)</option>
-                      <option>Bengaluru (Indiranagar)</option>
+                      <option>South India &amp; Kerala Desk</option>
+                      <option>Himachal &amp; Manali Desk</option>
+                      <option>Kashmir &amp; North India Desk</option>
                     </select>
                   </div>
 

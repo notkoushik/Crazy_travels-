@@ -2,7 +2,7 @@
 import { HeroInquiryCard } from './HeroInquiryCard'
 import { Icon } from './Icon'
 import { WhatsAppFloat } from './WhatsAppFloat'
-import type { DestinationItem } from '../types/travel'
+import type { DestinationItem, PackageItem } from '../types/travel'
 
 export interface InquiryContext {
   page: string
@@ -14,10 +14,11 @@ export interface InquiryContext {
   contactPhone?: string
 }
 
-export function TripInquiry({ context, paused, destinations, hideMobileLauncher = false }: {
+export function TripInquiry({ context, paused, destinations, packages = [], hideMobileLauncher = false }: {
   context: InquiryContext
   paused: boolean
   destinations: DestinationItem[]
+  packages?: PackageItem[]
   hideMobileLauncher?: boolean
 }) {
   const [ready, setReady] = useState(false)
@@ -30,10 +31,28 @@ export function TripInquiry({ context, paused, destinations, hideMobileLauncher 
   const wasOpen = useRef(false)
   const open = !paused && manual
   const showPrompt = !paused && ready && !engaged
-  const suggestions = [...new Set(destinations
-    .filter((destination) => destination.isTrending !== false)
-    .sort((left, right) => (left.displayOrder ?? 0) - (right.displayOrder ?? 0))
-    .map(({ city }) => city))].slice(0, 4)
+  const suggestions = Array.from(
+    new Map(
+      [
+        ...destinations
+          .filter((destination) => destination.isTrending !== false)
+          .sort((left, right) => (left.displayOrder ?? 0) - (right.displayOrder ?? 0))
+          .map((d) => d.city.trim()),
+        ...packages.map((p) => {
+          const raw = p.place.trim()
+          const lower = raw.toLowerCase()
+          if (lower.includes('kerala') || lower.includes('munnar') || lower.includes('alleppey')) return 'Kerala'
+          if (lower.includes('kashmir') || lower.includes('srinagar') || lower.includes('gulmarg')) return 'Kashmir'
+          if (lower.includes('manali')) return 'Manali'
+          if (lower.includes('kasol')) return 'Kasol'
+          if (lower.includes('shimla')) return 'Shimla'
+          return raw
+        }),
+      ]
+        .filter(Boolean)
+        .map((city) => [city.toLowerCase(), city] as const),
+    ).values(),
+  )
 
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 3000)

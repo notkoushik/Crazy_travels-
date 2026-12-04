@@ -631,12 +631,17 @@ const ensurePackagePhotosUpgraded = () => {
   return packagePhotosUpgradeReady
 }
 
-async function fetchPublicPackages() {
-  await ensurePackagesSchema().catch(() => {})
-  await ensureKashmirKeralaCatalog().catch((err) => console.error('Kashmir/Kerala seed failed:', err.message))
-  await ensurePackagePhotosUpgraded().catch(() => {})
-  const { rows } = await pool.query('SELECT * FROM packages ORDER BY created_at DESC')
-  return rows.map((r) => ({
+function parseGuestFilterCount(rawGuests) {
+  if (rawGuests === undefined || rawGuests === null || rawGuests === '') return null
+  const text = String(rawGuests).trim()
+  if (!text || /^all$/i.test(text)) return null
+  if (/12\+/.test(text)) return 13
+  const num = Number.parseInt(text.replace(/[^\d]/g, ''), 10)
+  return Number.isFinite(num) && num > 0 ? num : null
+}
+
+function mapPackageRow(r) {
+  return {
     id: r.id,
     slug: r.slug ?? undefined,
     title: r.title,
@@ -676,12 +681,79 @@ async function fetchPublicPackages() {
     contactName: r.contact_name ?? undefined,
     contactPhone: r.contact_phone ?? undefined,
     customizationOptions: normalizeCustomizationOptions(parseJsonField(r.customization_options, [])),
-  }))
+  }
+}
+
+async function fetchPublicPackages(filters = {}) {
+  await ensurePackagesSchema().catch(() => {})
+  await ensureKashmirKeralaCatalog().catch((err) => console.error('Kashmir/Kerala seed failed:', err.message))
+  await ensurePackagePhotosUpgraded().catch(() => {})
+
+  const conditions = []
+  const params = []
+
+  const destination = typeof filters.destination === 'string' ? filters.destination.trim() : ''
+  if (destination && !/^all/i.test(destination)) {
+    params.push(`%${destination}%`)
+    const idx = params.length
+    conditions.push(
+      `(destination_slug ILIKE $${idx} OR place ILIKE $${idx} OR state ILIKE $${idx} OR route_summary ILIKE $${idx} OR title ILIKE $${idx})`,
+    )
+  }
+
+  const category = typeof filters.category === 'string' ? filters.category.trim() : ''
+  if (category && !/^all$/i.test(category)) {
+    params.push(category)
+    conditions.push(`LOWER(COALESCE(category, '')) = LOWER($${params.length})`)
+  }
+
+  const duration = typeof filters.duration === 'string' ? filters.duration.trim().toLowerCase() : ''
+  if (duration === 'short') {
+    conditions.push('days_count <= 5')
+  } else if (duration === 'medium') {
+    conditions.push('days_count >= 6 AND days_count <= 7')
+  } else if (duration === 'long') {
+    conditions.push('days_count >= 8')
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+  const { rows } = await pool.query(
+    `SELECT * FROM packages ${whereClause} ORDER BY created_at DESC`,
+    params,
+  )
+
+  let mapped = rows.map(mapPackageRow)
+
+  const guestCount = parseGuestFilterCount(filters.guests ?? filters.adults)
+  if (guestCount !== null) {
+    mapped = mapped.filter((pkg) => {
+      const cat = (pkg.category || '').toLowerCase()
+      const perUnit = (pkg.pricingTiers?.perUnit || '').toLowerCase()
+      const minPax = Number(pkg.pricingTiers?.minPax || 0)
+      const isCouplePkg = cat === 'couple' || perUnit === 'per couple'
+      if (guestCount <= 2) {
+        return isCouplePkg || (minPax > 0 && minPax <= 2) || (!minPax && cat !== 'bachelors')
+      }
+      if (isCouplePkg) return false
+      if (guestCount === 4) {
+        return minPax === 0 || minPax <= 4 || cat === 'family'
+      }
+      return true
+    })
+  }
+
+  return mapped
 }
 
 app.get('/api/packages', async (req, res) => {
   try {
-    res.json(await fetchPublicPackages())
+    const packages = await fetchPublicPackages({
+      destination: req.query.destination,
+      guests: req.query.guests ?? req.query.adults,
+      category: req.query.category,
+      duration: req.query.duration,
+    })
+    res.json(packages)
   } catch (err) {
     res.status(500).json({ error: err.message })
   }

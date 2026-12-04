@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { CatalogPhotoCarousel } from '../components/CatalogPhotoCarousel'
 import { PhotoGalleryModal } from '../components/PhotoGalleryModal'
 import { catalogPhotoUrls } from '../data/catalogPhotos'
@@ -11,12 +11,13 @@ import {
   getPackageLowestPrice,
 } from '../components/PackageCategoryCards'
 import { formatPrice } from '../data/travelData'
-import { useDynamicStore } from '../services/dataStore'
+import { dataStore, useDynamicStore } from '../services/dataStore'
 import { dateLabel } from '../components/TravelDatePicker'
 
 interface PackagesPageProps {
   packages?: PackageItem[]
   search?: TravelSearch
+  initialCategory?: 'All' | PackageCategory
   navigate: (route: RouteName) => void
   onBook: (title: string, price: number, packageId: string) => void
   saved: string[]
@@ -35,6 +36,7 @@ const CATEGORY_FILTERS: readonly ('All' | PackageCategory)[] = [
 export function PackagesPage({
   packages,
   search,
+  initialCategory = 'All',
   navigate,
   onBook,
   saved,
@@ -43,37 +45,146 @@ export function PackagesPage({
 }: PackagesPageProps) {
   const store = useDynamicStore()
   const catalog = packages ?? store.packages
-  const [selectedCategory, setSelectedCategory] = useState<'All' | PackageCategory>('All')
+  const [selectedCategory, setSelectedCategory] = useState<'All' | PackageCategory>(initialCategory)
   const [selectedDuration, setSelectedDuration] = useState<string>('All')
   const [searchQuery, setSearchQuery] = useState(search?.destination ?? '')
+  const [selectedGuests, setSelectedGuests] = useState<string>(
+    search?.guests || (search?.adults ? String(search.adults) : 'All'),
+  )
+  const [backendFiltered, setBackendFiltered] = useState<PackageItem[] | null>(null)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const searchBoxRef = useRef<HTMLDivElement>(null)
   const [galleryModal, setGalleryModal] = useState<{ title: string; photos: string[] } | null>(null)
 
-  const filtered = catalog.filter((pkg) => {
-    const pkgCategory = getPackageCategory(pkg)
-    const matchesCategory =
-      selectedCategory === 'All' || pkgCategory === selectedCategory
-    const matchesDuration =
-      selectedDuration === 'All'
-        ? true
-        : selectedDuration === 'short'
-        ? pkg.daysCount <= 5
-        : selectedDuration === 'medium'
-        ? pkg.daysCount >= 6 && pkg.daysCount <= 7
-        : pkg.daysCount >= 8
+  React.useEffect(() => {
+    const handleOutside = (event: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutside)
+    return () => document.removeEventListener('mousedown', handleOutside)
+  }, [])
 
-    const query = searchQuery.toLowerCase()
-    const matchesSearch =
-      !query ||
-      pkg.title.toLowerCase().includes(query) ||
-      pkg.place.toLowerCase().includes(query) ||
-      pkg.state.toLowerCase().includes(query) ||
-      (pkg.routeSummary?.toLowerCase().includes(query) ?? false)
+  const destinationOptions = React.useMemo(() => {
+    const counts = new Map<string, { label: string; count: number }>()
+    const normalizeLabel = (raw: string) => {
+      const lower = raw.toLowerCase()
+      if (lower.includes('kerala') || lower.includes('munnar') || lower.includes('alleppey')) return 'Kerala'
+      if (lower.includes('kashmir') || lower.includes('srinagar') || lower.includes('gulmarg')) return 'Kashmir'
+      if (lower.includes('manali')) return 'Manali'
+      if (lower.includes('kasol')) return 'Kasol'
+      if (lower.includes('shimla')) return 'Shimla'
+      return raw.split(',')[0].split('&')[0].trim()
+    }
+    for (const d of store.destinations) {
+      const label = normalizeLabel(d.city)
+      if (label && !counts.has(label.toLowerCase())) {
+        counts.set(label.toLowerCase(), { label, count: 0 })
+      }
+    }
+    for (const pkg of catalog) {
+      const label = normalizeLabel(pkg.place || pkg.state)
+      if (!label) continue
+      const key = label.toLowerCase()
+      const existing = counts.get(key)
+      if (existing) {
+        existing.count += 1
+      } else {
+        counts.set(key, { label, count: 1 })
+      }
+    }
+    return Array.from(counts.values())
+  }, [catalog, store.destinations])
 
-    return matchesCategory && matchesDuration && matchesSearch
-  })
+  const isExactDestination = destinationOptions.some(
+    (opt) => opt.label.toLowerCase() === searchQuery.trim().toLowerCase(),
+  )
+  const filteredDestinationOptions =
+    isExactDestination || !searchQuery.trim()
+      ? destinationOptions
+      : destinationOptions.filter((opt) =>
+          opt.label.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+        )
+
+  React.useEffect(() => {
+    setSelectedCategory(initialCategory)
+  }, [initialCategory])
+
+  React.useEffect(() => {
+    if (!search) return
+    setSearchQuery(search.destination ?? '')
+    setSelectedGuests(search.guests || (search.adults ? String(search.adults) : 'All'))
+  }, [search])
+
+  React.useEffect(() => {
+    const trimmedDest = searchQuery.trim()
+    const hasFilter =
+      Boolean(trimmedDest) ||
+      selectedCategory !== 'All' ||
+      selectedDuration !== 'All' ||
+      selectedGuests !== 'All'
+
+    if (!hasFilter) {
+      setBackendFiltered(null)
+      return
+    }
+
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      void dataStore
+        .searchPackages({
+          destination: trimmedDest || undefined,
+          guests: selectedGuests === 'All' ? undefined : selectedGuests,
+          category: selectedCategory === 'All' ? undefined : selectedCategory,
+          duration: selectedDuration === 'All' ? undefined : selectedDuration,
+        })
+        .then((items) => {
+          if (!cancelled) {
+            setBackendFiltered(items)
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setBackendFiltered(null)
+          }
+        })
+    }, 120)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [searchQuery, selectedCategory, selectedDuration, selectedGuests])
+
+  const filtered =
+    backendFiltered ??
+    catalog.filter((pkg) => {
+      const pkgCategory = getPackageCategory(pkg)
+      const matchesCategory =
+        selectedCategory === 'All' || pkgCategory === selectedCategory
+      const matchesDuration =
+        selectedDuration === 'All'
+          ? true
+          : selectedDuration === 'short'
+          ? pkg.daysCount <= 5
+          : selectedDuration === 'medium'
+          ? pkg.daysCount >= 6 && pkg.daysCount <= 7
+          : pkg.daysCount >= 8
+
+      const query = searchQuery.toLowerCase()
+      const matchesSearch =
+        !query ||
+        pkg.title.toLowerCase().includes(query) ||
+        pkg.place.toLowerCase().includes(query) ||
+        pkg.state.toLowerCase().includes(query) ||
+        (pkg.routeSummary?.toLowerCase().includes(query) ?? false)
+
+      return matchesCategory && matchesDuration && matchesSearch
+    })
 
   return (
-    <main className="pb-24 pt-6 bg-[#fbfaf7]">
+    <main className="pb-24 pt-6 bg-white">
       {/* Header Banner */}
       <section className="shell-wide mb-12">
         <div className="bg-gradient-to-r from-[#072f2b] to-[#0b4941] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
@@ -97,16 +208,116 @@ export function PackagesPage({
       {/* Filter and Search Bar */}
       <section className="shell mb-10">
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#e6dfd3] flex flex-col md:flex-row gap-4 items-center justify-between">
-          {/* Search Box */}
-          <div className="w-full md:w-80 relative">
-            <Icon name="search" size={18} className="absolute left-3.5 top-3 text-gray-400" />
+          {/* Searchable Destination Dropdown */}
+          <div ref={searchBoxRef} className="w-full md:w-80 relative">
+            <Icon name="search" size={18} className="absolute left-3.5 top-3 text-gray-400 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search destination, route, or title..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#ef4934]"
+              onFocus={() => setDropdownOpen(true)}
+              onClick={() => setDropdownOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setDropdownOpen(false)
+              }}
+              onChange={(e) => {
+                setSearchQuery(e.target.value)
+                setDropdownOpen(true)
+              }}
+              placeholder="Search or select destination..."
+              aria-label="Search or select destination"
+              aria-expanded={dropdownOpen}
+              aria-haspopup="listbox"
+              className="w-full pl-10 pr-14 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-[#ef4934]"
             />
+            <div className="absolute right-2.5 top-2 flex items-center gap-1">
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('')
+                    setDropdownOpen(true)
+                  }}
+                  aria-label="Clear destination search"
+                  className="grid size-6 place-items-center rounded-full text-gray-400 hover:bg-white hover:text-[#ef4934]"
+                >
+                  <Icon name="x" size={14} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setDropdownOpen((open) => !open)}
+                aria-label="Toggle destinations list"
+                className="grid size-6 place-items-center rounded-full text-gray-500 hover:bg-white hover:text-[#07274d]"
+              >
+                <Icon
+                  name="chevron"
+                  size={15}
+                  className={`transition-transform duration-200 ${dropdownOpen ? '-rotate-90' : 'rotate-90'}`}
+                />
+              </button>
+            </div>
+
+            {dropdownOpen && (
+              <div
+                role="listbox"
+                aria-label="Available destinations"
+                className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-2xl border border-[#e6dfd3] bg-white p-1.5 shadow-xl"
+              >
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={searchQuery === ''}
+                  onClick={() => {
+                    setSearchQuery('')
+                    setDropdownOpen(false)
+                  }}
+                  className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                    searchQuery === ''
+                      ? 'bg-[#0b4941] text-white'
+                      : 'bg-white text-[#173631] hover:bg-white hover:text-[#ef4934]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <Icon name="compass" size={14} />
+                    All Destinations
+                  </span>
+                  <span className="text-[11px] opacity-80">{catalog.length} packages</span>
+                </button>
+                {filteredDestinationOptions.map((opt) => {
+                  const isSelected = searchQuery.trim().toLowerCase() === opt.label.toLowerCase()
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setSearchQuery(opt.label)
+                        setDropdownOpen(false)
+                      }}
+                      className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                        isSelected
+                          ? 'bg-[#0b4941] text-white'
+                          : 'bg-white text-[#173631] hover:bg-white hover:text-[#ef4934]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Icon name="pin" size={14} className={isSelected ? 'text-white' : 'text-[#ef4934]'} />
+                        {opt.label}
+                      </span>
+                      <span className="text-[11px] opacity-75">
+                        {opt.count} {opt.count === 1 ? 'package' : 'packages'}
+                      </span>
+                    </button>
+                  )
+                })}
+                {filteredDestinationOptions.length === 0 && (
+                  <p className="px-3 py-2 text-xs text-gray-500">
+                    Filtering packages matching "{searchQuery}"
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Category Filters (hide categories with 0 packages) */}
@@ -121,7 +332,7 @@ export function PackagesPage({
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   selectedCategory === cat
                     ? 'bg-[#0b4941] text-white shadow-xs'
-                    : 'bg-[#f4efe7] text-[#465c55] hover:bg-[#ebe3d5]'
+                    : 'bg-white border border-gray-200 text-[#465c55] hover:bg-white hover:border-[#0b4941]'
                 }`}
               >
                 {cat}
@@ -129,31 +340,52 @@ export function PackagesPage({
             ))}
           </div>
 
-          {/* Duration Selector */}
-          <div className="w-full md:w-auto flex items-center gap-2 text-xs font-semibold text-gray-600">
-            <span>Duration:</span>
-            <select
-              aria-label="Package duration"
-              value={selectedDuration}
-              onChange={(e) => setSelectedDuration(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none bg-white font-medium"
-            >
-              <option value="All">All Durations</option>
-              <option value="short">Short (3–5 Days)</option>
-              <option value="medium">Medium (6–7 Days)</option>
-              <option value="long">Extended (8+ Days)</option>
-            </select>
+          {/* Guests & Duration Selectors */}
+          <div className="w-full md:w-auto flex flex-wrap items-center gap-3 text-xs font-semibold text-gray-600">
+            <div className="flex items-center gap-1.5">
+              <span>Persons:</span>
+              <select
+                aria-label="Number of persons"
+                value={selectedGuests}
+                onChange={(e) => setSelectedGuests(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none bg-white font-medium"
+              >
+                <option value="All">All Group Sizes</option>
+                <option value="2">2 Persons</option>
+                <option value="4">4 Persons</option>
+                <option value="6">6 Persons</option>
+                <option value="10">10 Persons</option>
+                <option value="12">12 Persons</option>
+                <option value="12+">12+ Persons</option>
+              </select>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span>Duration:</span>
+              <select
+                aria-label="Package duration"
+                value={selectedDuration}
+                onChange={(e) => setSelectedDuration(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none bg-white font-medium"
+              >
+                <option value="All">All Durations</option>
+                <option value="short">Short (3–5 Days)</option>
+                <option value="medium">Medium (6–7 Days)</option>
+                <option value="long">Extended (8+ Days)</option>
+              </select>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Packages Grid */}
       <section className="shell">
-        {search && (
+        {(search || selectedGuests !== 'All') && (
           <p className="mb-4 text-sm text-[#355148]">
-            {search.adults} adults{search.children > 0 ? ` and ${search.children} children` : ''}
-            {search.departure ? ` · ${dateLabel(search.departure)}` : ''}
-            {' · Your specialist will confirm availability when you request a quote.'}
+            {selectedGuests !== 'All'
+              ? `${selectedGuests} persons`
+              : `${search?.adults ?? 2} adults${(search?.children ?? 0) > 0 ? ` and ${search?.children} children` : ''}`}
+            {search?.departure ? ` · ${dateLabel(search.departure)}` : ''}
+            {' · Showing matching group & destination packages.'}
           </p>
         )}
         <div className="flex items-center justify-between mb-6">
@@ -166,6 +398,8 @@ export function PackagesPage({
               setSelectedCategory('All')
               setSelectedDuration('All')
               setSearchQuery('')
+              setSelectedGuests('All')
+              setBackendFiltered(null)
             }}
             className="text-xs text-[#b33326] font-semibold hover:underline"
           >
@@ -267,11 +501,15 @@ export function PackagesPage({
                       <strong className="text-xl font-bold text-[#0b4941]">
                         {formatPrice(amount, currency)}
                       </strong>
-                      {pkg.originalPrice && (
-                        <span className="text-xs text-gray-600 line-through">
-                          {pkg.originalPrice}
-                        </span>
-                      )}
+                      {(() => {
+                        const compareNum = Number(pkg.originalPrice?.replace(/[^\d.]/g, '') || 0)
+                        if (!compareNum || compareNum <= amount) return null
+                        return (
+                          <span className="text-xs text-gray-600 line-through">
+                            {formatPrice(compareNum, currency)}
+                          </span>
+                        )
+                      })()}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

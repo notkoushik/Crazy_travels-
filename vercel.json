@@ -20,6 +20,33 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/catalog-photos/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/Video/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/Instagram_videos/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -32,7 +59,7 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!api/|uploads/|assets/|catalog-photos/|Video/|favicon\\.png|robots\\.txt).*)",
+      "source": "/((?!api/|uploads/|assets/|catalog-photos/|Video/|Instagram_videos/|Packages/|favicon\\.ico|favicon\\.png|favicon-32x32\\.png|favicon-48x48\\.png|favicon-192x192\\.png|apple-touch-icon\\.png|ct-mark-coral\\.png|ct-mark-white\\.png|site\\.webmanifest|robots\\.txt).*)",
       "destination": "/index.html"
     }
   ]

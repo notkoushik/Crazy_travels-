@@ -78,7 +78,7 @@ export function AdminLoginScreen({ onLoginSuccess, navigate, onToast, resetToken
               'Use at least 12 characters for your new password.'}
           </p>
         </header>
-        <div className="p-7 space-y-5 bg-[#fbfaf7]/50">
+        <div className="p-7 space-y-5 bg-white">
           {errorMessage && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{errorMessage}</p>}
           {status && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{status}</p>}
           {mode === 'reset' && !resetToken ? (

@@ -42,7 +42,7 @@ export const OFFICIAL_LOGO_PATH =
 
 export function CrazyToursLogo({
   className = '',
-  size = 40,
+  size = 36,
   showWordmark = true,
   light = false,
 }: CrazyToursLogoProps) {
@@ -50,21 +50,20 @@ export function CrazyToursLogo({
     <span className={`crazy-tours-logo ${light ? 'crazy-tours-logo-light' : ''} ${className}`}>
       <span className="crazy-tours-mark" style={{ width: size, height: size }}>
         <svg
-          width="82%"
-          height="82%"
+          width="90%"
+          height="90%"
           viewBox="0 0 1227 1155"
           fill="currentColor"
           role={showWordmark ? undefined : 'img'}
           aria-hidden={showWordmark ? true : undefined}
-          aria-label={showWordmark ? undefined : 'Crazy Tours Travel'}
+          aria-label={showWordmark ? undefined : 'Crazy Tours Travels'}
         >
-          <path d={OFFICIAL_LOGO_PATH} />
+          <path d={OFFICIAL_LOGO_PATH} fill="currentColor" />
         </svg>
       </span>
       {showWordmark && (
         <span className="crazy-tours-wordmark">
-          <span className="crazy-tours-name">Crazy Tours</span>{' '}
-          <span className="crazy-tours-descriptor">Travel</span>
+          <span className="crazy-tours-name">CRAZY TOURS TRAVELS</span>
         </span>
       )}
     </span>

@@ -88,7 +88,7 @@ export function SavedTripsDrawer({
               {savedDestinations.map((dest) => (
                 <div
                   key={dest.slug}
-                  className="p-3 rounded-2xl border border-gray-100 bg-[#fbfaf7] hover:shadow-md transition-shadow flex gap-3 relative group"
+                  className="p-3 rounded-2xl border border-gray-100 bg-white hover:bg-white hover:shadow-md transition-shadow flex gap-3 relative group"
                 >
                   <CatalogPhoto
                     src={dest.image}
@@ -142,7 +142,7 @@ export function SavedTripsDrawer({
                 return (
                 <div
                   key={pkg.id}
-                  className="p-3 rounded-2xl border border-gray-100 bg-[#fbfaf7] hover:shadow-md transition-shadow flex gap-3 relative group"
+                  className="p-3 rounded-2xl border border-gray-100 bg-white hover:bg-white hover:shadow-md transition-shadow flex gap-3 relative group"
                 >
                   <CatalogPhoto
                     src={pkg.image}

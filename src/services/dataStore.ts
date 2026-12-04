@@ -433,6 +433,24 @@ async function submitAdminAuth(path: string, body: Record<string, string>) {
 export const dataStore = {
   getState: (): DynamicStoreState => currentStore,
 
+  searchPackages: async (filters: {
+    destination?: string
+    guests?: string
+    category?: string
+    duration?: string
+  }): Promise<PackageItem[]> => {
+    const params = new URLSearchParams()
+    if (filters.destination?.trim()) params.set('destination', filters.destination.trim())
+    if (filters.guests?.trim()) params.set('guests', filters.guests.trim())
+    if (filters.category?.trim() && filters.category !== 'All') params.set('category', filters.category.trim())
+    if (filters.duration?.trim() && filters.duration !== 'All') params.set('duration', filters.duration.trim())
+    const qs = params.toString()
+    const res = await fetch(`/api/packages${qs ? `?${qs}` : ''}`, { cache: 'no-store' })
+    if (!res.ok) throw new Error(`Search failed (${res.status})`)
+    const data = await res.json()
+    return Array.isArray(data) ? data.map(normalizePackage) : []
+  },
+
   // ------------------------------------------------------
   // 1. PUBLIC CATALOG FETCH (Strictly Zero PII)
   // ------------------------------------------------------

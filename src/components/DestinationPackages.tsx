@@ -3,6 +3,7 @@ import { formatPrice } from '../data/travelData'
 import { travellerGroups, type Currency, type DestinationItem, type IconName, type PackageItem, type TravellerGroup } from '../types/travel'
 import { CatalogPhotoCarousel } from './CatalogPhotoCarousel'
 import { Icon } from './Icon'
+import { getPackageLowestPrice } from './PackageCategoryCards'
 
 const customTrips: Record<TravellerGroup, {
   title: string
@@ -66,7 +67,10 @@ function PackageCard({ destination, currency, group, pkg }: {
     .filter(([pattern]) => pkg.inclusions.some((item) => pattern.test(item) && !/\b(optional|extra|excluded|not included)\b/i.test(item)))
     .map(([, icon, label]) => [icon, label]) : custom!.preferences
   const regularPrice = Number(pkg?.originalPrice?.replace(/[^\d.]/g, ''))
-  const discounted = !!pkg && regularPrice > pkg.priceNum
+  const lowest = pkg ? getPackageLowestPrice(pkg) : null
+  const displayAmount = lowest?.amount ?? pkg?.priceNum ?? 0
+  const discounted = !!pkg && regularPrice > displayAmount
+  const unitNote = lowest ? `Starting price ${lowest.perUnit.toLowerCase()}` : 'Starting price per traveller'
   const href = pkg ? `#/package/${pkg.id}` : `#/custom-trip/${encodeURIComponent(destination.slug)}?group=${encodeURIComponent(group!)}`
 
   return (
@@ -94,7 +98,7 @@ function PackageCard({ destination, currency, group, pkg }: {
       <div className="destination-package-rate">
         <div>
           {discounted && <div className="destination-package-offer"><s>{formatPrice(regularPrice, currency)}</s>{pkg.discount && <span>{pkg.discount}</span>}</div>}
-          {pkg ? <><strong>{formatPrice(pkg.priceNum, currency)}</strong><small>Starting price per traveller</small></>
+          {pkg ? <><strong>{formatPrice(displayAmount, currency)}</strong><small>{unitNote}</small></>
             : <><strong>Tailored quote</strong><small>For your group</small></>}
         </div>
         <a href={href} aria-label={`${pkg ? 'View package' : 'Plan a trip'} – ${title} in ${destination.city}`}>

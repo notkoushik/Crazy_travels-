@@ -90,7 +90,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
   }
 
   return (
-    <main className="bg-[#fbfaf7] pb-24 pt-6">
+    <main className="bg-white pb-24 pt-6">
       {/* Banner */}
       <section className="shell-wide mb-12">
         <div className="bg-[#072f2b] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
@@ -437,7 +437,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
 
                         <div className="mt-4">
                           <label className="block text-xs font-bold uppercase text-gray-500 mb-1">
-                            Email Address
+                            Email Address <span className="font-normal text-gray-400 normal-case">(Optional)</span>
                           </label>
                           <input
                             type="email"
@@ -518,7 +518,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-gray-100 bg-[#fbfaf7] p-3 rounded-xl text-xs space-y-1">
+              <div className="pt-3 border-t border-gray-100 bg-white p-3 rounded-xl text-xs space-y-1">
                 <span className="font-bold text-[#0b4941] block">What happens next?</span>
                 <p className="text-[11px] text-gray-500">
                   A regional specialist prepares a personalized day-by-day plan with photos and transparent pricing. No obligation to book.

@@ -22,7 +22,7 @@ export function OffersPage({ navigate, onToast, onBook }: OffersPageProps) {
   }
 
   return (
-    <main className="bg-[#fbfaf7] pb-24 pt-6">
+    <main className="bg-white pb-24 pt-6">
       {/* Hero Banner */}
       <section className="shell-wide mb-12">
         <div className="bg-gradient-to-r from-[#072f2b] to-[#0b4941] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">

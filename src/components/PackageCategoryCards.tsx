@@ -240,7 +240,7 @@ function CategoryCardTile({
       aria-pressed={isSelected}
       aria-label={`Select ${meta.title} packages (${packageCount} available)`}
       className={`custom-group-card ${variant} ${
-        isSelected ? 'ring-3 ring-[#ef4934] ring-offset-4 ring-offset-[#fbfaf7]' : ''
+        isSelected ? 'ring-3 ring-[#ef4934] ring-offset-4 ring-offset-white' : ''
       }`}
       onClick={onClick}
       onKeyDown={(event) => {
@@ -462,7 +462,7 @@ export function PackageCategoryCards({
               <Icon name="x" size={15} />
             </button>
           ) : (
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#d9cfc0] bg-[#fbfaf7] px-4 py-2 text-xs font-bold text-[#072f2b]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#d9cfc0] bg-white px-4 py-2 text-xs font-bold text-[#072f2b]">
               <Icon name="sparkle" size={14} className="text-[#ef4934]" />
               <span>Pick a category card below</span>
             </span>
@@ -532,7 +532,7 @@ export function PackageCategoryCards({
                       className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
                         active
                           ? 'bg-[#ef4934] text-white shadow-xs'
-                          : 'bg-[#f4efe7] text-[#465c55] hover:bg-[#ebe3d5]'
+                          : 'bg-white border border-[#dfe5df] text-[#465c55] hover:bg-white hover:border-[#0e4d92]'
                       }`}
                     >
                       {meta.title} ({count})
@@ -584,7 +584,7 @@ export function PackageCategoryCards({
                 return (
                   <article
                     key={pkg.id}
-                    className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e7e2d8] bg-[#fbfaf7] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(7,47,43,0.12)]"
+                    className="group flex flex-col overflow-hidden rounded-[20px] border border-[#e7e2d8] bg-white transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_38px_rgba(7,47,43,0.12)]"
                   >
                     <div
                       role="button"
@@ -887,15 +887,26 @@ export function CategoryVideoReviews({
                 `Verified ${category.toLowerCase()} journeys shared on @crazytourstravels. Click any video to watch with sound.`}
             </p>
           </div>
-          <a
-            href="https://www.instagram.com/crazytourstravels/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full bg-[#0e4d92] px-4 py-2 text-xs font-bold text-white hover:bg-[#07274d] transition-colors"
-          >
-            <Icon name="instagram" size={14} />
-            <span>@crazytourstravels</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <a
+              href="https://www.instagram.com/crazytourstravels/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0e4d92] px-4 py-2 text-xs font-bold text-white hover:bg-[#07274d] transition-colors"
+            >
+              <Icon name="instagram" size={14} />
+              <span>@crazytourstravels</span>
+            </a>
+            <a
+              href="https://www.instagram.com/crazy_traveller_11/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-[#0e4d92] bg-white px-4 py-2 text-xs font-bold text-[#0e4d92] hover:bg-white hover:border-[#07274d] transition-colors"
+            >
+              <Icon name="instagram" size={14} />
+              <span>@crazy_traveller_11</span>
+            </a>
+          </div>
         </div>
 
         {matchingReels.length > 0 ? (
@@ -935,7 +946,7 @@ export function CategoryVideoReviews({
             )}
           </div>
         ) : (
-          <div className="mt-6 rounded-2xl border border-dashed border-[#ddd5c7] bg-[#fbfaf7] p-6 text-center text-xs text-[#51645d]">
+          <div className="mt-6 rounded-2xl border border-dashed border-[#ddd5c7] bg-white p-6 text-center text-xs text-[#51645d]">
             No traveler video reviews tagged under <strong>{category}</strong> yet. Check back soon or explore our other guest stories on Instagram.
           </div>
         )}

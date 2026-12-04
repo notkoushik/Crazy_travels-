@@ -38,7 +38,7 @@ function GuestCount({ label, value, minimum, onChange }: {
   onChange: (value: number) => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#dfe5df] bg-[#fbfaf7] px-4 py-3">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#dfe5df] bg-white px-4 py-3">
       <div>
         <span className="block text-sm font-semibold text-[#173631]">{label}</span>
         <span className="block text-[11px] text-[#52635d]">
@@ -179,7 +179,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
 
   if (reference) {
     return (
-      <main className="min-h-[75vh] bg-[#fbfaf7] py-12 sm:py-16">
+      <main className="min-h-[75vh] bg-white py-12 sm:py-16">
         <div className="shell max-w-2xl">
           <div className="rounded-[28px] border border-[#dce5de] bg-white p-6 sm:p-10 shadow-sm text-center space-y-6">
             <div className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-50 border border-emerald-200 text-[#0b4941]">
@@ -196,7 +196,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 Our travel specialist will review availability and contact you with a personalised quote.
               </p>
             </div>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#e6ece7] bg-[#fbfaf7] p-4 text-left">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#e6ece7] bg-white p-4 text-left">
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Request reference</dt>
                 <dd className="quote-reference mt-0.5 font-mono text-base font-bold text-[#072f2b]">{reference}</dd>
@@ -243,7 +243,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
 
   if (!request) {
     return (
-      <main className="min-h-[70vh] bg-[#fbfaf7] py-16">
+      <main className="min-h-[70vh] bg-white py-16">
         <div className="shell max-w-lg text-center space-y-5 rounded-[28px] border border-[#dce5de] bg-white p-8 shadow-sm">
           <h1 ref={heading} tabIndex={-1} className="font-serif text-3xl text-[#072f2b]">Choose a journey</h1>
           <p className="text-sm text-[#52635d]">Select a trip to start your private quote request.</p>
@@ -268,7 +268,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
   }
 
   return (
-    <main className="min-h-[82vh] bg-[#fbfaf7] py-8 sm:py-12">
+    <main className="min-h-[82vh] bg-white py-8 sm:py-12">
       <div className="shell max-w-6xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
@@ -348,7 +348,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                       min={today()}
                       value={travelDate}
                       onChange={(event) => setTravelDate(event.target.value)}
-                      className="w-full rounded-xl border border-[#cfd8d2] bg-[#fbfaf7] px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
+                      className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
                     />
                   </label>
                   <div className="rounded-xl border border-blue-100 bg-blue-50/55 px-4 py-3 flex items-center gap-3">
@@ -381,7 +381,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                           className={`rounded-2xl border p-3.5 text-left transition-all ${
                             active
                               ? 'border-[#0b4941] bg-[#eef6f3] ring-2 ring-[#0b4941]/15'
-                              : 'border-[#dfe5df] bg-[#fbfaf7] hover:border-[#b9c8c0]'
+                              : 'border-[#dfe5df] bg-white hover:border-[#b9c8c0]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -410,7 +410,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                       placeholder="e.g. Karthik Reddy"
                       value={name}
                       onChange={(event) => setName(event.target.value)}
-                      className="w-full rounded-xl border border-[#cfd8d2] bg-[#fbfaf7] px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
+                      className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
                     />
                   </label>
                   <label className="grid gap-1.5 text-sm">
@@ -423,7 +423,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                       placeholder="e.g. +91 98765 43210"
                       value={phone}
                       onChange={(event) => setPhone(event.target.value)}
-                      className="w-full rounded-xl border border-[#cfd8d2] bg-[#fbfaf7] px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
+                      className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
                     />
                   </label>
                   <label className="grid gap-1.5 text-sm">
@@ -437,7 +437,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                       placeholder="you@example.com"
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
-                      className="w-full rounded-xl border border-[#cfd8d2] bg-[#fbfaf7] px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
+                      className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
                     />
                   </label>
                   <label className="grid gap-1.5 text-sm">
@@ -449,7 +449,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                       placeholder="e.g. WINTER10"
                       value={offerCode}
                       onChange={(event) => setOfferCode(event.target.value)}
-                      className="w-full rounded-xl border border-[#cfd8d2] bg-[#fbfaf7] px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
+                      className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
                     />
                   </label>
                 </div>
@@ -465,7 +465,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                       placeholder="Room preferences, dietary needs, or a special occasion"
                       value={notes}
                       onChange={(event) => setNotes(event.target.value)}
-                      className="w-full rounded-xl border border-[#cfd8d2] bg-[#fbfaf7] px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15 resize-y"
+                      className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15 resize-y"
                     />
                   </label>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -574,7 +574,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 </div>
               )}
 
-              <div className="rounded-xl bg-[#fbfaf7] border border-[#e6ece7] p-3.5 text-xs text-[#52635d] space-y-1.5">
+              <div className="rounded-xl bg-white border border-[#e6ece7] p-3.5 text-xs text-[#52635d] space-y-1.5">
                 <p className="font-semibold text-[#173631] flex items-center gap-1.5">
                   <Icon name="check" size={14} className="text-[#0b4941]" />
                   Zero advance payment at this step

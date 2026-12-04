@@ -151,6 +151,7 @@ export default function App() {
   const catalogDestinations = store.destinationsLoaded || store.isLoading ? store.destinations : nationalDestinations
   const catalogReels = store.reels
   const travelSearch = window.history.state?.travelSearch as TravelSearch | undefined
+  const packageCategory = (window.history.state?.packageCategory as 'All' | PackageCategory | undefined) ?? 'All'
   const packageId = route.startsWith('package/') ? route.slice(8) : undefined
   const rawDestinationId = route.startsWith('destination/') ? route.slice(12) : undefined
   const destinationId = rawDestinationId === 'himachal' ? 'manali' : rawDestinationId
@@ -189,7 +190,7 @@ export default function App() {
     setCallbackPopupOpen(false)
     const timer = window.setTimeout(() => {
       setCallbackPopupOpen(true)
-    }, 450)
+    }, 3000)
     return () => window.clearTimeout(timer)
   }, [activeDetailKey])
 
@@ -237,20 +238,9 @@ export default function App() {
   }
 
   const customizeTrip = (category?: PackageCategory) => {
-    const ordered = catalogDestinations.filter(({ slug }) => slug === 'manali')
-      .concat(catalogDestinations.filter(({ slug }) => slug !== 'manali'))
-    const matching = category ? ordered.find((destination) =>
-      (category !== 'Adventure' || destination.adventureEnabled) &&
-      catalogPackages.some((pkg) => getPackageCategory(pkg) === category && doesPackageMatchDestination(pkg, destination)),
-    ) : undefined
-    const target = matching ?? ordered[0]
-    if (!target) {
-      navigate('packages')
-      return
-    }
-    const next: RouteName = `destination/${target.slug}`
-    window.history.pushState({ focusPackages: true, packageCategory: matching ? category : undefined }, '', '#/' + next)
-    setRoute(next)
+    window.history.pushState({ packageCategory: category ?? 'All' }, '', '#/packages')
+    setRoute('packages')
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   const handleOpenBooking = (title: string, price: number, selectedPackageId?: string) => {
@@ -308,6 +298,7 @@ export default function App() {
         <PackagesPage
           packages={catalogPackages}
           search={travelSearch}
+          initialCategory={packageCategory}
           navigate={navigate}
           onBook={handleOpenBooking}
           saved={saved}
@@ -453,7 +444,7 @@ export default function App() {
 
   const site = introPlaying ? null : (
     <div
-      className="travel-site min-h-screen bg-[#fbfaf7] text-[#173631] font-sans flex flex-col justify-between selection:bg-[#ef4934] selection:text-white"
+      className="travel-site min-h-screen bg-white text-[#173631] font-sans flex flex-col justify-between selection:bg-[#ef4934] selection:text-white"
       inert={showIntro}
     >
       {/* Global Navigation Header */}
@@ -548,7 +539,8 @@ export default function App() {
       {route !== 'trip-request' && route !== 'manage-booking' && (
         <TripInquiry key={route} context={inquiryContext} paused={otherPanelOpen}
           hideMobileLauncher={route === 'home' && homeSearchVisible}
-          destinations={store.destinations} />
+          destinations={catalogDestinations}
+          packages={catalogPackages} />
       )}
     </div>
   )

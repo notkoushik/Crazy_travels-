@@ -15,7 +15,7 @@ import {
   formatPrice,
 } from '../data/travelData'
 import { dataStore, useDynamicStore } from '../services/dataStore'
-import { buildTelUrl, buildWhatsAppUrl, formatDisplayPhone, parseContactPhones } from '../utils/contactPhone'
+import { buildMailtoUrl, buildTelUrl, buildWhatsAppUrl, formatDisplayPhone, parseContactPhones, PRIMARY_CONTACT_EMAIL } from '../utils/contactPhone'
 import type {
   Currency,
   DestinationCustomizationStop,
@@ -437,7 +437,7 @@ export function PackageDetailPage({
   const slot3 = mosaicPhotos[3] || slot0
 
   return (
-    <main className="bg-[#fbfaf7] pb-24 pt-5 font-inter">
+    <main className="bg-white pb-24 pt-5 font-inter">
       {/* Breadcrumb Navigation: Home / Destinations / Place / Category / Title */}
       <nav
         aria-label="Breadcrumb"
@@ -629,7 +629,7 @@ export function PackageDetailPage({
                       className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold transition-all ${
                         isActive
                           ? 'border-[#072f2b] bg-[#072f2b] text-white shadow-sm'
-                          : 'border-[#ddd5c7] bg-[#fbfaf7] text-[#173631] hover:border-[#ef4934] hover:text-[#ef4934]'
+                          : 'border-[#ddd5c7] bg-white text-[#173631] hover:border-[#ef4934] hover:text-[#ef4934] hover:bg-white'
                       }`}
                     >
                       <span
@@ -656,7 +656,7 @@ export function PackageDetailPage({
             {FEATURE_STRIP.map((feat) => (
               <div
                 key={feat.label}
-                className="flex items-center gap-2.5 rounded-2xl border border-[#ece6da] bg-[#fbfaf7] px-3.5 py-2.5"
+                className="flex items-center gap-2.5 rounded-2xl border border-[#ece6da] bg-white px-3.5 py-2.5"
               >
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#0b4941]/10 text-[#0b4941]">
                   <Icon name={feat.icon} size={15} />
@@ -693,7 +693,7 @@ export function PackageDetailPage({
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all ${
                       isActive
                         ? 'bg-[#072f2b] text-white shadow-sm'
-                        : 'text-[#465c55] hover:bg-[#f4efe7] hover:text-[#072f2b]'
+                        : 'text-[#465c55] hover:bg-white hover:text-[#072f2b]'
                     }`}
                   >
                     <Icon name={tab.icon} size={15} />
@@ -707,7 +707,7 @@ export function PackageDetailPage({
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#ddd5c7] bg-[#fbfaf7] px-3 py-2 text-xs font-bold text-[#072f2b] hover:border-[#0b4941]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#ddd5c7] bg-white px-3 py-2 text-xs font-bold text-[#072f2b] hover:border-[#0b4941]"
               >
                 <Icon name="share" size={14} />
                 <span>{shareCopied ? 'Copied!' : 'Share'}</span>
@@ -734,7 +734,7 @@ export function PackageDetailPage({
               {/* Notepad-style Live Trip Summary Strip */}
               <section
                 aria-label="Live trip notepad summary"
-                className="rounded-[24px] border-2 border-dashed border-[#d8cbb6] bg-[#fbfaf7] p-5 sm:p-6 shadow-[0_10px_26px_rgba(7,47,43,0.05)]"
+                className="rounded-[24px] border-2 border-dashed border-[#d8cbb6] bg-white p-5 sm:p-6 shadow-[0_10px_26px_rgba(7,47,43,0.05)]"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#e8dfd1]">
                   <div>
@@ -796,7 +796,7 @@ export function PackageDetailPage({
                           type="button"
                           onClick={() => toggleCustomStop(stop.id)}
                           aria-label={`Remove ${stop.name}`}
-                          className="grid size-4 place-items-center rounded-full bg-[#f4efe7] text-[#c25132] hover:bg-[#ef4934] hover:text-white transition-colors"
+                          className="grid size-4 place-items-center rounded-full bg-white border border-[#eadfce] text-[#c25132] hover:bg-[#ef4934] hover:text-white transition-colors"
                         >
                           <Icon name="x" size={10} />
                         </button>
@@ -953,7 +953,7 @@ export function PackageDetailPage({
                         )}
                       </div>
 
-                      <div className="rounded-2xl border border-[#eadfce] bg-[#fbfaf7] px-4 py-2.5 text-right">
+                      <div className="rounded-2xl border border-[#eadfce] bg-white px-4 py-2.5 text-right">
                         <span className="block text-[10px] font-bold uppercase tracking-wider text-[#51645d]">
                           Add-On Duration
                         </span>
@@ -983,7 +983,7 @@ export function PackageDetailPage({
                           {activeCustomStop.highlights.map((spot, idx) => (
                             <div
                               key={`${spot}-${idx}`}
-                              className="flex items-start gap-2.5 rounded-xl border border-[#ece6da] bg-[#fbfaf7] p-3 text-xs font-semibold text-[#173631]"
+                              className="flex items-start gap-2.5 rounded-xl border border-[#ece6da] bg-white p-3 text-xs font-semibold text-[#173631]"
                             >
                               <Icon
                                 name="check"
@@ -1001,7 +1001,7 @@ export function PackageDetailPage({
                       <button
                         type="button"
                         onClick={() => setActiveCustomStopId(null)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#ddd5c7] px-4 py-2 text-xs font-bold text-[#072f2b] hover:bg-[#f4efe7]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#ddd5c7] px-4 py-2 text-xs font-bold text-[#072f2b] hover:bg-white"
                       >
                         <Icon name="chevron" size={14} className="rotate-180" />
                         <span>Back to Day {activeDay}</span>
@@ -1028,7 +1028,7 @@ export function PackageDetailPage({
                         </h2>
                       </div>
                       {(currentDayObj.startLocation || currentDayObj.endLocation) && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fbfaf7] border border-[#e6dfd3] px-3 py-1 text-xs font-semibold text-[#51645d]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#e6dfd3] px-3 py-1 text-xs font-semibold text-[#51645d]">
                           <Icon name="pin" size={13} className="text-[#ef4934]" />
                           {[currentDayObj.startLocation, currentDayObj.endLocation]
                             .filter(Boolean)
@@ -1091,7 +1091,7 @@ export function PackageDetailPage({
                           {currentDayObj.activities.map((spot, idx) => (
                             <div
                               key={`${spot}-${idx}`}
-                              className="flex items-start gap-2.5 rounded-xl border border-[#ece6da] bg-[#fbfaf7] p-3 text-xs font-semibold text-[#173631]"
+                              className="flex items-start gap-2.5 rounded-xl border border-[#ece6da] bg-white p-3 text-xs font-semibold text-[#173631]"
                             >
                               <Icon
                                 name="check"
@@ -1108,7 +1108,7 @@ export function PackageDetailPage({
                     {(currentDayObj.hotel || currentDayObj.meals) && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                         {currentDayObj.hotel && (
-                          <div className="rounded-2xl border border-[#e6dfd3] bg-[#fbfaf7] p-4 flex items-start gap-3">
+                          <div className="rounded-2xl border border-[#e6dfd3] bg-white p-4 flex items-start gap-3">
                             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#0b4941]/10 text-[#0b4941]">
                               <Icon name="bed" size={17} />
                             </span>
@@ -1136,7 +1136,7 @@ export function PackageDetailPage({
                         )}
 
                         {currentDayObj.meals && (
-                          <div className="rounded-2xl border border-[#e6dfd3] bg-[#fbfaf7] p-4 flex items-start gap-3">
+                          <div className="rounded-2xl border border-[#e6dfd3] bg-white p-4 flex items-start gap-3">
                             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ef4934]/12 text-[#c25132]">
                               <Icon name="sparkle" size={17} />
                             </span>
@@ -1163,7 +1163,7 @@ export function PackageDetailPage({
                               packageItem.itinerary[currentDayIndex - 1]?.day ?? 1,
                             )
                           }
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#ddd5c7] px-4 py-2 text-xs font-bold text-[#072f2b] hover:bg-[#f4efe7] disabled:opacity-40 disabled:cursor-default"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#ddd5c7] px-4 py-2 text-xs font-bold text-[#072f2b] hover:bg-white disabled:opacity-40 disabled:cursor-default"
                         >
                           <Icon name="chevron" size={14} className="rotate-180" />
                           <span>Previous Day</span>
@@ -1214,7 +1214,7 @@ export function PackageDetailPage({
                         Add extra {packageItem.state || packageItem.place} stops below Day 1–{packageItem.itinerary.length}. Tap any add-on to view photos &amp; Google Maps.
                       </p>
                     </div>
-                    <span className="rounded-full bg-[#f4efe7] px-3 py-1 text-xs font-bold text-[#072f2b]">
+                    <span className="rounded-full bg-white border border-[#e6dfd3] px-3 py-1 text-xs font-bold text-[#072f2b]">
                       {selectedCustomStops.length} selected
                     </span>
                   </div>
@@ -1234,7 +1234,7 @@ export function PackageDetailPage({
                           } ${
                             isAdded
                               ? 'border-[#ef4934] bg-[#fff8f6] shadow-sm ring-1 ring-[#ef4934]/30'
-                              : 'border-[#e6dfd3] bg-[#fbfaf7] hover:border-[#0b4941]/50'
+                              : 'border-[#e6dfd3] bg-white hover:border-[#0b4941]/50'
                           }`}
                         >
                           <div
@@ -1504,7 +1504,7 @@ export function PackageDetailPage({
                           {tiers.map((tier) => {
                             const meta = getTierMeta(tier)
                             return (
-                              <tr key={tier.name} className="hover:bg-[#fbfaf7]">
+                              <tr key={tier.name} className="hover:bg-white">
                                 <td className="py-3.5 pr-4">
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-[#072f2b]">{tier.name}</span>
@@ -1542,7 +1542,7 @@ export function PackageDetailPage({
                             className={`rounded-2xl border p-4 transition-all ${
                               isSelected
                                 ? 'border-[#072f2b] bg-[#072f2b]/[0.03] shadow-xs'
-                                : 'border-[#e6dfd3] bg-[#fbfaf7]'
+                                : 'border-[#e6dfd3] bg-white'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2 mb-1">
@@ -1576,7 +1576,7 @@ export function PackageDetailPage({
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-2xl bg-[#fbfaf7] border border-[#ece6da] p-4 flex items-center justify-between">
+                  <div className="rounded-2xl bg-white border border-[#ece6da] p-4 flex items-center justify-between">
                     <span className="text-sm font-semibold text-[#51645d]">
                       Standard Package Tariff ({perUnitLabel})
                     </span>
@@ -1596,7 +1596,7 @@ export function PackageDetailPage({
                     {packageItem.highlights.map((h, i) => (
                       <div
                         key={i}
-                        className="flex items-start gap-2.5 rounded-xl bg-[#fbfaf7] border border-[#ece6da] p-3.5 text-xs font-medium text-[#173631]"
+                        className="flex items-start gap-2.5 rounded-xl bg-white border border-[#ece6da] p-3.5 text-xs font-medium text-[#173631]"
                       >
                         <Icon
                           name="check"
@@ -1640,7 +1640,7 @@ export function PackageDetailPage({
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-[#51645d] mb-2">
                   Travel Season
                 </span>
-                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#f4efe7] p-1">
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-white border border-[#e6dfd3] p-1">
                   <button
                     type="button"
                     onClick={() => setSelectedSeason('offSeason')}
@@ -1708,7 +1708,7 @@ export function PackageDetailPage({
                         className={`w-full flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                           isSelected
                             ? 'border-[#072f2b] bg-[#072f2b]/5 ring-1 ring-[#072f2b]'
-                            : 'border-[#e6dfd3] bg-[#fbfaf7] hover:border-[#0b4941]/50'
+                            : 'border-[#e6dfd3] bg-white hover:border-[#0b4941]/50'
                         }`}
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
@@ -1749,7 +1749,7 @@ export function PackageDetailPage({
 
                 {/* Active Tier Value Breakdown */}
                 {activeTier && (
-                  <div className="mt-2.5 rounded-xl border border-[#e6dfd3] bg-[#fbfaf7] p-3 space-y-1.5">
+                  <div className="mt-2.5 rounded-xl border border-[#e6dfd3] bg-white p-3 space-y-1.5">
                     <p className="text-[11px] font-bold text-[#072f2b]">
                       Why choose {activeTier.name}?
                     </p>
@@ -1800,11 +1800,20 @@ export function PackageDetailPage({
                 <span className="package-booking-price text-[#072f2b]">
                   {formatPrice(finalPrice, currency)}
                 </span>
-                {packageItem.originalPrice && selectedCustomStops.length === 0 && (
-                  <del className="text-xs text-[#73827e]">
-                    {packageItem.originalPrice}
-                  </del>
-                )}
+                {(() => {
+                  const compareNum =
+                    selectedSeason === 'offSeason' && activeTier?.seasonPrice && activeTier.seasonPrice > finalPrice
+                      ? activeTier.seasonPrice
+                      : selectedSeason === 'offSeason'
+                        ? Number(packageItem.originalPrice?.replace(/[^\d.]/g, '') || 0)
+                        : 0
+                  if (!compareNum || compareNum <= finalPrice || selectedCustomStops.length > 0) return null
+                  return (
+                    <del className="text-xs text-[#73827e]">
+                      {formatPrice(compareNum, currency)}
+                    </del>
+                  )
+                })()}
               </div>
               <p className="mt-1 text-[11px] text-[#51645d]">
                 {selectedCustomStops.length > 0
@@ -1853,7 +1862,7 @@ export function PackageDetailPage({
                   {packageItem.contactName || 'Crazy Tours Concierge'}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {packagePhones.map((digits) => (
                   <div key={digits} className="inline-flex items-center gap-1 rounded-lg border border-[#c4d6cc] bg-white p-0.5">
                     <a
@@ -1874,6 +1883,14 @@ export function PackageDetailPage({
                     </a>
                   </div>
                 ))}
+                <a
+                  href={buildMailtoUrl(`Package Inquiry: ${packageItem.title}`, whatsappMessage)}
+                  aria-label={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                  title={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                  className="inline-flex items-center justify-center rounded-lg border border-[#c4d6cc] bg-white p-1.5 text-[#0b4941] hover:bg-[#eef5ef]"
+                >
+                  <Icon name="mail" size={12} />
+                </a>
               </div>
             </div>
 

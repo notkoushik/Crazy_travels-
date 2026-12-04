@@ -8,7 +8,7 @@ interface AboutPageProps {
 
 export function AboutPage({ navigate }: AboutPageProps) {
   return (
-    <main className="bg-[#fbfaf7] pb-24 pt-6">
+    <main className="bg-white pb-24 pt-6">
       {/* Banner */}
       <section className="shell-wide mb-12">
         <div className="bg-[#072f2b] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
@@ -38,7 +38,7 @@ export function AboutPage({ navigate }: AboutPageProps) {
               Founded in 2008 by a small collective of mountaineers, cultural historians, and slow travellers, Crazy Tours Travel began as an intimate journey organizer for friends who wanted to see Kashmir beyond the tourist buses and Rajasthan beyond the souvenir shops.
             </p>
             <p className="text-sm text-gray-700 leading-relaxed">
-              Today, with offices in Mumbai, New Delhi, and Bengaluru, we have curated more than 24,000 journeys across 28 Indian states. Yet our core approach remains identical: every single itinerary is vetted by a human travel designer who has walked the ground.
+              Today, with dedicated travel desks for Himachal, Kashmir, and Kerala, we have curated more than 24,000 journeys across 28 Indian states. Yet our core approach remains identical: every single itinerary is vetted by a human travel designer who has walked the ground.
             </p>
             <div className="pt-2 flex items-center gap-4">
               <div className="p-3 bg-white rounded-2xl border border-gray-100 shadow-xs">

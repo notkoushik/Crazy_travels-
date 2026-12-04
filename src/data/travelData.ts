@@ -6605,25 +6605,25 @@ export const faqs: FAQItem[] = [
 
 export const officeLocations: OfficeLocation[] = [
   {
-    city: 'Hyderabad (Headquarters)',
-    address: 'Level 4, Jubilee Hills Road No. 36, Hyderabad 500033',
-    phone: '+91 8047 112 112',
-    email: 'hyderabad@crazytourstravels.com',
-    hours: 'Mon - Sat: 9:00 AM - 8:00 PM',
+    city: 'South India & Kerala Desk',
+    address: 'Kerala, Varkala, Munnar, Alleppey & Trivandrum Tour Departures',
+    phone: '+91 86889 15489',
+    email: 'crazytourstravelsweb@gmail.com',
+    hours: 'WhatsApp & Call: 24/7 Support · +91 79895 15104',
   },
   {
-    city: 'New Delhi (Departure Hub)',
-    address: 'Suite 204, Barakhamba Road, Connaught Place, New Delhi 110001',
-    phone: '+91 8047 112 113',
-    email: 'delhi@crazytourstravels.com',
-    hours: 'Mon - Sat: 9:30 AM - 7:30 PM',
+    city: 'Himachal & Manali Desk',
+    address: 'Manali, Kullu, Kasol, Atal Tunnel & Shimla Package Departures',
+    phone: '+91 88672 29998',
+    email: 'crazytourstravelsweb@gmail.com',
+    hours: 'WhatsApp & Call: 24/7 Support · +91 88672 39998',
   },
   {
-    city: 'Bengaluru',
-    address: 'Ground Floor, Indiranagar 100ft Road, HAL 2nd Stage, Bengaluru 560038',
-    phone: '+91 8047 112 114',
-    email: 'bangalore@crazytourstravels.com',
-    hours: 'Mon - Sat: 10:00 AM - 7:30 PM',
+    city: 'Kashmir & North India Desk',
+    address: 'Srinagar, Dal Lake, Gulmarg & Pahalgam Seasonal & Winter Trips',
+    phone: '+91 78079 67800',
+    email: 'crazytourstravelsweb@gmail.com',
+    hours: 'WhatsApp & Call: 24/7 Support · +91 78079 57800',
   },
 ]
 

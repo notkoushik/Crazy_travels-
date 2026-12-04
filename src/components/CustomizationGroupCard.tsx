@@ -61,15 +61,20 @@ export function CustomizationGroupCard({
     >
       {/* Multi-layer Smooth Crossfade Carousel */}
       <div className="custom-group-slides" aria-hidden="true">
-        {card.images.map((src, idx) => (
-          <CatalogPhoto
-            key={src}
-            src={src}
-            alt={idx === 0 ? card.title : ''}
-            loading="lazy"
-            className={`custom-group-slide ${idx === activeIndex ? 'is-active' : ''}`}
-          />
-        ))}
+        {card.images.map((src, idx) => {
+          const nextIndex = slideCount > 1 ? (activeIndex + 1) % slideCount : 0
+          if (idx !== activeIndex && idx !== nextIndex) return null
+          return (
+            <CatalogPhoto
+              key={src}
+              src={src}
+              alt={idx === 0 ? card.title : ''}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              className={`custom-group-slide ${idx === activeIndex ? 'is-active' : ''}`}
+            />
+          )
+        })}
       </div>
 
       <div className="custom-group-scrim" aria-hidden="true" />

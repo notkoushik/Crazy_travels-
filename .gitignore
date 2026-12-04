@@ -32,3 +32,5 @@ public/Video/*.mp4
 public/Video/thumbnails/
 !public/Video/optimized/
 !public/Video/optimized/**
+
+.env*

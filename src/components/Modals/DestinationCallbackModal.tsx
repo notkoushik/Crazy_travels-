@@ -211,7 +211,7 @@ export function DestinationCallbackModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-5 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-end bg-black/35 p-3 sm:p-6 backdrop-blur-[2px] animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dest-callback-heading"
@@ -219,19 +219,19 @@ export function DestinationCallbackModal({
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="relative grid w-full max-w-[880px] max-h-[92vh] overflow-y-auto md:overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-200/80 grid-cols-1 md:grid-cols-12">
+      <div className="relative flex flex-col w-full max-w-[430px] max-h-[92vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-slate-200/90">
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           aria-label="Close popup"
-          className="absolute right-3.5 top-3.5 z-20 grid size-9 place-items-center rounded-full bg-white/90 md:bg-slate-100/80 text-slate-600 hover:bg-slate-200 hover:text-slate-900 shadow-sm md:shadow-none transition-colors"
+          className="absolute right-3.5 top-3.5 z-20 grid size-9 place-items-center rounded-full bg-white/95 text-slate-700 hover:bg-white hover:text-slate-900 shadow-md transition-colors"
         >
           <Icon name="x" size={18} />
         </button>
 
-        {/* Left Column: Destination-specific Photo with soft white fade */}
-        <div className="relative h-52 sm:h-60 md:col-span-6 md:h-auto md:min-h-[470px] overflow-hidden bg-slate-900">
+        {/* Top Destination Photo with soft white fade */}
+        <div className="relative h-44 sm:h-48 shrink-0 overflow-hidden bg-slate-900">
           <CatalogPhoto
             key={heroPhoto}
             src={heroPhoto}
@@ -239,19 +239,15 @@ export function DestinationCallbackModal({
             className="h-full w-full object-cover"
           />
 
-          {/* Soft gradient feather blending photo into the white right panel (desktop) & bottom (mobile) */}
+          {/* Soft gradient feather blending photo into the white panel below */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-28 bg-gradient-to-l from-white via-white/75 to-transparent md:block"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/75 to-transparent md:hidden"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/80 to-transparent"
           />
 
           {/* Subtle Destination Badge */}
-          <div className="absolute bottom-3 left-3 md:bottom-5 md:left-5 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md border border-white/15 shadow-md">
-            <Icon name="pin" size={13} className="text-[#ffd0c7] shrink-0" />
+          <div className="absolute bottom-3 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md border border-white/15 shadow-md">
+            <Icon name="pin" size={13} className="text-[#ef4934] shrink-0" />
             <span>
               {regionLabel && regionLabel.toLowerCase() !== destinationName.toLowerCase()
                 ? `${destinationName}, ${regionLabel}`
@@ -260,8 +256,8 @@ export function DestinationCallbackModal({
           </div>
         </div>
 
-        {/* Right Column: Clean Callback Form */}
-        <div className="flex flex-col justify-center bg-white p-6 sm:p-8 md:col-span-6 md:pl-3 md:pr-8">
+        {/* Clean Callback Form */}
+        <div className="flex flex-col justify-center bg-white p-5 sm:p-6 pt-2">
           {sent ? (
             <div className="space-y-4 py-4 text-left" role="status">
               <div className="inline-flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-[#0b4941] border border-emerald-200">
@@ -283,7 +279,7 @@ export function DestinationCallbackModal({
                   shortly.
                 </p>
               </div>
-              <div className="rounded-2xl bg-[#fbfaf7] border border-slate-200/80 p-3.5 text-xs text-slate-600 space-y-1">
+              <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 text-xs text-slate-600 space-y-1">
                 <p className="font-semibold text-[#0b4941]">{subjectTitle}</p>
                 {pills.length > 0 && <p>{pills.join(' · ')}</p>}
               </div>
@@ -375,8 +371,8 @@ export function DestinationCallbackModal({
                     type="email"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    placeholder="Enter Mail ID"
-                    aria-label="Enter Mail ID"
+                    placeholder="Enter Mail ID (Optional)"
+                    aria-label="Enter Mail ID (Optional)"
                     autoComplete="email"
                     maxLength={180}
                     className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"

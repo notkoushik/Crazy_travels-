@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { CatalogPhoto } from '../components/CatalogPhoto'
+import { DeferredHeroVideo } from '../components/DeferredHeroVideo'
 import { catalogPhotoUrls } from '../data/catalogPhotos'
 import {
   CategoryVideoReviews,
@@ -117,7 +118,7 @@ export function DestinationPage({
   ] as const
 
   return (
-    <main className="destination-page bg-[#fbfaf7] pb-24 font-inter">
+    <main className="destination-page bg-white pb-24 font-inter">
       {/* Breadcrumb */}
       <div className="shell py-4 flex items-center gap-2 text-xs text-gray-500">
         <button onClick={() => navigate('home')} className="hover:text-[#ef4934]">
@@ -148,21 +149,18 @@ export function DestinationPage({
                   className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl brightness-50 pointer-events-none"
                 />
               )}
-              <video
+              <DeferredHeroVideo
                 key={activeHeroSlide.url}
                 src={activeHeroSlide.url}
-                poster={activeHeroSlide.poster}
-                autoPlay
-                loop
+                poster={activeHeroSlide.poster || destination.image}
                 muted={isVideoMuted}
-                playsInline
-                preload="auto"
                 onLoadedMetadata={(e) => {
                   const v = e.currentTarget
                   if (v.videoWidth > 0 && v.videoHeight > 0) {
                     setIsPortraitVideo(v.videoWidth < v.videoHeight)
                   }
                 }}
+                posterClassName="absolute inset-0 w-full h-full object-cover"
                 className={
                   isPortraitVideo
                     ? 'relative z-10 mx-auto h-full w-auto max-w-full object-contain'
@@ -361,7 +359,7 @@ export function DestinationPage({
 
               <div className="grid gap-3.5 sm:grid-cols-2">
                 {season && (
-                  <div className="rounded-2xl border border-slate-100 bg-[#fbfaf7] p-4">
+                  <div className="rounded-2xl border border-slate-100 bg-white p-4">
                     <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#0b4941]">
                       <Icon name="calendar" size={14} className="text-[#ef4934]" />
                       <span>Best time to visit</span>
@@ -371,7 +369,7 @@ export function DestinationPage({
                 )}
 
                 {(destination.idealFor || destination.recommendedStayDays || destination.duration) && (
-                  <div className="rounded-2xl border border-slate-100 bg-[#fbfaf7] p-4">
+                  <div className="rounded-2xl border border-slate-100 bg-white p-4">
                     <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#0b4941]">
                       <Icon name="user" size={14} className="text-[#ef4934]" />
                       <span>Ideal pace &amp; travelers</span>
@@ -449,7 +447,7 @@ export function DestinationPage({
               </div>
 
               {!!destination.keyAttractions?.length && (
-                <div className="rounded-2xl border border-[#072f2b]/10 bg-[#fbfaf7] p-4">
+                <div className="rounded-2xl border border-[#072f2b]/10 bg-white p-4">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#0b4941]">
                     Must-visit places in {destination.city}
                   </p>

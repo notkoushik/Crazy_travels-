@@ -1,6 +1,6 @@
 ﻿import { useRef, useState, type FormEvent } from 'react'
 import { dataStore } from '../services/dataStore'
-import { buildTelUrl, buildWhatsAppUrl, formatDisplayPhone } from '../utils/contactPhone'
+import { buildMailtoUrl, buildTelUrl, buildWhatsAppUrl, formatDisplayPhone, PRIMARY_CONTACT_EMAIL } from '../utils/contactPhone'
 import { Icon } from './Icon'
 import {
   TravelDatePicker,
@@ -229,18 +229,31 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
                   {formatDisplayPhone(context.contactPhone)}
                 </a>
               </div>
-              <a
-                href={buildWhatsAppUrl(
-                  context.contactPhone,
-                  `Hi${context.contactName ? ` ${context.contactName}` : ''}, I would like details on ${context.title || destination || 'this package'}.`
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1c8a53] px-2.5 py-1.5 font-bold text-white hover:bg-[#157042]"
-              >
-                <Icon name="whatsapp" size={13} />
-                <span>WhatsApp</span>
-              </a>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <a
+                  href={buildWhatsAppUrl(
+                    context.contactPhone,
+                    `Hi${context.contactName ? ` ${context.contactName}` : ''}, I would like details on ${context.title || destination || 'this package'}.`
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1c8a53] px-2.5 py-1.5 font-bold text-white hover:bg-[#157042]"
+                >
+                  <Icon name="whatsapp" size={13} />
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    `Inquiry: ${context.title || destination || 'Trip Package'}`,
+                    `Hi Crazy Tours Travels, I would like details on ${context.title || destination || 'this package'}.`
+                  )}
+                  aria-label={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                  title={`Send email to ${PRIMARY_CONTACT_EMAIL}`}
+                  className="inline-flex shrink-0 items-center justify-center rounded-lg border border-[#c4d6cc] bg-white p-1.5 text-[#0b4941] hover:bg-[#eef5ef]"
+                >
+                  <Icon name="mail" size={12} />
+                </a>
+              </div>
             </div>
           )}
         </form>
