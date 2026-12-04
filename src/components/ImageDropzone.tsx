@@ -270,7 +270,7 @@ export function ImageDropzone({
                     setError('')
                     onChange('')
                   }}
-                  className="rounded-lg px-2 py-2 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-60"
+                  className="rounded-lg px-2 py-2 text-xs font-medium text-slate-600 hover:bg-white hover:text-red-600 disabled:opacity-60"
                 >
                   Remove
                 </button>
@@ -280,7 +280,7 @@ export function ImageDropzone({
         </div>
       )}
       {error && (
-        <p role="alert" className="text-xs font-medium text-rose-700">
+        <p role="alert" className="text-xs font-medium text-red-600">
           {error}
         </p>
       )}

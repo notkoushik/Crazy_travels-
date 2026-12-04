@@ -217,7 +217,7 @@ export function StoryViewerModal({
           <div className="flex items-center justify-between text-white">
             <div className="flex items-center gap-2.5">
               <div className="relative">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 to-rose-600 p-[1.5px]">
+                <div className="w-9 h-9 rounded-full bg-[#ef4934] p-[1.5px]">
                   <img
                     src="/IMG_1611.PNG"
                     alt="Crazy Tours Travels"
@@ -362,7 +362,7 @@ export function StoryViewerModal({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] hover:opacity-95 text-white text-xs font-bold shadow-md transition-all transform active:scale-95"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#ef4934] hover:bg-[#d83e2a] text-white text-xs font-bold shadow-md transition-all transform active:scale-95"
             >
               <Icon name="instagram" size={15} />
               <span>@crazytourstravels</span>

@@ -16,7 +16,7 @@ export function LegalPage({ initialTab = 'terms', navigate }: LegalPageProps) {
       <section className="shell-wide mb-12">
         <div className="bg-[#072f2b] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
           <div className="max-w-2xl relative z-10 space-y-3">
-            <span className="text-[#ffd0c7] font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+            <span className="text-[#ef4934] font-bold text-xs uppercase tracking-widest flex items-center gap-2">
               <Icon name="shield" size={16} /> Legal & Compliance
             </span>
             <h1 className="text-3xl sm:text-5xl font-serif text-white font-normal">

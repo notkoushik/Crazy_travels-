@@ -27,7 +27,7 @@ const filterTabs: readonly ReelCategoryFilter[] = [
 ]
 
 const categoryBadgeStyles: Record<PackageCategory, string> = {
-  Couple: 'bg-rose-50 text-rose-700 border-rose-200',
+  Couple: 'bg-[#ef4934] text-white border-[#ef4934]',
   Family: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   Bachelors: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   Adventure: 'bg-amber-50 text-amber-800 border-amber-200',

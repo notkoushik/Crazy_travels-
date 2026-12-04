@@ -38,7 +38,7 @@ export function ContactPage() {
       <section className="shell-wide mb-12">
         <div className="bg-[#072f2b] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
           <div className="max-w-2xl relative z-10">
-            <span className="text-[#ffd0c7] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
+            <span className="text-[#ef4934] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
               <Icon name="pin" size={16} /> Stores & Worldwide Support
             </span>
             <h1 className="text-3xl sm:text-5xl font-serif text-white font-normal mb-4">
@@ -111,7 +111,7 @@ export function ContactPage() {
             {/* WhatsApp & Email Concierge Banner */}
             <div className="bg-[#0b4941] p-8 rounded-3xl text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
               <div className="space-y-1 text-center sm:text-left">
-                <span className="text-[10px] uppercase font-bold text-[#ffd0c7] tracking-widest block">
+                <span className="text-[10px] uppercase font-bold text-[#ef4934] tracking-widest block">
                   Instant Concierge Support
                 </span>
                 <h4 className="text-xl font-bold font-serif">WhatsApp &amp; Call: +91 86889 15489 · +91 79895 15104</h4>

@@ -66,10 +66,10 @@ export function AdminHeader({ navigate, isDatabaseConnected, onLogout }: AdminHe
           <button
             onClick={onLogout}
             aria-label="Sign out"
-            className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition-colors flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg bg-white hover:bg-white border border-red-300 text-red-600 text-xs font-semibold transition-colors flex items-center gap-1.5"
             title="Lock admin console and sign out"
           >
-            <Icon name="shield" size={13} className="text-rose-600" />
+            <Icon name="shield" size={13} className="text-red-600" />
             <span className="hidden sm:inline">Sign Out</span>
           </button>
         )}

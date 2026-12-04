@@ -737,7 +737,7 @@ export function DestinationEditor({
                       onClick={() => removeStop(stop.key)}
                       aria-label={`Remove customization ${index + 1}`}
                       title="Remove stop"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-red-600 transition-colors"
                     >
                       <Icon name="trash" size={14} />
                     </button>

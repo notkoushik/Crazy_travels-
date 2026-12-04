@@ -79,10 +79,10 @@ export function AdminLoginScreen({ onLoginSuccess, navigate, onToast, resetToken
           </p>
         </header>
         <div className="p-7 space-y-5 bg-white">
-          {errorMessage && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{errorMessage}</p>}
+          {errorMessage && <p role="alert" className="rounded-xl border border-red-300 bg-white p-3 text-sm text-red-600">{errorMessage}</p>}
           {status && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{status}</p>}
           {mode === 'reset' && !resetToken ? (
-            <p role="alert" className="text-sm text-rose-700">This reset link is incomplete. Request a new link from the sign-in screen.</p>
+            <p role="alert" className="text-sm text-red-600">This reset link is incomplete. Request a new link from the sign-in screen.</p>
           ) : (
             <form onSubmit={submit} className="space-y-4">
               {mode !== 'reset' && (

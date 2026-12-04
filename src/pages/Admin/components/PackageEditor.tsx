@@ -585,7 +585,7 @@ export function PackageEditor({
                 />
               </label>
             </div>
-            {destError && <p className="text-xs font-medium text-rose-700">{destError}</p>}
+            {destError && <p className="text-xs font-medium text-red-600">{destError}</p>}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
@@ -801,7 +801,7 @@ export function PackageEditor({
                 2. Base Pricing
               </span>
               {Number(regularPrice) > Number(startingPrice) && Number(startingPrice) > 0 && (
-                <span className="inline-flex items-center rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-bold text-rose-700">
+                <span className="inline-flex items-center rounded-full bg-[#ef4934] px-2.5 py-0.5 text-xs font-bold text-white">
                   {Math.round(((Number(regularPrice) - Number(startingPrice)) / Number(regularPrice)) * 100)}% OFF
                 </span>
               )}
@@ -969,7 +969,7 @@ export function PackageEditor({
                         setTiers((current) => current.filter((item) => item.key !== tier.key))
                       }
                       aria-label={`Remove ${tier.name || `tier ${idx + 1}`}`}
-                      className="grid size-8 place-items-center rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                      className="grid size-8 place-items-center rounded-md text-slate-400 hover:bg-white hover:text-red-600 disabled:opacity-30"
                     >
                       <Icon name="trash" size={14} />
                     </button>

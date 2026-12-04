@@ -225,7 +225,7 @@ export function VideoDropzone({
               <button
                 type="button"
                 onClick={() => onChange('')}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-rose-600"
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-600 hover:text-red-600"
               >
                 Clear
               </button>
@@ -260,7 +260,7 @@ export function VideoDropzone({
         </p>
       )}
       {error && (
-        <p role="alert" className="text-xs font-medium text-rose-700">
+        <p role="alert" className="text-xs font-medium text-red-600">
           {error}
         </p>
       )}

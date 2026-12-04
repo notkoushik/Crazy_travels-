@@ -21,7 +21,7 @@ export function RoadTripsPage({ navigate, onBook }: RoadTripsPageProps) {
           }}
         >
           <div className="max-w-2xl relative z-10">
-            <span className="text-[#ffd0c7] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
+            <span className="text-[#ef4934] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
               <Icon name="car" size={16} /> Take the Scenic Way
             </span>
             <h1 className="text-3xl sm:text-5xl font-serif text-white font-normal mb-4">

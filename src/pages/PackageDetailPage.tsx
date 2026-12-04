@@ -566,7 +566,7 @@ export function PackageDetailPage({
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#072f2b] px-3.5 py-1 text-xs font-bold text-white">
-                <Icon name="clock" size={13} className="text-[#ffd0c7]" />
+                <Icon name="clock" size={13} className="text-[#ef4934]" />
                 {totalDurationLabel}
                 {selectedCustomStops.length > 0 ? ` (Base ${durationChip})` : ` · ${packageItem.duration}`}
               </span>
@@ -738,7 +738,7 @@ export function PackageDetailPage({
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#e8dfd1]">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#072f2b] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#ffd0c7]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#072f2b] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#ef4934]">
                       <Icon name="edit" size={12} />
                       <span>Trip Notepad · Live Builder</span>
                     </span>
@@ -776,7 +776,7 @@ export function PackageDetailPage({
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#072f2b] px-3 py-1 text-xs font-bold text-white">
-                      <Icon name="clock" size={12} className="text-[#ffd0c7]" />
+                      <Icon name="clock" size={12} className="text-[#ef4934]" />
                       {durationChip} Base
                     </span>
 
@@ -880,7 +880,7 @@ export function PackageDetailPage({
                         <div className="min-w-0">
                           <span
                             className={`block text-[10px] font-bold uppercase tracking-wider ${
-                              isCurrent ? 'text-[#ffd0c7]' : 'text-[#c25132]'
+                              isCurrent ? 'text-[#ef4934]' : 'text-[#c25132]'
                             }`}
                           >
                             Day {day.day}
@@ -1233,7 +1233,7 @@ export function PackageDetailPage({
                             isExpanded ? 'sm:col-span-2' : ''
                           } ${
                             isAdded
-                              ? 'border-[#ef4934] bg-[#fff8f6] shadow-sm ring-1 ring-[#ef4934]/30'
+                              ? 'border-[#ef4934] bg-white shadow-sm ring-1 ring-[#ef4934]/30'
                               : 'border-[#e6dfd3] bg-white hover:border-[#0b4941]/50'
                           }`}
                         >
@@ -1612,7 +1612,7 @@ export function PackageDetailPage({
 
               <div className="rounded-[24px] bg-[#072f2b] p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#ffd0c7]">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#ef4934]">
                     Ready to lock dates?
                   </span>
                   <h3 className="mt-1 font-serif text-2xl font-normal text-white">
@@ -1729,7 +1729,7 @@ export function PackageDetailPage({
                                 {tier.name}
                               </span>
                               {meta.badge && (
-                                <span className="rounded-full bg-[#ef4934]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#c25132]">
+                                <span className="rounded-full bg-[#ef4934] px-1.5 py-0.5 text-[9px] font-bold text-white">
                                   {meta.badge}
                                 </span>
                               )}
@@ -1772,7 +1772,7 @@ export function PackageDetailPage({
 
             {/* Customized Route Summary Badge in Sidebar */}
             {selectedCustomStops.length > 0 && (
-              <div className="rounded-xl border border-dashed border-[#ef4934]/50 bg-[#fff8f6] p-3 text-xs space-y-1">
+              <div className="rounded-xl border border-dashed border-[#ef4934]/50 bg-white p-3 text-xs space-y-1">
                 <div className="flex items-center justify-between font-bold text-[#c25132]">
                   <span>Custom Route ({totalDurationLabel})</span>
                   <span>+{extraDays}D / +{extraNights}N</span>

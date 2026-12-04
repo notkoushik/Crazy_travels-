@@ -13,7 +13,7 @@ export function AboutPage({ navigate }: AboutPageProps) {
       <section className="shell-wide mb-12">
         <div className="bg-[#072f2b] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
           <div className="max-w-3xl relative z-10">
-            <span className="text-[#ffd0c7] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
+            <span className="text-[#ef4934] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
               <Icon name="compass" size={16} /> Our Philosophy & Story
             </span>
             <h1 className="text-3xl sm:text-5xl font-serif text-white font-normal mb-4">

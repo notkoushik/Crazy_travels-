@@ -437,7 +437,7 @@ export function DestinationPage({
                   />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 text-white">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd0c7]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ef4934]">
                     Curated in every circuit
                   </p>
                   <p className="mt-1 font-serif text-xl font-medium">

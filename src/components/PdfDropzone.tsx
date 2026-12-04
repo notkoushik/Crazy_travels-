@@ -122,7 +122,7 @@ export function PdfDropzone({
               <button
                 type="button"
                 onClick={() => onChange('')}
-                className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600 hover:text-rose-600"
+                className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600 hover:text-red-600"
               >
                 Clear
               </button>
@@ -154,7 +154,7 @@ export function PdfDropzone({
 
       {hint && <p className="text-[11px] text-slate-500">{hint}</p>}
       {error && (
-        <p role="alert" className="text-xs font-medium text-rose-700">
+        <p role="alert" className="text-xs font-medium text-red-600">
           {error}
         </p>
       )}

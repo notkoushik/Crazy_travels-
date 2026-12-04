@@ -189,7 +189,7 @@ export function PackagesPage({
       <section className="shell-wide mb-12">
         <div className="bg-gradient-to-r from-[#072f2b] to-[#0b4941] rounded-3xl p-8 sm:p-14 text-white relative overflow-hidden shadow-xl">
           <div className="max-w-2xl relative z-10">
-            <span className="text-[#ffd0c7] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
+            <span className="text-[#ef4934] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
               <Icon name="flight" size={16} /> Handcrafted Tour Packages
             </span>
             <h1 className="text-3xl sm:text-5xl font-serif text-white font-normal mb-4">
@@ -455,7 +455,7 @@ export function PackagesPage({
                       <Icon name="heart" size={17} className={saved.includes(pkg.id) ? 'fill-current' : ''} />
                     </button>
                     <div className="absolute bottom-11 left-4 right-4 text-white pointer-events-none z-10">
-                      <span className="text-xs text-[#ffd0c7] font-semibold uppercase tracking-wider block">
+                      <span className="text-xs text-[#ef4934] font-semibold uppercase tracking-wider block">
                         {pkg.routeSummary || `${pkg.place} · ${pkg.state}`}
                       </span>
                       <h3 className="text-lg font-bold font-serif leading-snug">{pkg.title}</h3>

@@ -614,7 +614,7 @@ export function PackageCategoryCards({
                         </span>
                       </div>
                       <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white">
-                        <p className="text-[11px] font-semibold text-[#ffd0c7] uppercase tracking-wider">
+                        <p className="text-[11px] font-semibold text-[#ef4934] uppercase tracking-wider">
                           {pkg.routeSummary || `${pkg.place} · ${pkg.state}`}
                         </p>
                         <h4 className="mt-0.5 font-serif text-xl font-medium leading-snug text-white">
@@ -726,7 +726,7 @@ function CategoryReelTile({
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/40 pointer-events-none" />
 
       <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 z-10">
-        <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#ffd0c7] border border-white/15">
+        <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-[#ef4934] border border-white/15">
           <Icon name="instagram" size={11} className="text-[#ef4934]" />
           <span>{reel.category || `Review #${index + 1}`}</span>
         </span>
@@ -749,7 +749,7 @@ function CategoryReelTile({
           <strong className="text-xs font-bold line-clamp-1">{reel.customerName}</strong>
           <span className="text-[10px] font-mono text-amber-300 shrink-0">{reel.duration}</span>
         </div>
-        <p className="text-[10px] font-semibold text-[#ffd0c7] line-clamp-1">{reel.place}</p>
+        <p className="text-[10px] font-semibold text-[#ef4934] line-clamp-1">{reel.place}</p>
         <p className="text-[11px] leading-snug text-white/90 line-clamp-2 italic">
           “{reel.reviewQuote}”
         </p>

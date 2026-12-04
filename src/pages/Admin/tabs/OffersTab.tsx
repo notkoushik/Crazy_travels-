@@ -100,7 +100,7 @@ export function OffersTab({
                   </button>
                   <button
                     onClick={() => onDeleteOffer(offer)}
-                    className="p-1.5 rounded-md hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors"
+                    className="p-1.5 rounded-md hover:bg-white text-slate-400 hover:text-red-600 transition-colors"
                     title="Delete Offer"
                   >
                     <Icon name="trash" size={13} />

@@ -119,7 +119,7 @@ function ReelVideoCard({
       {/* Top Bar on Card */}
       <div className="pointer-events-none absolute top-3 inset-x-3 flex items-center justify-between z-20">
         <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-amber-300 text-[10px] font-bold border border-white/15">
-          <Icon name="instagram" size={11} className="text-rose-400" />
+          <Icon name="instagram" size={11} className="text-[#ef4934]" />
           <span>{Number(reel.rating).toFixed(1)}</span>
           <span className="text-white/70">★ Review</span>
         </span>
@@ -166,7 +166,7 @@ function ReelVideoCard({
             href={reel.instagramUrl || 'https://www.instagram.com/crazytourstravels/'}
             target="_blank"
             rel="noopener noreferrer"
-            className="pointer-events-auto text-[10px] text-rose-300 hover:text-white flex items-center gap-1 font-semibold"
+            className="pointer-events-auto text-[10px] text-[#ef4934] hover:text-white flex items-center gap-1 font-semibold"
             title="Open on Instagram"
           >
             <span>Instagram</span>
@@ -1202,7 +1202,7 @@ export function HomePage({
                   href="https://www.instagram.com/crazytourstravels/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] text-white text-xs font-bold shadow-md hover:opacity-95 transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#ef4934] hover:bg-[#d83e2a] text-white text-xs font-bold shadow-md transition-all"
                 >
                   <Icon name="instagram" size={15} />
                   <span>@crazytourstravels</span>
@@ -1212,7 +1212,7 @@ export function HomePage({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow @crazy_traveller_11 on Instagram"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#e2e8f0] bg-white text-[#173631] text-xs font-bold shadow-sm hover:bg-white hover:border-[#bc1888] transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#e2e8f0] bg-white text-[#173631] text-xs font-bold shadow-sm hover:bg-white hover:border-[#ef4934] transition-all"
                 >
                   <Icon name="instagram" size={15} className="text-[#dc2743]" />
                   <span>@crazy_traveller_11</span>

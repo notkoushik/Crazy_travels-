@@ -38,7 +38,7 @@ export function StaysPage({ navigate, onBook, currency }: StaysPageProps) {
           }}
         >
           <div className="max-w-2xl relative z-10">
-            <span className="text-[#ffd0c7] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
+            <span className="text-[#ef4934] font-bold text-xs uppercase tracking-widest flex items-center gap-2 mb-3">
               <Icon name="bed" size={16} /> More Than a Place to Sleep
             </span>
             <h1 className="text-3xl sm:text-5xl font-serif text-white font-normal mb-4">
@@ -111,7 +111,7 @@ export function StaysPage({ navigate, onBook, currency }: StaysPageProps) {
                     />
                   </div>
                   <div className="absolute bottom-4 left-4 text-white">
-                    <span className="text-xs text-[#ffd0c7] font-semibold uppercase tracking-wider block">
+                    <span className="text-xs text-[#ef4934] font-semibold uppercase tracking-wider block">
                       {stay.city}, {stay.state}
                     </span>
                     <h3 className="text-base font-bold font-serif leading-snug drop-shadow-md">

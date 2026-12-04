@@ -22,7 +22,7 @@ const categoryTabs: readonly PackageCategoryFilter[] = [
 ]
 
 const categoryBadgeStyles: Record<PackageCategory, string> = {
-  Couple: 'bg-rose-50 text-rose-700 border-rose-200',
+  Couple: 'bg-[#ef4934] text-white border-[#ef4934]',
   Family: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   Bachelors: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   Adventure: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -278,7 +278,7 @@ export function PackagesTab({
                           </button>
                           <button
                             onClick={() => onDeletePackage(pkg)}
-                            className="p-1.5 rounded-md hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors"
+                            className="p-1.5 rounded-md hover:bg-white text-slate-400 hover:text-red-600 transition-colors"
                             title="Delete package"
                           >
                             <Icon name="trash" size={14} />

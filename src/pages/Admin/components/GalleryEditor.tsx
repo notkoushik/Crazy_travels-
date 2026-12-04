@@ -116,7 +116,7 @@ export function GalleryEditor({
       </div>
       {progress && <p role="status" className="text-xs text-slate-700">{progress}</p>}
       {!!errors.length && (
-        <ul role="alert" className="space-y-1 text-xs text-rose-700">
+        <ul role="alert" className="space-y-1 text-xs text-red-600">
           {errors.map((error, index) => <li key={index}>{error}</li>)}
         </ul>
       )}
