@@ -3,6 +3,8 @@ import { Icon } from '../../../components/Icon'
 import { CatalogPhoto } from '../../../components/CatalogPhoto'
 import { ImageDropzone, validateCoverPhoto } from '../../../components/ImageDropzone'
 import { getAdminAuthHeaders } from '../../../services/dataStore'
+import { AdminConfirmDialog } from '../components/AdminConfirmDialog'
+import { AdminLoadingOverlay } from '../components/AdminLoadingOverlay'
 import type { InstagramReelItem, PackageCategory } from '../../../types/travel'
 import type { PackageCategoryFilter } from '../types'
 import {
@@ -84,6 +86,8 @@ export function ReelsTab({ reels, onSaveReel, onDeleteReel, onToast }: ReelsTabP
   const [uploading, setUploading] = useState<number>()
   const [uploadingCover, setUploadingCover] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [loadingMessage, setLoadingMessage] = useState<string | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<InstagramReelItem | null>(null)
   const [error, setError] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<ReelCategoryFilter>('All')
   const draftUpload = useRef<string | undefined>(undefined)
@@ -227,9 +231,13 @@ export function ReelsTab({ reels, onSaveReel, onDeleteReel, onToast }: ReelsTabP
     }
   }
 
-  const remove = async (reel: InstagramReelItem) => {
-    if (!window.confirm(`Remove “${reel.title}” from the customer site?`)) return
+  const remove = (reel: InstagramReelItem) => {
+    setPendingDelete(reel)
+  }
+
+  const executeRemove = async (reel: InstagramReelItem) => {
     setSaving(true)
+    setLoadingMessage(`Deleting reel “${reel.title}”…`)
     try {
       await onDeleteReel(reel.id)
       if (editor?.record?.id === reel.id) {
@@ -241,6 +249,7 @@ export function ReelsTab({ reels, onSaveReel, onDeleteReel, onToast }: ReelsTabP
       onToast(failure instanceof Error ? failure.message : 'Could not delete the reel.')
     } finally {
       setSaving(false)
+      setLoadingMessage(null)
     }
   }
 
@@ -497,7 +506,7 @@ export function ReelsTab({ reels, onSaveReel, onDeleteReel, onToast }: ReelsTabP
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void remove(reel)}
+                  onClick={() => remove(reel)}
                   className="font-semibold text-red-700"
                 >
                   Delete
@@ -507,6 +516,24 @@ export function ReelsTab({ reels, onSaveReel, onDeleteReel, onToast }: ReelsTabP
           </article>
         ))}
       </div>
+
+      <AdminConfirmDialog
+        open={Boolean(pendingDelete)}
+        entityType="Instagram Reel"
+        itemName={pendingDelete?.title || ''}
+        detail={pendingDelete?.place}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={async () => {
+          const target = pendingDelete
+          setPendingDelete(null)
+          if (target) await executeRemove(target)
+        }}
+      />
+
+      <AdminLoadingOverlay
+        open={Boolean(loadingMessage || saving)}
+        title={loadingMessage || 'Saving reel…'}
+      />
     </div>
   )
 }

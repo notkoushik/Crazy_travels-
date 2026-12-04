@@ -1057,8 +1057,12 @@ app.post('/api/bookings', publicSubmissionLimiter, async (req, res) => {
       return res.status(400).json({ error: 'Check the travel date, price estimate, and traveller counts.' })
     }
 
+    const resolvedPackageId = packageId
+      ? (await pool.query('SELECT id FROM packages WHERE id = $1 LIMIT 1', [packageId])).rows[0]?.id || null
+      : null
+
     const details = [
-      bookingId, packageId || null, packageName, travelDate, adults, children,
+      bookingId, resolvedPackageId, packageName, travelDate, adults, children,
       hotelType, customerName, customerEmail, customerPhone, specialRequests, totalPrice,
     ]
     const inserted = await pool.query(
@@ -1459,7 +1463,22 @@ function offerExpiry(label) {
   return isTravelDate(date) ? date : null
 }
 
+let offersDiscountSchema
+function ensureOffersDiscountSchema() {
+  offersDiscountSchema ??= pool
+    .query(`
+      ALTER TABLE offers ADD COLUMN IF NOT EXISTS discount_type VARCHAR(30) DEFAULT 'percentage';
+      ALTER TABLE offers ADD COLUMN IF NOT EXISTS discount_value INTEGER DEFAULT 0;
+    `)
+    .catch((error) => {
+      offersDiscountSchema = undefined
+      throw error
+    })
+  return offersDiscountSchema
+}
+
 async function fetchPublicOffers(includeExpired = false) {
+  await ensureOffersDiscountSchema().catch(() => {})
   const { rows } = await pool.query('SELECT * FROM offers ORDER BY id ASC')
   const today = localToday()
   const formatted = rows.map((r) => ({
@@ -1467,6 +1486,8 @@ async function fetchPublicOffers(includeExpired = false) {
     code: r.code,
     title: r.title,
     discountText: r.discount_text,
+    discountType: r.discount_type || undefined,
+    discountValue: r.discount_value ?? 0,
     tag: r.tag,
     validTill: r.valid_till,
     expiresOn: offerExpiry(r.valid_till),
@@ -1490,21 +1511,28 @@ app.get('/api/admin/offers', requireAdminAuth, listOffers)
 
 app.post('/api/offers', requireAdminAuth, async (req, res) => {
   try {
+    await ensureOffersDiscountSchema().catch(() => {})
     const o = req.body
     const id = o.id || `offer-${Date.now()}`
+    const discountType = ['percentage', 'flat', 'free_child'].includes(o.discountType)
+      ? o.discountType
+      : 'percentage'
+    const discountValue = Number.isFinite(Number(o.discountValue)) ? Math.max(0, Math.round(Number(o.discountValue))) : 0
     await pool.query(
-      `INSERT INTO offers (id, code, title, discount_text, tag, valid_till, description, min_booking, image)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `INSERT INTO offers (id, code, title, discount_text, discount_type, discount_value, tag, valid_till, description, min_booking, image)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        ON CONFLICT (id) DO UPDATE SET
          code = EXCLUDED.code,
          title = EXCLUDED.title,
          discount_text = EXCLUDED.discount_text,
+         discount_type = EXCLUDED.discount_type,
+         discount_value = EXCLUDED.discount_value,
          tag = EXCLUDED.tag,
          valid_till = EXCLUDED.valid_till,
          description = EXCLUDED.description,
          min_booking = EXCLUDED.min_booking,
          image = EXCLUDED.image`,
-      [id, o.code, o.title, o.discountText, o.tag, o.validTill, o.description, o.minBooking, o.image]
+      [id, o.code, o.title, o.discountText, discountType, discountValue, o.tag, o.validTill, o.description, o.minBooking, o.image]
     )
     res.json({ success: true, id })
   } catch (err) {

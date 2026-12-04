@@ -32,6 +32,8 @@ import { DestinationEditor } from './components/DestinationEditor'
 import { PackageEditor } from './components/PackageEditor'
 import { StayEditor } from './components/StayEditor'
 import { OfferModal } from './modals/OfferModal'
+import { AdminConfirmDialog } from './components/AdminConfirmDialog'
+import { AdminLoadingOverlay } from './components/AdminLoadingOverlay'
 
 // Audit Views
 import { BookingAuditView } from './components/BookingAuditView'
@@ -85,6 +87,22 @@ function AdminDashboardContent({
 
   const [editingOffer, setEditingOffer] = useState<OfferItem | null>(null)
   const [isNewOffer, setIsNewOffer] = useState(false)
+  const [loadingAction, setLoadingAction] = useState<string | null>(null)
+  const [deleteDialog, setDeleteDialog] = useState<{
+    entityType: string
+    itemName: string
+    detail?: string
+    onConfirm: () => Promise<void>
+  } | null>(null)
+
+  const runWithLoading = async <T,>(label: string, fn: () => Promise<T>): Promise<T> => {
+    setLoadingAction(label)
+    try {
+      return await fn()
+    } finally {
+      setLoadingAction(null)
+    }
+  }
 
   const auditBooking = auditBookingId ? store.bookings.find((b) => b.bookingId === auditBookingId) ?? null : null
   const auditInquiry = auditInquiryId ? store.inquiries.find((i) => i.id === auditInquiryId) ?? null : null
@@ -101,78 +119,114 @@ function AdminDashboardContent({
 
   // Handlers - Destinations
   const handleSaveDestination = async (dest: DestinationItem) => {
-    await store.saveDestination(dest)
-    onToast(`Destination “${dest.city}” saved.`)
-    if (window.location.hash.replace(/^#\/?/, '') === route) closeEditor()
+    await runWithLoading(`Saving destination “${dest.city}”…`, async () => {
+      await store.saveDestination(dest)
+      onToast(`Destination “${dest.city}” saved.`)
+      if (window.location.hash.replace(/^#\/?/, '') === route) closeEditor()
+    })
   }
 
-  const handleDeleteDestination = async (dest: DestinationItem) => {
-    if (window.confirm(`Delete destination "${dest.city}" from PostgreSQL?`)) {
-      try {
-        await store.deleteDestination(dest.slug)
-        onToast(`Deleted destination "${dest.city}"`)
-      } catch (err: any) {
-        onToast(`Failed to delete: ${err.message}`)
-      }
-    }
+  const handleDeleteDestination = (dest: DestinationItem) => {
+    setDeleteDialog({
+      entityType: 'Destination',
+      itemName: dest.city,
+      detail: dest.slug,
+      onConfirm: async () => {
+        await runWithLoading(`Deleting destination “${dest.city}”…`, async () => {
+          try {
+            await store.deleteDestination(dest.slug)
+            onToast(`Deleted destination "${dest.city}"`)
+          } catch (err: any) {
+            onToast(`Failed to delete: ${err.message}`)
+          }
+        })
+      },
+    })
   }
 
   // Handlers - Packages
   const handleSavePackage = async (pkg: PackageItem) => {
-    await store.savePackage(pkg)
-    onToast(`Package “${pkg.title}” saved.`)
-    if (window.location.hash.replace(/^#\/?/, '') === route) closeEditor()
+    await runWithLoading(`Saving package “${pkg.title}”…`, async () => {
+      await store.savePackage(pkg)
+      onToast(`Package “${pkg.title}” saved.`)
+      if (window.location.hash.replace(/^#\/?/, '') === route) closeEditor()
+    })
   }
 
-  const handleDeletePackage = async (pkg: PackageItem) => {
-    if (window.confirm(`Delete package "${pkg.title}"?`)) {
-      try {
-        await store.deletePackage(pkg.id)
-        onToast(`Deleted package "${pkg.title}"`)
-      } catch (err: any) {
-        onToast(`Failed to delete package: ${err.message}`)
-      }
-    }
+  const handleDeletePackage = (pkg: PackageItem) => {
+    setDeleteDialog({
+      entityType: 'Package',
+      itemName: pkg.title,
+      detail: pkg.id,
+      onConfirm: async () => {
+        await runWithLoading(`Deleting package “${pkg.title}”…`, async () => {
+          try {
+            await store.deletePackage(pkg.id)
+            onToast(`Deleted package "${pkg.title}"`)
+          } catch (err: any) {
+            onToast(`Failed to delete package: ${err.message}`)
+          }
+        })
+      },
+    })
   }
 
   // Handlers - Stays
   const handleSaveStay = async (stay: StayItem) => {
-    await store.saveStay(stay)
-    onToast(`Property “${stay.name}” saved.`)
-    if (window.location.hash.replace(/^#\/?/, '') === route) closeEditor()
+    await runWithLoading(`Saving hotel stay “${stay.name}”…`, async () => {
+      await store.saveStay(stay)
+      onToast(`Property “${stay.name}” saved.`)
+      if (window.location.hash.replace(/^#\/?/, '') === route) closeEditor()
+    })
   }
 
-  const handleDeleteStay = async (stay: StayItem) => {
-    if (window.confirm(`Delete stay "${stay.name}"?`)) {
-      try {
-        await store.deleteStay(stay.id)
-        onToast(`Deleted stay "${stay.name}"`)
-      } catch (err: any) {
-        onToast(`Failed to delete stay: ${err.message}`)
-      }
-    }
+  const handleDeleteStay = (stay: StayItem) => {
+    setDeleteDialog({
+      entityType: 'Hotel Stay',
+      itemName: stay.name,
+      detail: stay.city,
+      onConfirm: async () => {
+        await runWithLoading(`Deleting hotel stay “${stay.name}”…`, async () => {
+          try {
+            await store.deleteStay(stay.id)
+            onToast(`Deleted stay "${stay.name}"`)
+          } catch (err: any) {
+            onToast(`Failed to delete stay: ${err.message}`)
+          }
+        })
+      },
+    })
   }
 
   // Handlers - Offers
   const handleSaveOffer = async (offer: OfferItem) => {
-    try {
-      await store.saveOffer(offer)
-      onToast(`Promotion "${offer.code}" saved to database!`)
-      setEditingOffer(null)
-    } catch (err: any) {
-      onToast(`Failed to save offer: ${err.message}`)
-    }
+    await runWithLoading(`Saving promo offer “${offer.code}”…`, async () => {
+      try {
+        await store.saveOffer(offer)
+        onToast(`Promotion "${offer.code}" saved to database!`)
+        setEditingOffer(null)
+      } catch (err: any) {
+        onToast(`Failed to save offer: ${err.message}`)
+      }
+    })
   }
 
-  const handleDeleteOffer = async (offer: OfferItem) => {
-    if (window.confirm(`Delete promo code "${offer.code}"?`)) {
-      try {
-        await store.deleteOffer(offer.id)
-        onToast(`Deleted offer "${offer.code}"`)
-      } catch (err: any) {
-        onToast(`Failed to delete offer: ${err.message}`)
-      }
-    }
+  const handleDeleteOffer = (offer: OfferItem) => {
+    setDeleteDialog({
+      entityType: 'Promo Offer',
+      itemName: `${offer.title} (${offer.code})`,
+      detail: offer.discountText,
+      onConfirm: async () => {
+        await runWithLoading(`Deleting promo offer “${offer.code}”…`, async () => {
+          try {
+            await store.deleteOffer(offer.id)
+            onToast(`Deleted offer "${offer.code}"`)
+          } catch (err: any) {
+            onToast(`Failed to delete offer: ${err.message}`)
+          }
+        })
+      },
+    })
   }
 
   const handleOpenNewOffer = () => {
@@ -180,11 +234,13 @@ function AdminDashboardContent({
       id: `offer-${Date.now()}`,
       code: 'ROYAL15',
       title: 'Summer Palace Retreat',
-      discountText: '15% Off Heritage Bookings',
+      discountText: 'Flat 15% Off',
+      discountType: 'percentage',
+      discountValue: 15,
       tag: 'Limited Time',
       validTill: '',
       description: 'Exclusive seasonal concession for couples and family departures.',
-      minBooking: 'Min. Booking ₹40,000',
+      minBooking: 'Min. Booking ₹25,000',
       image:
         'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=88',
     })
@@ -196,12 +252,14 @@ function AdminDashboardContent({
     bookingId: string,
     status: BookingSubmission['status']
   ) => {
-    try {
-      await store.updateBookingStatus(bookingId, status)
-      onToast(`Booking ${bookingId} updated to "${status}"`)
-    } catch (err: any) {
-      onToast(`Failed to update booking: ${err.message}`)
-    }
+    await runWithLoading(`Updating booking ${bookingId}…`, async () => {
+      try {
+        await store.updateBookingStatus(bookingId, status)
+        onToast(`Booking ${bookingId} updated to "${status}"`)
+      } catch (err: any) {
+        onToast(`Failed to update booking: ${err.message}`)
+      }
+    })
   }
 
   const handleSaveBookingAudit = async (
@@ -209,22 +267,26 @@ function AdminDashboardContent({
     status: BookingSubmission['status'],
     updates: Parameters<typeof store.updateBookingStatus>[2]
   ) => {
-    try {
-      await store.updateBookingStatus(bookingId, status, updates)
-      onToast(`Booking ${bookingId} audit saved (${status})`)
-    } catch (err: any) {
-      onToast(`Failed to save booking audit: ${err.message}`)
-      throw err
-    }
+    await runWithLoading(`Saving booking audit ${bookingId}…`, async () => {
+      try {
+        await store.updateBookingStatus(bookingId, status, updates)
+        onToast(`Booking ${bookingId} audit saved (${status})`)
+      } catch (err: any) {
+        onToast(`Failed to save booking audit: ${err.message}`)
+        throw err
+      }
+    })
   }
 
   const handleUpdateInquiryStatus = async (id: string, status: InquirySubmission['status']) => {
-    try {
-      await store.updateInquiryStatus(id, status)
-      onToast(`Inquiry ${id} updated in PostgreSQL as ${status}!`)
-    } catch (err: any) {
-      onToast(`Failed to update inquiry: ${err.message}`)
-    }
+    await runWithLoading(`Updating inquiry ${id}…`, async () => {
+      try {
+        await store.updateInquiryStatus(id, status)
+        onToast(`Inquiry ${id} updated in PostgreSQL as ${status}!`)
+      } catch (err: any) {
+        onToast(`Failed to update inquiry: ${err.message}`)
+      }
+    })
   }
 
   const handleSaveInquiryAudit = async (
@@ -232,18 +294,22 @@ function AdminDashboardContent({
     status: InquirySubmission['status'],
     updates: Parameters<typeof store.updateInquiryStatus>[2]
   ) => {
-    try {
-      await store.updateInquiryStatus(id, status, updates)
-      onToast(`Lead ${id} audit saved (${status})`)
-    } catch (err: any) {
-      onToast(`Failed to save lead audit: ${err.message}`)
-      throw err
-    }
+    await runWithLoading(`Saving lead audit ${id}…`, async () => {
+      try {
+        await store.updateInquiryStatus(id, status, updates)
+        onToast(`Lead ${id} audit saved (${status})`)
+      } catch (err: any) {
+        onToast(`Failed to save lead audit: ${err.message}`)
+        throw err
+      }
+    })
   }
 
   const handleResetData = async () => {
-    const updated = await store.refresh()
-    if (!updated.isDatabaseConnected) throw new Error('The database is unavailable.')
+    await runWithLoading('Syncing database catalog…', async () => {
+      const updated = await store.refresh()
+      if (!updated.isDatabaseConnected) throw new Error('The database is unavailable.')
+    })
   }
 
   const renderInventoryEditor = () => {
@@ -495,6 +561,23 @@ function AdminDashboardContent({
         />
       )}
 
+      <AdminConfirmDialog
+        open={Boolean(deleteDialog)}
+        entityType={deleteDialog?.entityType || 'Item'}
+        itemName={deleteDialog?.itemName || ''}
+        detail={deleteDialog?.detail}
+        onCancel={() => setDeleteDialog(null)}
+        onConfirm={async () => {
+          const target = deleteDialog
+          setDeleteDialog(null)
+          if (target) await target.onConfirm()
+        }}
+      />
+
+      <AdminLoadingOverlay
+        open={Boolean(loadingAction)}
+        title={loadingAction || 'Working…'}
+      />
 
     </div>
   )

@@ -3,6 +3,8 @@ import { Icon } from '../../../components/Icon'
 import { ImageDropzone } from '../../../components/ImageDropzone'
 import { isGoogleMapsLink } from '../../../components/GoogleVerifiedBadge'
 import { GalleryEditor } from '../components/GalleryEditor'
+import { AdminConfirmDialog } from '../components/AdminConfirmDialog'
+import { AdminLoadingOverlay } from '../components/AdminLoadingOverlay'
 import type { DestinationCustomizationStop, DestinationItem, PackageItem } from '../../../types/travel'
 
 const DURATION_OPTIONS = ['3D / 2N', '4D / 3N', '5D / 4N', '6D / 5N', '7D / 6N'] as const
@@ -42,6 +44,8 @@ export function AddonsTab({
   const [search, setSearch] = useState('')
   const [selectedDestFilter, setSelectedDestFilter] = useState('ALL')
   const [saving, setSaving] = useState(false)
+  const [loadingMessage, setLoadingMessage] = useState<string | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<DestinationCustomizationStop | null>(null)
 
   useEffect(() => {
     if (!modalOpen) return
@@ -393,11 +397,7 @@ export function AddonsTab({
                           </button>
                           <button
                             type="button"
-                            onClick={async () => {
-                              if (!window.confirm(`Delete add-on “${addon.name}” from the library?`)) return
-                              await onDeleteAddon(addon.id)
-                              onToast(`Deleted add-on “${addon.name}”.`)
-                            }}
+                            onClick={() => setPendingDelete(addon)}
                             className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
                           >
                             Delete
@@ -607,6 +607,33 @@ export function AddonsTab({
           </form>
         </div>
       )}
+
+      <AdminConfirmDialog
+        open={Boolean(pendingDelete)}
+        entityType="Add-on Location"
+        itemName={pendingDelete?.name || ''}
+        detail={pendingDelete?.subtitle}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={async () => {
+          const target = pendingDelete
+          setPendingDelete(null)
+          if (!target) return
+          setLoadingMessage(`Deleting add-on “${target.name}”…`)
+          try {
+            await onDeleteAddon(target.id)
+            onToast(`Deleted add-on “${target.name}”.`)
+          } catch (err: any) {
+            onToast(`Failed to delete add-on: ${err?.message || 'Unknown error'}`)
+          } finally {
+            setLoadingMessage(null)
+          }
+        }}
+      />
+
+      <AdminLoadingOverlay
+        open={Boolean(loadingMessage || saving)}
+        title={loadingMessage || 'Saving add-on location…'}
+      />
     </div>
   )
 }

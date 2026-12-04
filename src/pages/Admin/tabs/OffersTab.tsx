@@ -63,8 +63,19 @@ export function OffersTab({
 
             <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
               <div>
-                <div className="text-emerald-700 font-bold text-xs uppercase tracking-wide">
-                  {offer.discountText}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-emerald-700 font-bold text-xs uppercase tracking-wide">
+                    {offer.discountText}
+                  </span>
+                  {offer.discountType && (offer.discountValue ?? 0) > 0 && (
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                      {offer.discountType === 'percentage'
+                        ? `${offer.discountValue}% Checkout Off`
+                        : offer.discountType === 'free_child'
+                          ? `₹${offer.discountValue!.toLocaleString('en-IN')}/Child Off`
+                          : `Flat ₹${offer.discountValue!.toLocaleString('en-IN')} Off`}
+                    </span>
+                  )}
                 </div>
                 <h3 className="font-bold text-slate-900 text-sm mt-0.5 leading-snug font-inter-tight">
                   {offer.title}

@@ -68,6 +68,51 @@ export function OfferModal({
             </div>
           </div>
 
+          <div className="grid grid-cols-2 gap-4 rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+            <div>
+              <label className="block text-slate-700 font-semibold mb-1 font-inter-tight">
+                Checkout Discount Rule
+              </label>
+              <select
+                value={offer.discountType || 'percentage'}
+                onChange={(e) =>
+                  onChange({
+                    ...offer,
+                    discountType: e.target.value as OfferItem['discountType'],
+                  })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 font-medium outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+              >
+                <option value="percentage">Percentage Off (%)</option>
+                <option value="flat">Flat Amount Off (₹)</option>
+                <option value="free_child">Free Child Waiver (₹ per child)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-slate-700 font-semibold mb-1 font-inter-tight">
+                {offer.discountType === 'flat'
+                  ? 'Discount Amount (₹)'
+                  : offer.discountType === 'free_child'
+                    ? 'Waiver Value per Child (₹)'
+                    : 'Discount Percent (%)'}
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={offer.discountType === 'percentage' || !offer.discountType ? 90 : 250000}
+                value={offer.discountValue ?? 0}
+                onChange={(e) =>
+                  onChange({
+                    ...offer,
+                    discountValue: Math.max(0, Number.parseInt(e.target.value || '0', 10) || 0),
+                  })
+                }
+                placeholder={offer.discountType === 'percentage' ? 'e.g. 15' : 'e.g. 2500'}
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 font-mono font-bold outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-slate-700 font-semibold mb-1 font-inter-tight">
               Campaign Title

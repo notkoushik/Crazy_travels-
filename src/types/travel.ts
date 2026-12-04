@@ -241,11 +241,15 @@ export interface StoryItem {
   content: string[]
 }
 
+export type OfferDiscountType = 'percentage' | 'flat' | 'free_child'
+
 export interface OfferItem {
   id: string
   code: string
   title: string
   discountText: string
+  discountType?: OfferDiscountType
+  discountValue?: number
   tag: string
   validTill: string
   expiresOn?: string | null

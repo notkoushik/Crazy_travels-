@@ -1,10 +1,22 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { CatalogPhoto } from '../components/CatalogPhoto'
 import { Icon } from '../components/Icon'
 import { dateLabel, today } from '../components/TravelDatePicker'
-import { formatPrice } from '../data/travelData'
+import { allPackages as staticPackages, formatPrice, offers as staticOffers } from '../data/travelData'
 import { dataStore } from '../services/dataStore'
-import type { BookingSubmission, Currency, RouteName, TravelSearch } from '../types/travel'
+import type { BookingSubmission, Currency, OfferItem, PackageItem, RouteName, TravelSearch } from '../types/travel'
+import { evaluateCoupon } from '../utils/couponDiscount'
+import {
+  DEFAULT_OFF_SEASON_DATES,
+  DEFAULT_PEAK_SEASON_DATES,
+  getTierUnitPrice,
+  hotelTypeForTierName,
+  isDateInPeakSeason,
+  resolvePackageTier,
+  tierMetaSummary,
+  validateSeasonLock,
+  type TravelSeasonKey,
+} from '../utils/seasonPricing'
 
 export interface TripRequestIntent {
   entryId: string
@@ -14,6 +26,10 @@ export interface TripRequestIntent {
   returnTo: RouteName
   priceUnit?: string
   initialHotelType?: BookingSubmission['hotelType']
+  initialTierName?: string
+  initialSeason?: TravelSeasonKey
+  daysCount?: number
+  initialOfferCode?: string
   image?: string
   detail?: string
   travelSearch?: TravelSearch
@@ -88,27 +104,72 @@ function GuestCount({ label, value, minimum, onChange }: {
   )
 }
 
-export function TripRequestPage({ request, currency, navigate, onTrack }: {
+function computeSubtotal(unitPrice: number, adults: number, priceUnit?: string): number {
+  if (!unitPrice || unitPrice <= 0) return 0
+  if (priceUnit?.toLowerCase() === 'per couple') {
+    return Math.round(unitPrice * Math.max(1, Math.ceil(adults / 2)))
+  }
+  return Math.round(unitPrice * adults)
+}
+
+export function TripRequestPage({
+  request,
+  packages,
+  offers,
+  currency,
+  navigate,
+  onTrack,
+}: {
   request: TripRequestIntent | undefined
+  packages?: PackageItem[]
+  offers?: OfferItem[]
   currency: Currency
   navigate: (route: RouteName) => void
   onTrack: (reference: string) => void
 }) {
+  const catalogPackages = packages && packages.length > 0 ? packages : staticPackages
+  const catalogOffers = offers && offers.length > 0 ? offers : staticOffers
+
+  const linkedPackage = useMemo(() => {
+    if (!request?.packageId) return undefined
+    return catalogPackages.find((pkg) => pkg.id === request.packageId)
+  }, [catalogPackages, request?.packageId])
+
+  const tiers = linkedPackage?.pricingTiers?.tiers ?? []
+  const hasTieredPricing = tiers.length > 0
+  const tripDays = Math.max(1, request?.daysCount ?? linkedPackage?.daysCount ?? 1)
+
   const [step, setStep] = useState(1)
   const [travelDate, setTravelDate] = useState(request?.travelSearch?.departure ?? '')
+  const [selectedSeason, setSelectedSeason] = useState<TravelSeasonKey>(() => {
+    if (request?.initialSeason) return request.initialSeason
+    const dep = request?.travelSearch?.departure
+    if (dep && isDateInPeakSeason(dep, linkedPackage?.pricingTiers)) return 'season'
+    return 'offSeason'
+  })
+  const [selectedTierName, setSelectedTierName] = useState<string>(() => {
+    const resolved = resolvePackageTier(linkedPackage, request?.initialTierName, request?.initialHotelType)
+    return resolved?.name || request?.initialTierName || 'Standard'
+  })
   const [adults, setAdults] = useState(request?.travelSearch?.adults ?? 2)
   const [children, setChildren] = useState(request?.travelSearch?.children ?? 0)
-  const [hotelType, setHotelType] = useState<BookingSubmission['hotelType']>(
-    request?.initialHotelType ?? 'Flexible',
-  )
+  const [hotelType, setHotelType] = useState<BookingSubmission['hotelType']>(() => {
+    if (hasTieredPricing) {
+      const resolved = resolvePackageTier(linkedPackage, request?.initialTierName, request?.initialHotelType)
+      return hotelTypeForTierName(resolved?.name)
+    }
+    return request?.initialHotelType ?? 'Flexible'
+  })
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [notes, setNotes] = useState('')
-  const [offerCode, setOfferCode] = useState('')
+  const [promoDraft, setPromoDraft] = useState(request?.initialOfferCode ?? '')
+  const [appliedPromoCode, setAppliedPromoCode] = useState(request?.initialOfferCode ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reference, setReference] = useState<string | undefined>(() => window.history.state?.tripRequestReference)
+  const [submittedQuote, setSubmittedQuote] = useState<number | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const stepHeading = useRef<HTMLHeadingElement>(null)
   const pending = useRef(false)
@@ -119,14 +180,72 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
   }, [reference])
 
   const backRoute = request?.returnTo ?? 'packages'
-  const hasRate = !!request?.price && request.price > 0
-  const priceUnit = request?.priceUnit?.toLowerCase()
-  const estimate = hasRate && request
-    ? priceUnit === 'per couple'
-      ? Math.round(request.price * Math.max(1, Math.ceil(adults / 2)))
-      : Math.round(request.price * adults)
-    : 0
+  const priceUnit = linkedPackage?.pricingTiers?.perUnit ?? request?.priceUnit
+
+  const activeTier = useMemo(() => {
+    if (!hasTieredPricing) return null
+    return resolvePackageTier(linkedPackage, selectedTierName, hotelType) ?? tiers[0]
+  }, [hasTieredPricing, linkedPackage, selectedTierName, hotelType, tiers])
+
+  const activeUnitRate = hasTieredPricing
+    ? getTierUnitPrice(activeTier, selectedSeason, request?.price ?? 0)
+    : (request?.price ?? 0)
+
+  const offSeasonUnitRate = hasTieredPricing
+    ? getTierUnitPrice(activeTier, 'offSeason', activeUnitRate)
+    : activeUnitRate
+
+  const peakSeasonUnitRate = hasTieredPricing
+    ? getTierUnitPrice(activeTier, 'season', activeUnitRate)
+    : activeUnitRate
+
+  const subtotalEstimate = computeSubtotal(activeUnitRate, adults, priceUnit)
+  const offSeasonSubtotal = computeSubtotal(offSeasonUnitRate, adults, priceUnit)
+  const peakSeasonSubtotal = computeSubtotal(peakSeasonUnitRate, adults, priceUnit)
+  const hasRate = activeUnitRate > 0
+
+  const couponResult = useMemo(
+    () =>
+      evaluateCoupon(appliedPromoCode, catalogOffers, {
+        subtotal: subtotalEstimate,
+        adults,
+        children,
+        perUnitRate: activeUnitRate,
+      }),
+    [appliedPromoCode, catalogOffers, subtotalEstimate, adults, children, activeUnitRate],
+  )
+
+  const finalEstimate = hasRate ? couponResult.finalPrice : 0
+
+  const seasonValidation = useMemo(() => {
+    if (!travelDate || (!hasTieredPricing && !linkedPackage?.pricingTiers)) {
+      return { blocked: false, kind: 'valid' as const, message: null, analysis: null }
+    }
+    return validateSeasonLock(selectedSeason, travelDate, tripDays, linkedPackage?.pricingTiers, today())
+  }, [travelDate, hasTieredPricing, linkedPackage?.pricingTiers, selectedSeason, tripDays])
+
   const guests = `${adults} ${adults === 1 ? 'adult' : 'adults'}${children ? ` · ${children} ${children === 1 ? 'child' : 'children'}` : ''}`
+  const activeSeasonLabel = selectedSeason === 'season' ? 'Peak Season' : 'Off-Season'
+  const activeTierSummary = hasTieredPricing
+    ? `${activeTier?.name || selectedTierName} (${activeSeasonLabel})`
+    : request?.detail
+
+  const handleSelectTier = (tierName: string) => {
+    setSelectedTierName(tierName)
+    setHotelType(hotelTypeForTierName(tierName))
+    setError('')
+  }
+
+  const handleApplyPromo = () => {
+    const cleaned = promoDraft.trim().toUpperCase()
+    setPromoDraft(cleaned)
+    setAppliedPromoCode(cleaned)
+  }
+
+  const handleClearPromo = () => {
+    setPromoDraft('')
+    setAppliedPromoCode('')
+  }
 
   const goToStep = (next: number) => {
     setError('')
@@ -147,6 +266,11 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
       setError('Choose today or a future departure date.')
       return
     }
+    if (seasonValidation.blocked) {
+      setStep(1)
+      setError(seasonValidation.message || 'Resolve the Peak / Off-Season date conflict before continuing.')
+      return
+    }
     if (step === 1) {
       goToStep(2)
       return
@@ -156,9 +280,23 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
       setError('Enter your name and a phone number where we can reach you.')
       return
     }
-    const fullTitle = request.title.trim()
+
+    const baseTitle = request.title.trim()
+    const seasonSuffix = hasTieredPricing ? ` · ${activeTier?.name || selectedTierName} (${activeSeasonLabel})` : ''
+    const displayPackageTitle =
+      seasonSuffix && !baseTitle.includes(activeSeasonLabel) ? `${baseTitle}${seasonSuffix}` : baseTitle
     const safePackageName =
-      fullTitle.length > 255 ? `${fullTitle.slice(0, 252).trimEnd()}...` : fullTitle
+      displayPackageTitle.length > 255
+        ? `${displayPackageTitle.slice(0, 252).trimEnd()}...`
+        : displayPackageTitle
+
+    const couponLine =
+      couponResult.status === 'applied'
+        ? `Promo ${couponResult.code} applied (-₹${couponResult.discountAmount.toLocaleString('en-IN')} off ₹${subtotalEstimate.toLocaleString('en-IN')})`
+        : appliedPromoCode.trim()
+          ? `Offer code noted (${couponResult.status}): ${appliedPromoCode.trim().toUpperCase()}`
+          : ''
+
     const details = {
       packageId: request.packageId,
       packageName: safePackageName,
@@ -170,17 +308,19 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
       customerPhone: phone.trim(),
       customerEmail: email.trim(),
       specialRequests: [
-        fullTitle.length > 255 ? `Selected Customized Package: ${fullTitle}` : '',
-        request.detail && request.detail !== fullTitle ? `Route / Tier: ${request.detail}` : '',
-        children > 0 ? `Children included: ${children} (child pricing to be added on final quotation)` : '',
+        displayPackageTitle.length > 255 ? `Selected Package: ${displayPackageTitle}` : '',
+        request.detail && request.detail !== baseTitle ? `Route / Duration: ${request.detail}` : '',
+        hasTieredPricing ? `Season Lock: ${activeSeasonLabel} · Tier: ${activeTier?.name || selectedTierName}` : '',
+        children > 0 ? `Children included: ${children} (Ages 2–11)` : '',
+        couponLine,
         notes.trim(),
-        offerCode.trim() && `Offer code for review: ${offerCode.trim()}`,
       ]
         .filter(Boolean)
         .join('\n')
         .slice(0, 1500),
-      totalPrice: Math.round(estimate),
+      totalPrice: Math.round(finalEstimate),
     }
+
     const fingerprint = JSON.stringify(details)
     if (attempt.current?.fingerprint !== fingerprint) {
       attempt.current = { fingerprint, reference: `CT-${crypto.randomUUID().slice(0, 13).replace('-', '').toUpperCase()}` }
@@ -201,6 +341,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
         window.history.replaceState({ ...window.history.state, tripRequestReference: savedReference }, '')
         window.scrollTo({ top: 0, behavior: 'instant' })
       }
+      setSubmittedQuote(Math.round(finalEstimate))
       setReference(savedReference)
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'We could not send your request. Please try again.')
@@ -211,6 +352,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
   }
 
   if (reference) {
+    const confirmedAmount = submittedQuote ?? finalEstimate
     return (
       <main className="min-h-[75vh] bg-white py-12 sm:py-16">
         <div className="shell max-w-2xl">
@@ -229,7 +371,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 Our travel specialist will review availability and contact you with a personalised quote.
               </p>
             </div>
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#e6ece7] bg-white p-4 text-left">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#e6ece7] bg-white p-4 text-left">
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Request reference</dt>
                 <dd className="quote-reference mt-0.5 font-mono text-base font-bold text-[#072f2b]">{reference}</dd>
@@ -237,13 +379,16 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
               {request && (
                 <div>
                   <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Journey</dt>
-                  <dd className="mt-0.5 text-sm font-semibold text-[#173631]">{request.title}</dd>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#173631]">
+                    {request.title}
+                    {hasTieredPricing ? ` · ${activeTier?.name || selectedTierName} (${activeSeasonLabel})` : ''}
+                  </dd>
                 </div>
               )}
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Quotation estimate</dt>
                 <dd className="mt-0.5 text-sm font-bold text-[#072f2b]">
-                  {estimate > 0 ? formatPrice(estimate, currency) : 'Custom quote requested'}
+                  {confirmedAmount > 0 ? formatPrice(confirmedAmount, currency) : 'Custom quote requested'}
                 </dd>
               </div>
               <div>
@@ -252,7 +397,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
               </div>
             </dl>
             <p className="text-xs text-[#52635d]">
-              Keep your reference. You can check the status using this reference and the phone number you submitted.
+              Keep your reference. You can check live specialist updates using this reference and the phone number you submitted.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
@@ -325,11 +470,11 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
             Request a private quote
           </h1>
           <p className="text-sm sm:text-base text-[#52635d] leading-relaxed">
-            Tell us how you’d like to travel. A dedicated specialist will review availability and send a tailored quote for your group.
+            Confirm your season, stay tier, and travel dates below. Your quote updates automatically with zero online payment required.
           </p>
         </header>
 
-        <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.9fr)]">
+        <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(340px,0.95fr)]">
           <form className="rounded-[26px] border border-[#dce5de] bg-white p-5 sm:p-8 shadow-xs space-y-6" onSubmit={submit}>
             {/* Step progress bar */}
             <div className="space-y-3 border-b border-[#edf1ed] pb-5">
@@ -373,6 +518,69 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                   Plan your departure
                 </h2>
 
+                {/* Season Lock Separation */}
+                {hasTieredPricing && (
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="block text-sm font-semibold text-[#173631]">
+                        Travel Season Lock
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#5c706a]">
+                        Opposite-season dates are separated to guarantee accurate rates
+                      </span>
+                    </div>
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSeason('offSeason')
+                          setError('')
+                        }}
+                        aria-pressed={selectedSeason === 'offSeason'}
+                        className={`rounded-2xl border p-3.5 text-left transition-all ${
+                          selectedSeason === 'offSeason'
+                            ? 'border-[#072f2b] bg-[#eef6f3] ring-2 ring-[#072f2b]/15'
+                            : 'border-[#dfe5df] bg-white hover:border-[#b9c8c0]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-[#072f2b]">Off-Season</span>
+                          <span className="text-sm font-bold text-[#0b4941]">
+                            {formatPrice(offSeasonSubtotal, currency)}
+                          </span>
+                        </div>
+                        <span className="mt-1 block text-[11px] text-[#52635d]">
+                          {linkedPackage?.pricingTiers?.offSeasonDates || DEFAULT_OFF_SEASON_DATES}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSeason('season')
+                          setError('')
+                        }}
+                        aria-pressed={selectedSeason === 'season'}
+                        className={`rounded-2xl border p-3.5 text-left transition-all ${
+                          selectedSeason === 'season'
+                            ? 'border-[#ef4934] bg-[#fff5f3] ring-2 ring-[#ef4934]/15'
+                            : 'border-[#dfe5df] bg-white hover:border-[#b9c8c0]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-[#072f2b]">Peak Season</span>
+                          <span className="text-sm font-bold text-[#ef4934]">
+                            {formatPrice(peakSeasonSubtotal, currency)}
+                          </span>
+                        </div>
+                        <span className="mt-1 block text-[11px] text-[#52635d]">
+                          {linkedPackage?.pricingTiers?.seasonDates || DEFAULT_PEAK_SEASON_DATES}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="grid gap-1.5 text-sm">
                     <span className="font-semibold text-[#173631]">
@@ -382,17 +590,119 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                       type="date"
                       min={today()}
                       value={travelDate}
-                      onChange={(event) => setTravelDate(event.target.value)}
-                      className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
+                      onChange={(event) => {
+                        setTravelDate(event.target.value)
+                        setError('')
+                      }}
+                      className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:ring-2 ${
+                        seasonValidation.blocked
+                          ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
+                          : 'border-[#cfd8d2] focus:border-[#0b4941] focus:ring-[#0b4941]/15'
+                      }`}
                     />
                   </label>
                   <div className="rounded-xl border border-blue-100 bg-blue-50/55 px-4 py-3 flex items-center gap-3">
                     <Icon name="compass" size={18} className="shrink-0 text-blue-600" />
                     <p className="text-xs leading-relaxed text-[#354c46]">
-                      Not sure about exact dates? Leave departure blank and we’ll suggest the best weather window.
+                      {hasTieredPricing
+                        ? `Trip span: ${tripDays} days (${activeSeasonLabel} selected). Dates crossing into the opposite season are blocked automatically.`
+                        : 'Not sure about exact dates? Leave departure blank and we’ll suggest the best weather window.'}
                     </p>
                   </div>
                 </div>
+
+                {/* Season Conflict Blocking Banner */}
+                {seasonValidation.blocked && seasonValidation.message && (
+                  <div
+                    role="alert"
+                    className="rounded-2xl border border-red-200 bg-red-50/90 p-4 space-y-3 text-xs text-red-900"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Icon name="shield" size={16} className="shrink-0 text-red-600 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="font-bold text-red-900">
+                          {seasonValidation.kind === 'split-season'
+                            ? 'Mixed Peak + Off-Season Dates Blocked'
+                            : 'Opposite-Season Date Blocked'}
+                        </p>
+                        <p className="leading-relaxed text-red-800">{seasonValidation.message}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {seasonValidation.kind === 'opposite-season' && seasonValidation.analysis && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedSeason(
+                              seasonValidation.analysis!.classification === 'pure-peak' ? 'season' : 'offSeason',
+                            )
+                            setError('')
+                          }}
+                          className="rounded-full bg-[#0b4941] px-4 py-2 text-xs font-bold text-white hover:bg-[#072f2b]"
+                        >
+                          Switch to{' '}
+                          {seasonValidation.analysis.classification === 'pure-peak'
+                            ? `Peak Season (${formatPrice(peakSeasonSubtotal, currency)})`
+                            : `Off-Season (${formatPrice(offSeasonSubtotal, currency)})`}
+                        </button>
+                      )}
+
+                      {seasonValidation.kind === 'split-season' && seasonValidation.analysis && (
+                        <>
+                          {seasonValidation.analysis.suggestedPureOffStart && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedSeason('offSeason')
+                                setTravelDate(seasonValidation.analysis!.suggestedPureOffStart!)
+                                setError('')
+                              }}
+                              className="rounded-full bg-[#0b4941] px-4 py-2 text-xs font-bold text-white hover:bg-[#072f2b]"
+                            >
+                              Use Pure Off-Season (Starts {dateLabel(seasonValidation.analysis.suggestedPureOffStart)})
+                            </button>
+                          )}
+                          {seasonValidation.analysis.suggestedPurePeakStart && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedSeason('season')
+                                setTravelDate(seasonValidation.analysis!.suggestedPurePeakStart!)
+                                setError('')
+                              }}
+                              className="rounded-full bg-[#ef4934] px-4 py-2 text-xs font-bold text-white hover:bg-[#d83e2a]"
+                            >
+                              Use Pure Peak Season (Starts {dateLabel(seasonValidation.analysis.suggestedPurePeakStart)})
+                            </button>
+                          )}
+                        </>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTravelDate('')
+                          setError('')
+                        }}
+                        className="rounded-full border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                      >
+                        Clear date
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {travelDate && !seasonValidation.blocked && seasonValidation.analysis && hasTieredPricing && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs font-medium text-emerald-900 flex items-center gap-2">
+                    <Icon name="check" size={14} className="text-emerald-700 shrink-0" />
+                    <span>
+                      Confirmed <strong>{activeSeasonLabel}</strong> window (
+                      {dateLabel(seasonValidation.analysis.startIso)} – {dateLabel(seasonValidation.analysis.endIso)}
+                      ) · Opposite-season dates separated cleanly.
+                    </span>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <span className="block text-sm font-semibold text-[#173631]">Travellers</span>
@@ -402,33 +712,82 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                   </div>
                 </div>
 
-                <div className="space-y-2.5">
-                  <span className="block text-sm font-semibold text-[#173631]">Accommodation preference</span>
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    {accommodationOptions.map((option) => {
-                      const active = hotelType === option.value
-                      return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          onClick={() => setHotelType(option.value)}
-                          aria-pressed={active}
-                          className={`rounded-2xl border p-3.5 text-left transition-all ${
-                            active
-                              ? 'border-[#0b4941] bg-[#eef6f3] ring-2 ring-[#0b4941]/15'
-                              : 'border-[#dfe5df] bg-white hover:border-[#b9c8c0]'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold text-[#072f2b]">{option.label}</span>
-                            {active && <Icon name="check" size={15} className="text-[#0b4941]" />}
-                          </div>
-                          <span className="mt-1 block text-xs text-[#52635d]">{option.hint}</span>
-                        </button>
-                      )
-                    })}
+                {/* Tier Selection: Actual Package Pricing Tiers if present, else generic accommodation */}
+                {hasTieredPricing ? (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="block text-sm font-semibold text-[#173631]">
+                        Stay &amp; Comfort Tier ({activeSeasonLabel})
+                      </span>
+                      <span className="text-[11px] font-semibold text-[#5c706a]">
+                        Updates quote live
+                      </span>
+                    </div>
+                    <div className="grid gap-2.5 sm:grid-cols-3">
+                      {tiers.map((tier) => {
+                        const unitPrice = getTierUnitPrice(tier, selectedSeason, activeUnitRate)
+                        const active = activeTier?.name === tier.name
+                        const meta = tierMetaSummary(tier.name)
+                        return (
+                          <button
+                            key={tier.name}
+                            type="button"
+                            onClick={() => handleSelectTier(tier.name)}
+                            aria-pressed={active}
+                            className={`rounded-2xl border p-3.5 text-left transition-all ${
+                              active
+                                ? 'border-[#0b4941] bg-[#eef6f3] ring-2 ring-[#0b4941]/15'
+                                : 'border-[#dfe5df] bg-white hover:border-[#b9c8c0]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="text-sm font-bold text-[#072f2b]">{tier.name}</span>
+                              {active && <Icon name="check" size={15} className="text-[#0b4941] shrink-0" />}
+                            </div>
+                            {meta.badge && (
+                              <span className="mt-1 inline-block rounded-full bg-[#ef4934] px-2 py-0.5 text-[10px] font-bold text-white">
+                                {meta.badge}
+                              </span>
+                            )}
+                            <span className="mt-1.5 block text-base font-extrabold text-[#0b4941]">
+                              {formatPrice(unitPrice, currency)}
+                            </span>
+                            <span className="block text-[10px] text-[#52635d]">{priceUnit || 'Per Couple'}</span>
+                            <span className="mt-1 block text-[11px] text-[#52635d]">{meta.shortLabel}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <span className="block text-sm font-semibold text-[#173631]">Accommodation preference</span>
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      {accommodationOptions.map((option) => {
+                        const active = hotelType === option.value
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => setHotelType(option.value)}
+                            aria-pressed={active}
+                            className={`rounded-2xl border p-3.5 text-left transition-all ${
+                              active
+                                ? 'border-[#0b4941] bg-[#eef6f3] ring-2 ring-[#0b4941]/15'
+                                : 'border-[#dfe5df] bg-white hover:border-[#b9c8c0]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-semibold text-[#072f2b]">{option.label}</span>
+                              {active && <Icon name="check" size={15} className="text-[#0b4941]" />}
+                            </div>
+                            <span className="mt-1 block text-xs text-[#52635d]">{option.hint}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="space-y-5">
@@ -475,19 +834,46 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                       className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
                     />
                   </label>
-                  <label className="grid gap-1.5 text-sm">
+                  <div className="grid gap-1.5 text-sm">
                     <span className="font-semibold text-[#173631]">
-                      Offer code <small className="font-normal text-[#5c706a]">Optional</small>
+                      Offer / Promo code <small className="font-normal text-[#5c706a]">Optional</small>
                     </span>
-                    <input
-                      maxLength={40}
-                      placeholder="e.g. WINTER10"
-                      value={offerCode}
-                      onChange={(event) => setOfferCode(event.target.value)}
-                      className="w-full rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:border-[#0b4941] focus:bg-white focus:ring-2 focus:ring-[#0b4941]/15"
-                    />
-                  </label>
+                    <div className="flex gap-2">
+                      <input
+                        maxLength={40}
+                        placeholder="e.g. FAMILYFUN"
+                        value={promoDraft}
+                        onChange={(event) => {
+                          const val = event.target.value.toUpperCase()
+                          setPromoDraft(val)
+                          setAppliedPromoCode(val)
+                        }}
+                        className="min-w-0 flex-1 rounded-xl border border-[#cfd8d2] bg-white px-3.5 py-2.5 text-sm font-mono font-semibold text-[#173631] outline-none focus:border-[#0b4941] focus:ring-2 focus:ring-[#0b4941]/15"
+                      />
+                      {appliedPromoCode && (
+                        <button
+                          type="button"
+                          onClick={handleClearPromo}
+                          className="rounded-xl border border-[#cfd8d2] px-3 text-xs font-semibold text-[#52635d] hover:bg-[#f4f7f5]"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
+
+                {couponResult.status !== 'none' && couponResult.message && (
+                  <p
+                    className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                      couponResult.status === 'applied'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                        : 'border-amber-200 bg-amber-50 text-amber-900'
+                    }`}
+                  >
+                    {couponResult.message}
+                  </p>
+                )}
 
                 <div className="space-y-2">
                   <label className="grid gap-1.5 text-sm">
@@ -540,11 +926,17 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 <span className="text-xs text-[#5c706a]">Step 1 of 2 · Takes under 30 seconds</span>
               )}
               <button
-                className="inline-flex items-center gap-2 rounded-full bg-[#bd3b2b] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#a33123] transition-colors disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-full bg-[#bd3b2b] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#a33123] transition-colors disabled:opacity-50"
                 type="submit"
-                disabled={busy}
+                disabled={busy || seasonValidation.blocked}
               >
-                {busy ? 'Sending request…' : step === 1 ? 'Continue to contact details' : 'Send quote request'}
+                {busy
+                  ? 'Sending request…'
+                  : seasonValidation.blocked
+                    ? 'Resolve date season conflict'
+                    : step === 1
+                      ? 'Continue to contact details'
+                      : 'Send quote request'}
                 <Icon name="arrow" size={16} />
               </button>
             </div>
@@ -556,9 +948,9 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 <CatalogPhoto src={request.image} alt="" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                  {request.detail && (
+                  {activeTierSummary && (
                     <span className="inline-block rounded-full bg-white/20 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-semibold">
-                      {request.detail}
+                      {activeTierSummary}
                     </span>
                   )}
                   <h2 className="mt-1.5 font-serif text-2xl font-normal leading-tight">{request.title}</h2>
@@ -569,7 +961,9 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
             <div className="p-5 sm:p-6 space-y-5">
               {!request.image && (
                 <div>
-                  {request.detail && <p className="text-xs font-semibold uppercase tracking-wider text-[#5c706a]">{request.detail}</p>}
+                  {activeTierSummary && (
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#5c706a]">{activeTierSummary}</p>
+                  )}
                   <h2 className="mt-1 font-serif text-2xl text-[#072f2b]">{request.title}</h2>
                 </div>
               )}
@@ -579,41 +973,103 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                   <dt className="text-[#52635d]">Departure</dt>
                   <dd className="font-semibold text-[#173631]">{travelDate ? dateLabel(travelDate) : 'Flexible'}</dd>
                 </div>
+                {hasTieredPricing && (
+                  <div className="flex items-center justify-between gap-4 py-2.5">
+                    <dt className="text-[#52635d]">Season Rate</dt>
+                    <dd className={`font-semibold ${selectedSeason === 'season' ? 'text-[#ef4934]' : 'text-[#0b4941]'}`}>
+                      {activeSeasonLabel}
+                    </dd>
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-4 py-2.5">
                   <dt className="text-[#52635d]">Travellers</dt>
                   <dd className="font-semibold text-[#173631]">{guests}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="text-[#52635d]">Stay preference</dt>
-                  <dd className="font-semibold text-[#173631]">{selectedAccommodation?.label}</dd>
+                  <dt className="text-[#52635d]">Stay tier</dt>
+                  <dd className="font-semibold text-[#173631]">
+                    {hasTieredPricing ? (activeTier?.name || selectedTierName) : selectedAccommodation?.label}
+                  </dd>
                 </div>
-                {offerCode.trim() && (
-                  <div className="flex items-center justify-between gap-4 py-2.5">
-                    <dt className="text-[#52635d]">Offer code</dt>
-                    <dd className="font-mono font-bold text-blue-700">{offerCode.trim().toUpperCase()}</dd>
-                  </div>
-                )}
               </dl>
 
+              {/* Interactive Coupon Apply Box in Summary */}
               {hasRate && (
-                <div className="quote-pricing rounded-2xl border border-blue-200/80 bg-blue-50/70 p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-blue-900">
-                      {estimate
-                        ? `Estimated quotation (${adults} ${adults === 1 ? 'adult' : 'adults'})`
-                        : request.priceUnit
-                          ? `Listed rate · ${request.priceUnit}`
-                          : 'Listed starting rate'}
-                    </p>
-                    <p className="text-[11px] text-blue-700/90 mt-0.5">
-                      {children > 0
-                        ? `Includes ${children} child/kids to be finalized on call · No online payment`
-                        : 'No online payment · Final quote sent directly to you'}
-                    </p>
+                <div className="rounded-2xl border border-[#e3eae4] bg-[#f8fbf9] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#173631]">Have a promo code?</span>
+                    {appliedPromoCode && (
+                      <button
+                        type="button"
+                        onClick={handleClearPromo}
+                        className="text-[11px] font-semibold text-[#ef4934] hover:underline"
+                      >
+                        Remove
+                      </button>
+                    )}
                   </div>
-                  <strong className="text-xl font-bold text-[#072f2b] shrink-0">
-                    {formatPrice(estimate || request.price, currency)}
-                  </strong>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      maxLength={40}
+                      placeholder="Enter promo code (e.g. FAMILYFUN)"
+                      value={promoDraft}
+                      onChange={(e) => setPromoDraft(e.target.value.toUpperCase())}
+                      className="min-w-0 flex-1 rounded-xl border border-[#cfd8d2] bg-white px-3 py-2 text-xs font-mono font-bold text-[#072f2b] outline-none focus:border-[#0b4941]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyPromo}
+                      className="shrink-0 rounded-xl bg-[#072f2b] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0b4941]"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                  {couponResult.status !== 'none' && couponResult.message && (
+                    <p
+                      className={`text-[11px] leading-snug font-medium ${
+                        couponResult.status === 'applied' ? 'text-emerald-700' : 'text-amber-700'
+                      }`}
+                    >
+                      {couponResult.message}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {hasRate && (
+                <div className="quote-pricing rounded-2xl border border-blue-200/80 bg-blue-50/70 p-4 space-y-2">
+                  {couponResult.status === 'applied' && couponResult.discountAmount > 0 && (
+                    <>
+                      <div className="flex items-center justify-between text-xs text-blue-900">
+                        <span>Base {activeSeasonLabel.toLowerCase()} estimate</span>
+                        <span className="font-semibold">{formatPrice(subtotalEstimate, currency)}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold">
+                        <span>Promo ({couponResult.code})</span>
+                        <span>-{formatPrice(couponResult.discountAmount, currency)}</span>
+                      </div>
+                    </>
+                  )}
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <div>
+                      <p className="text-xs font-semibold text-blue-900">
+                        {finalEstimate
+                          ? `Estimated quotation (${adults} ${adults === 1 ? 'adult' : 'adults'})`
+                          : priceUnit
+                            ? `Listed rate · ${priceUnit}`
+                            : 'Listed starting rate'}
+                      </p>
+                      <p className="text-[11px] text-blue-700/90 mt-0.5">
+                        {children > 0
+                          ? `Includes ${children} child/kids · No online payment`
+                          : 'No online payment · Final quote sent directly to you'}
+                      </p>
+                    </div>
+                    <strong className="text-xl font-bold text-[#072f2b] shrink-0">
+                      {formatPrice(finalEstimate || activeUnitRate, currency)}
+                    </strong>
+                  </div>
                 </div>
               )}
 

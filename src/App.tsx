@@ -248,7 +248,7 @@ export default function App() {
     price: number,
     selectedPackageId?: string,
     customAdults?: number,
-    meta?: { tierName?: string; seasonLabel?: string },
+    meta?: { tierName?: string; seasonLabel?: string; daysCount?: number },
   ) => {
     const pkg = selectedPackageId
       ? catalogPackages.find((item) => item.id === selectedPackageId)
@@ -267,11 +267,14 @@ export default function App() {
       ? ` · ${meta.tierName}${meta.seasonLabel ? ` (${meta.seasonLabel})` : ''}`
       : ''
     const initialHotelType =
-      meta?.tierName && /premium/i.test(meta.tierName)
-        ? 'Deluxe'
-        : meta?.tierName && /standard/i.test(meta.tierName)
-          ? 'Standard'
-          : undefined
+      meta?.tierName && /premium|luxury/i.test(meta.tierName)
+        ? 'Luxury 5-Star'
+        : meta?.tierName && /plus|deluxe/i.test(meta.tierName)
+          ? 'Deluxe'
+          : meta?.tierName && /standard/i.test(meta.tierName)
+            ? 'Standard'
+            : undefined
+    const offerCodeMatch = /^Offer:.*\(([A-Z0-9_-]{3,24})\)$/i.exec(title.trim())
     const request: TripRequestIntent = {
       entryId: crypto.randomUUID(),
       packageId: pkg?.id ?? selectedPackageId,
@@ -280,6 +283,10 @@ export default function App() {
       returnTo: route,
       priceUnit: pkg ? getPackageLowestPrice(pkg).perUnit : undefined,
       initialHotelType,
+      initialTierName: meta?.tierName,
+      initialSeason: meta?.seasonLabel === 'Peak Season' ? 'season' : 'offSeason',
+      daysCount: meta?.daysCount ?? pkg?.daysCount,
+      initialOfferCode: offerCodeMatch?.[1]?.toUpperCase(),
       image: pkg?.image ?? routeDestination?.image,
       detail: `${pkg?.duration ?? routeDestination?.city ?? ''}${tierSuffix}`.trim(),
       travelSearch: effectiveSearch,
@@ -306,8 +313,17 @@ export default function App() {
   // Render current page based on route
   const renderCurrentPage = () => {
     if (route === 'trip-request') {
-      return <TripRequestPage key={tripRequest?.entryId} request={tripRequest} currency={currency} navigate={navigate}
-        onTrack={(reference) => openRequestRoute('manage-booking', { bookingLookupReference: reference })} />
+      return (
+        <TripRequestPage
+          key={tripRequest?.entryId}
+          request={tripRequest}
+          packages={catalogPackages}
+          offers={store.offers}
+          currency={currency}
+          navigate={navigate}
+          onTrack={(reference) => openRequestRoute('manage-booking', { bookingLookupReference: reference })}
+        />
+      )
     }
 
     if ((packageId !== undefined && !routePackage) || (destinationId !== undefined && !routeDestination)) {

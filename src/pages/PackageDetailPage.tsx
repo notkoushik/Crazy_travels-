@@ -17,6 +17,7 @@ import {
 } from '../data/travelData'
 import { dataStore, useDynamicStore } from '../services/dataStore'
 import { buildMailtoUrl, buildTelUrl, buildWhatsAppUrl, formatDisplayPhone, parseContactPhones, PRIMARY_CONTACT_EMAIL } from '../utils/contactPhone'
+import { isDateInPeakSeason } from '../utils/seasonPricing'
 import type {
   Currency,
   DestinationCustomizationStop,
@@ -43,7 +44,7 @@ interface PackageDetailPageProps {
   onBook: (
     title: string,
     price: number,
-    meta?: { tierName?: string; seasonLabel?: string },
+    meta?: { tierName?: string; seasonLabel?: string; daysCount?: number },
   ) => void
   onOpenStory?: (
     story: InstagramReelItem,
@@ -142,7 +143,10 @@ export function PackageDetailPage({
   const [selectedCustomIds, setSelectedCustomIds] = useState<string[]>([])
   const [activeCustomStopId, setActiveCustomStopId] = useState<string | null>(null)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const [selectedSeason, setSelectedSeason] = useState<'offSeason' | 'season'>('offSeason')
+  const [selectedSeason, setSelectedSeason] = useState<'offSeason' | 'season'>(() => {
+    const dep = window.history.state?.travelSearch?.departure as string | undefined
+    return dep && isDateInPeakSeason(dep, packageItem.pricingTiers) ? 'season' : 'offSeason'
+  })
   const [selectedTierName, setSelectedTierName] = useState<string>(
     packageItem.pricingTiers?.tiers?.[0]?.name || 'Standard',
   )
@@ -157,9 +161,11 @@ export function PackageDetailPage({
 
   // Sync state when switching package duration variants
   useEffect(() => {
+    const dep = window.history.state?.travelSearch?.departure as string | undefined
     setActiveDay(packageItem.itinerary[0]?.day ?? 1)
     setSelectedCustomIds([])
     setActiveCustomStopId(null)
+    setSelectedSeason(dep && isDateInPeakSeason(dep, packageItem.pricingTiers) ? 'season' : 'offSeason')
     setSelectedTierName(packageItem.pricingTiers?.tiers?.[0]?.name || 'Standard')
     setLightboxIndex(null)
     setCallbackSent(false)
@@ -828,7 +834,13 @@ export function PackageDetailPage({
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => onBook(customizedBookingTitle, finalPrice)}
+                        onClick={() =>
+                          onBook(customizedBookingTitle, finalPrice, {
+                            tierName: activeTier?.name,
+                            seasonLabel: selectedSeason === 'season' ? 'Peak Season' : 'Off-Season',
+                            daysCount: totalDays,
+                          })
+                        }
                         className="inline-flex items-center gap-1.5 rounded-full bg-[#ef4934] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#d83e2a] shadow-xs"
                       >
                         <span>Book {totalDurationLabel}</span>
@@ -1628,7 +1640,13 @@ export function PackageDetailPage({
                 </div>
                 <button
                   type="button"
-                  onClick={() => onBook(customizedBookingTitle, finalPrice)}
+                  onClick={() =>
+                    onBook(customizedBookingTitle, finalPrice, {
+                      tierName: activeTier?.name,
+                      seasonLabel: selectedSeason === 'season' ? 'Peak Season' : 'Off-Season',
+                      daysCount: totalDays,
+                    })
+                  }
                   className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-[#ef4934] px-6 py-3 text-sm font-bold text-white hover:bg-[#d83e2a] shadow-lg"
                 >
                   <span>Book for {formatPrice(finalPrice, currency)}</span>
@@ -1683,6 +1701,9 @@ export function PackageDetailPage({
                         ? packageItem.pricingTiers?.offSeasonDates
                         : packageItem.pricingTiers?.seasonDates}
                     </strong>
+                    <span className="block text-[10px] text-[#73827e] mt-0.5">
+                      Peak &amp; Off-Season dates cannot be mixed in one booking.
+                    </span>
                   </p>
                 )}
               </div>
@@ -1837,6 +1858,7 @@ export function PackageDetailPage({
                   onBook(customizedBookingTitle, finalPrice, {
                     tierName: activeTier?.name,
                     seasonLabel: selectedSeason === 'season' ? 'Peak Season' : 'Off-Season',
+                    daysCount: totalDays,
                   })
                 }
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ef4934] px-4 text-sm font-bold text-white shadow-md shadow-[#ef4934]/25 hover:bg-[#d83e2a]"
