@@ -68,7 +68,7 @@ export const heroSlides = [
   },
 ]
 
-export const popularDestinations: string[] = ['Manali', 'Kasol', 'Shimla', 'Kashmir', 'Kerala']
+export const popularDestinations: string[] = ['Manali', 'Kashmir', 'Kerala', 'Shimla', 'Kasol']
 
 export const DEFAULT_MANALI_CUSTOMIZATION_STOPS: DestinationCustomizationStop[] = [
   {
@@ -261,7 +261,7 @@ export const nationalDestinations: DestinationItem[] = [
     idealFor: 'Bachelors, Couples & Relaxed Family Getaways',
     isTrending: true,
     adventureEnabled: false,
-    displayOrder: 2,
+    displayOrder: 5,
     customizationOptions: DEFAULT_MANALI_CUSTOMIZATION_STOPS,
     nearestAirport: 'Bhuntar Airport (Kullu–Manali, approx. 31 km)',
     nearestRailway: 'Chandigarh Junction / Pathankot',
@@ -311,7 +311,7 @@ export const nationalDestinations: DestinationItem[] = [
     idealFor: 'Families, Honeymoon Couples & Road Trip Squads',
     isTrending: true,
     adventureEnabled: false,
-    displayOrder: 3,
+    displayOrder: 4,
     customizationOptions: DEFAULT_MANALI_CUSTOMIZATION_STOPS,
     nearestAirport: 'Shimla Airport (Jubbarhatti) / Chandigarh (IXC)',
     nearestRailway: 'Kalka Railway Station / Chandigarh Junction',
@@ -360,7 +360,7 @@ export const nationalDestinations: DestinationItem[] = [
     "idealFor": "Couples, Families & Group Getaways",
     "isTrending": true,
     "adventureEnabled": false,
-    "displayOrder": 4,
+    "displayOrder": 2,
     "customizationOptions": [],
     "nearestAirport": "Sheikh ul-Alam International Airport, Srinagar (SXR)",
     "nearestRailway": "Jammu Tawi / Udhampur / Banihal Railway Station",
@@ -426,7 +426,7 @@ export const nationalDestinations: DestinationItem[] = [
     "idealFor": "Couples, Families & Bachelors Squads",
     "isTrending": true,
     "adventureEnabled": false,
-    "displayOrder": 5,
+    "displayOrder": 3,
     "customizationOptions": [],
     "nearestAirport": "Cochin International Airport (COK) / Trivandrum (TRV)",
     "nearestRailway": "Ernakulam Junction (ERS) / Thiruvananthapuram Central (TVC)",

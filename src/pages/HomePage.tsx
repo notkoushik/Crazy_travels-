@@ -13,7 +13,7 @@ import { useAutoHorizontalScroll } from '../hooks/useAutoHorizontalScroll'
 import { CrazyToursLogo } from '../components/CrazyToursLogo'
 import { HotelComingSoonShowcase } from '../components/HotelComingSoonShowcase'
 import { resolveDestinationCardImage } from '../data/destinationMedia'
-import { getPackageLowestPrice } from '../components/PackageCategoryCards'
+import { comparePackagesByDuration, getPackageLowestPrice } from '../components/PackageCategoryCards'
 import { today } from '../components/TravelDatePicker'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
 import { defaultStorefrontConfig, useDynamicStore } from '../services/dataStore'
@@ -440,11 +440,22 @@ export function HomePage({
   const displayStays = store.stays
   const displayReviews = store.reviews
 
+  const destinationPriorityRank = (slug: string): number => {
+    const order = ['manali', 'kashmir', 'kerala', 'shimla', 'kasol', 'agra', 'delhi']
+    const idx = order.indexOf(slug.toLowerCase().trim())
+    return idx === -1 ? 99 : idx + 1
+  }
+
   const trendingDestinations = Array.from(
     new Map(
       store.destinations
         .filter((destination) => destination.isTrending !== false)
-        .sort((a, b) => ((a as any).displayOrder ?? 0) - ((b as any).displayOrder ?? 0))
+        .sort((a, b) => {
+          const orderDiff =
+            (((a as any).displayOrder > 0 ? (a as any).displayOrder : destinationPriorityRank(a.slug)) -
+              ((b as any).displayOrder > 0 ? (b as any).displayOrder : destinationPriorityRank(b.slug)))
+          return orderDiff !== 0 ? orderDiff : destinationPriorityRank(a.slug) - destinationPriorityRank(b.slug)
+        })
         .map((destination) => [destination.slug, destination])
     ).values()
   )
@@ -526,7 +537,7 @@ export function HomePage({
   const displayReels = store.reels
   const recommendedPackages = displayPackages
     .filter((pkg) => pkg.featured)
-    .sort((a, b) => (a.homeSpotlightOrder || Infinity) - (b.homeSpotlightOrder || Infinity))
+    .sort((a, b) => (a.homeSpotlightOrder || Infinity) - (b.homeSpotlightOrder || Infinity) || comparePackagesByDuration(a, b))
     .slice(0, 3)
   const [isHeroMuted, setIsHeroMuted] = useState(true)
   const [galleryModal, setGalleryModal] = useState<{ title: string; photos: string[] } | null>(null)
@@ -823,12 +834,11 @@ export function HomePage({
         ...trendingDestinations.map((d) => getPrimaryDestinationLabel(d.city)),
         ...displayPackages.map((p) => p.place.trim()),
         'Manali',
-        'Kasol',
-        'Shimla',
         'Kashmir',
         'Kerala',
-        'Ladakh',
-        'Spiti',
+        'Shimla',
+        'Kasol',
+        'Agra',
         'Delhi',
       ]
         .map((name) => name.trim())

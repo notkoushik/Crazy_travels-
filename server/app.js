@@ -414,12 +414,22 @@ const ensureDestinationPhotosUpgraded = () => {
   return destinationPhotosUpgradeReady
 }
 
+const DEFAULT_DESTINATION_DISPLAY_ORDER = {
+  manali: 1,
+  kashmir: 2,
+  kerala: 3,
+  shimla: 4,
+  kasol: 5,
+  agra: 6,
+  delhi: 7,
+}
+
 async function fetchPublicDestinations() {
   await ensureDestinationsSchema().catch(() => {})
   await ensureKashmirKeralaCatalog().catch((err) => console.error('Kashmir/Kerala seed failed:', err.message))
   await ensureDestinationPhotosUpgraded().catch(() => {})
   const { rows } = await pool.query(
-    'SELECT * FROM destinations ORDER BY display_order ASC, city ASC'
+    'SELECT * FROM destinations ORDER BY CASE WHEN display_order > 0 THEN display_order ELSE 999 END ASC, city ASC'
   )
   return rows.map((r) => ({
     slug: r.slug,
@@ -544,7 +554,7 @@ app.post('/api/destinations', requireAdminAuth, async (req, res) => {
           d.price || `₹${priceNum.toLocaleString('en-IN')}`, priceNum, d.image, d.season || '',
           d.duration || '', d.tagline || '', d.videoUrl || '', d.posterUrl || '', d.description || '',
           highlights, gallery, d.bestTimeToVisit || '', d.idealFor || '',
-          d.isTrending ?? true, Boolean(d.adventureEnabled), customizationOptions, d.displayOrder || 0,
+          d.isTrending ?? true, Boolean(d.adventureEnabled), customizationOptions, Number(d.displayOrder) || DEFAULT_DESTINATION_DISPLAY_ORDER[slug.toLowerCase()] || 0,
           d.googleRating ?? null, d.googleReviewsCount ?? null, d.googleMapsUrl || null,
           d.nearestAirport || '', d.nearestRailway || '', d.recommendedStayDays || '',
           d.peakSeason || d.season || '', d.avgTemp || '',
@@ -718,7 +728,7 @@ async function fetchPublicPackages(filters = {}) {
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
   const { rows } = await pool.query(
-    `SELECT * FROM packages ${whereClause} ORDER BY created_at DESC`,
+    `SELECT * FROM packages ${whereClause} ORDER BY COALESCE(days_count, 99) ASC, COALESCE(nights_count, 99) ASC, COALESCE(price_num, 0) ASC, created_at DESC`,
     params,
   )
 

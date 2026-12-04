@@ -181,14 +181,16 @@ export function DestinationPage({
 
           {/* Top Bar: Media Badge, Audio Control, Rating & Save */}
           <div className="absolute top-6 inset-x-6 flex items-center justify-between z-20 pointer-events-auto">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md text-amber-300 text-xs font-bold border border-white/20 shadow-md">
-              <Icon name="sparkle" size={13} className="text-amber-400" />
-              <span>
-                {activeHeroSlide.type === 'video'
-                  ? 'Live Journey Video'
-                  : `${destination.city} Gallery (${(heroSlideIdx % heroMediaSlides.length) + 1}/${heroMediaSlides.length})`}
+            {activeHeroSlide.type === 'image' ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md text-amber-300 text-xs font-bold border border-white/20 shadow-md">
+                <Icon name="sparkle" size={13} className="text-amber-400" />
+                <span>
+                  {`${destination.city} Gallery (${(heroSlideIdx % heroMediaSlides.length) + 1}/${heroMediaSlides.length})`}
+                </span>
               </span>
-            </span>
+            ) : (
+              <span />
+            )}
 
             <div className="flex items-center gap-3">
               {activeHeroSlide.type === 'video' && (

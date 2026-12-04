@@ -82,6 +82,16 @@ export function getDisplayCategoryLabel(category: PackageCategory, destinationSl
   return category
 }
 
+export function comparePackagesByDuration(a: PackageItem, b: PackageItem): number {
+  const aDays = Number(a.daysCount) || 99
+  const bDays = Number(b.daysCount) || 99
+  if (aDays !== bDays) return aDays - bDays
+  const aNights = Number(a.nightsCount ?? Math.max(0, aDays - 1))
+  const bNights = Number(b.nightsCount ?? Math.max(0, bDays - 1))
+  if (aNights !== bNights) return aNights - bNights
+  return (Number(a.priceNum) || 0) - (Number(b.priceNum) || 0)
+}
+
 interface CategoryMeta {
   category: PackageCategory
   badge: string
@@ -335,7 +345,10 @@ export function PackageCategoryCards({
   for (const meta of CATEGORY_CARDS) {
     categoryBuckets.set(
       meta.category,
-      destinationPackages.filter((pkg) => getPackageCategory(pkg) === meta.category),
+      destinationPackages
+        .filter((pkg) => getPackageCategory(pkg) === meta.category)
+        .slice()
+        .sort(comparePackagesByDuration),
     )
   }
 

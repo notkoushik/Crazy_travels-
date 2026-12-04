@@ -6,6 +6,7 @@ import { Currency, PackageCategory, PackageItem, RouteName, TravelSearch } from 
 import { Icon } from '../components/Icon'
 import { GoogleVerifiedBadge } from '../components/GoogleVerifiedBadge'
 import {
+  comparePackagesByDuration,
   getDisplayCategoryLabel,
   getPackageCategory,
   getPackageDurationChip,
@@ -175,7 +176,7 @@ export function PackagesPage({
     }
   }, [searchQuery, selectedCategory, selectedDuration, selectedGuests])
 
-  const filtered =
+  const filtered = (
     backendFiltered ??
     catalog.filter((pkg) => {
       const pkgCategory = getPackageCategory(pkg)
@@ -200,6 +201,9 @@ export function PackagesPage({
 
       return matchesCategory && matchesDuration && matchesSearch
     })
+  )
+    .slice()
+    .sort(comparePackagesByDuration)
 
   return (
     <main className="pb-24 pt-6 bg-white">
