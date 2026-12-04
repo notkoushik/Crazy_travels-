@@ -1350,7 +1350,7 @@ export function PackageDetailPage({
                               }`}
                             >
                               <Icon name={isAdded ? 'check' : 'plus'} size={13} />
-                              <span>{isAdded ? 'Added ✓' : '+ Add'}</span>
+                              <span>{isAdded ? 'Added' : 'Add'}</span>
                             </button>
                           </div>
                         </article>
