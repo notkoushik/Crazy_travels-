@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { CatalogPhoto } from '../components/CatalogPhoto'
 import { Icon } from '../components/Icon'
+import { ReferenceTicketCard } from '../components/ReferenceTicketCard'
 import { dateLabel, today } from '../components/TravelDatePicker'
 import { allPackages as staticPackages, formatPrice, offers as staticOffers } from '../data/travelData'
 import { dataStore } from '../services/dataStore'
@@ -396,9 +397,15 @@ export function TripRequestPage({
                 <dd className="mt-0.5 text-sm font-semibold text-blue-700">Pending Review · No payment taken</dd>
               </div>
             </dl>
-            <p className="text-xs text-[#52635d]">
-              Keep your reference. You can check live specialist updates using this reference and the phone number you submitted.
-            </p>
+            <ReferenceTicketCard
+              reference={reference}
+              journeyTitle={
+                request
+                  ? `${request.title}${hasTieredPricing ? ` · ${activeTier?.name || selectedTierName} (${activeSeasonLabel})` : ''}`
+                  : undefined
+              }
+              quoteText={confirmedAmount > 0 ? formatPrice(confirmedAmount, currency) : undefined}
+            />
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 className="inline-flex items-center gap-2 rounded-full bg-[#0b4941] px-6 py-3 text-sm font-semibold text-white hover:bg-[#072f2b] transition-colors"

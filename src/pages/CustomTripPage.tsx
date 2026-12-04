@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { DestinationItem, RouteName, travellerGroups, type TravellerGroup } from '../types/travel'
 import { Icon } from '../components/Icon'
+import { ReferenceTicketCard } from '../components/ReferenceTicketCard'
 import { dataStore } from '../services/dataStore'
 
 interface CustomTripPageProps {
@@ -121,9 +122,11 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
                   <h3 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900">
                     Your Custom Itinerary Is Being Designed!
                   </h3>
-                  <div className="inline-block rounded-xl border border-[#dce5de] bg-[#f7faf8] px-4 py-2 text-xs">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#587068]">Tracking Reference</span>
-                    <strong className="font-mono text-base text-[#072f2b] select-all">{submittedRef}</strong>
+                  <div className="max-w-lg mx-auto">
+                    <ReferenceTicketCard
+                      reference={submittedRef}
+                      journeyTitle={destinations.length ? destinations.join(', ') : 'Tailor-Made Journey'}
+                    />
                   </div>
                   <p className="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
                     Thank you, <strong>{name}</strong>. Our travel team will review your preferences and contact you at <strong>{phone}</strong> to discuss your itinerary.

@@ -2,6 +2,7 @@ import React from 'react'
 import { Currency, RouteName } from '../types/travel'
 import { Icon } from '../components/Icon'
 import { HotelComingSoonShowcase } from '../components/HotelComingSoonShowcase'
+import { useDynamicStore } from '../services/dataStore'
 
 interface StaysPageProps {
   navigate: (route: RouteName) => void
@@ -10,6 +11,8 @@ interface StaysPageProps {
 }
 
 export function StaysPage({ onBook }: StaysPageProps) {
+  const store = useDynamicStore()
+
   return (
     <main className="bg-white pb-24 pt-6">
       {/* Hero Banner */}
@@ -34,9 +37,10 @@ export function StaysPage({ onBook }: StaysPageProps) {
         </div>
       </section>
 
-      {/* Architectural SVG Coming Soon Showcase */}
+      {/* Real Hotel Photography Preview */}
       <section className="shell">
         <HotelComingSoonShowcase
+          stays={store.stays}
           onRequestStay={() => onBook('Custom Boutique Hotel Stay Request', 0)}
         />
       </section>

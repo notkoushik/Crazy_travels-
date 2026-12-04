@@ -2,6 +2,7 @@
 import { dataStore } from '../services/dataStore'
 import { buildMailtoUrl, buildTelUrl, buildWhatsAppUrl, formatDisplayPhone, PRIMARY_CONTACT_EMAIL } from '../utils/contactPhone'
 import { Icon } from './Icon'
+import { ReferenceTicketCard } from './ReferenceTicketCard'
 import {
   TravelDatePicker,
   addDays,
@@ -116,10 +117,11 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
             Our team has your trip details for <strong>{destination}</strong>
             {range.start ? ` from ${dateLabel(range.start)} to ${dateLabel(range.end)}` : ''}.
           </p>
-          <div className="rounded-xl border border-[#dce5de] bg-[#f7faf8] px-3 py-2 text-xs">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#587068]">Your Reference ID</span>
-            <strong className="font-mono text-sm text-[#072f2b] select-all">{sentRef}</strong>
-          </div>
+          <ReferenceTicketCard
+            reference={sentRef}
+            journeyTitle={destination}
+            compact
+          />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

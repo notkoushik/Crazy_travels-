@@ -138,7 +138,22 @@ export function BookingAuditView({
               <Icon name="arrow" size={13} className="rotate-180" /> Bookings
             </button>
             <span>/</span>
-            <span className="font-mono text-slate-800">{booking.bookingId}</span>
+            <span className="font-mono font-bold text-slate-900">{booking.bookingId}</span>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(booking.bookingId)
+                  onToast(`Copied Reference ID ${booking.bookingId}`)
+                } catch {
+                  onToast(booking.bookingId)
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+              title="Copy customer tracking Reference ID"
+            >
+              <Icon name="copy" size={11} /> Copy ID
+            </button>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
@@ -152,7 +167,8 @@ export function BookingAuditView({
             </span>
           </div>
           <p className="text-xs text-slate-500">
-            Submitted: {new Date(booking.submittedAt).toLocaleString('en-IN')} · Quotation request only (no online payment integrated)
+            Submitted: {new Date(booking.submittedAt).toLocaleString('en-IN')} · Quotation request only · Customer tracks without login via Reference ID{' '}
+            <strong className="font-mono text-slate-800">{booking.bookingId}</strong>
           </p>
         </div>
 

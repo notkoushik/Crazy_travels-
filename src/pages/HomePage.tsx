@@ -1462,6 +1462,7 @@ export function HomePage({
             </button>
           </div>
           <HotelComingSoonShowcase
+            stays={store.stays}
             onRequestStay={() => onBook('Custom Boutique Hotel Stay Request', 0)}
           />
         </div>

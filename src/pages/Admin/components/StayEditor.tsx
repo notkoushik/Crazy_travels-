@@ -146,7 +146,56 @@ export function StayEditor({
           onChange={setImage}
           onUploadingChange={setUploading}
           label="Property photo *"
+          helperText="Upload a hotel image from your device, paste a direct .jpg/.webp image link, or pick one of our verified stay photos below."
         />
+        <div className="space-y-2 pt-2">
+          <span className="block text-xs font-semibold text-slate-700">
+            Quick-pick verified hotel &amp; resort photos
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {[
+              {
+                label: 'Courtyard Resort',
+                url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=88',
+              },
+              {
+                label: 'Dal Lake Houseboat',
+                url: 'https://images.unsplash.com/photo-1598091383021-15ddea10925d?auto=format&fit=crop&w=1200&q=88',
+              },
+              {
+                label: 'Munnar Hill Estate',
+                url: 'https://images.unsplash.com/photo-1593693411515-c20261bcad6e?auto=format&fit=crop&w=1200&q=88',
+              },
+              {
+                label: 'Coastal Pool Retreat',
+                url: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=88',
+              },
+            ].map((preset) => {
+              const selected = image === preset.url
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setImage(preset.url)}
+                  className={`group relative aspect-[16/10] overflow-hidden rounded-xl border-2 text-left transition-all ${
+                    selected
+                      ? 'border-emerald-700 ring-2 ring-emerald-700/25'
+                      : 'border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  <img
+                    src={preset.url}
+                    alt={preset.label}
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 py-1 text-[10px] font-semibold text-white">
+                    {preset.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
       </EditorSection>
       <GoogleReviewSection
         googleRating={stay?.googleRating}

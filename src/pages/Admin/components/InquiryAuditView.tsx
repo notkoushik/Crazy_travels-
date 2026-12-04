@@ -108,7 +108,22 @@ export function InquiryAuditView({
               <Icon name="arrow" size={13} className="rotate-180" /> Custom Leads
             </button>
             <span>/</span>
-            <span className="font-mono text-slate-800">{inquiry.id}</span>
+            <span className="font-mono font-bold text-slate-900">{inquiry.id}</span>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(inquiry.id)
+                  onToast(`Copied Lead ID ${inquiry.id}`)
+                } catch {
+                  onToast(inquiry.id)
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+              title="Copy customer tracking Lead ID"
+            >
+              <Icon name="copy" size={11} /> Copy ID
+            </button>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
@@ -122,7 +137,8 @@ export function InquiryAuditView({
             </span>
           </div>
           <p className="text-xs text-slate-500">
-            Submitted: {new Date(inquiry.createdAt).toLocaleString('en-IN')} · Custom Trip &amp; Callback Request
+            Submitted: {new Date(inquiry.createdAt).toLocaleString('en-IN')} · Custom Trip &amp; Callback Request · Customer self-tracks using{' '}
+            <strong className="font-mono text-slate-800">{inquiry.id}</strong>
           </p>
         </div>
 
