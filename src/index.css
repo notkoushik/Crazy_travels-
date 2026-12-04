@@ -431,14 +431,14 @@
   aspect-ratio: 1;
 }
 .signature-logo-name {
-  display: grid;
-  justify-items: center;
+  display: block;
   font-family: 'League Spartan', var(--travel-heading-font);
-  font-size: clamp(28px, 5.5vw, 44px);
+  font-size: clamp(20px, 4.6vw, 40px);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  line-height: 1.15;
+  line-height: 1;
+  white-space: nowrap;
 }
 .signature-logo-descriptor {
   font-family: var(--font-sans);

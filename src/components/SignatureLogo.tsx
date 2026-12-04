@@ -129,7 +129,7 @@ export function SignatureLogoIntro({ onReveal, onFinish }: { onReveal: () => voi
         return
       }
 
-      name.style.opacity = String(smooth(progress(time, morphEnd, revealEnd)))
+      name.style.opacity = String(smooth(progress(time, arrivalEnd, 900)))
       if (time >= revealEnd) {
         if (!pageRevealed) {
           pageRevealed = true
@@ -181,7 +181,7 @@ export function SignatureLogoIntro({ onReveal, onFinish }: { onReveal: () => voi
   }, [onReveal, onFinish])
 
   return (
-    <div className="signature-intro" ref={screen} role="img" aria-label="Crazy Tours Travel">
+    <div className="signature-intro" ref={screen} role="img" aria-label="Crazy Tours Travels">
       <svg className="signature-logo-mark" viewBox="-145 -181 1517 1517" fill="currentColor" aria-hidden="true">
         <defs>
           <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="1227" height="1155">
@@ -198,8 +198,7 @@ export function SignatureLogoIntro({ onReveal, onFinish }: { onReveal: () => voi
         <path ref={finished} d={OFFICIAL_LOGO_PATH} />
       </svg>
       <span className="signature-logo-name" ref={wordmark}>
-        <span>Crazy Tours</span>{' '}
-        <span className="signature-logo-descriptor">Travel</span>
+        CRAZY TOURS TRAVELS
       </span>
     </div>
   )
