@@ -1,7 +1,6 @@
 import React from 'react'
 import { AdminTab } from '../types'
-import { Icon } from '../../../components/Icon'
-import type { IconName } from '../../../types/travel'
+import { Icon, IconName } from '../../../components/Icon'
 
 interface AdminSidebarProps {
   activeTab: AdminTab

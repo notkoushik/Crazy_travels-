@@ -12,10 +12,10 @@ const LEGACY_DEFAULT_DESTINATION_IMAGES = new Set([
 
 export const CAPSULE_FALLBACK_IMAGES: Record<string, string> = {
   manali: '/catalog-photos/High_quality/Manali/3.avif',
+  kasol: '/catalog-photos/High_quality/Manali/9.avif',
+  shimla: '/catalog-photos/High_quality/shimla/1.avif',
   kashmir: '/catalog-photos/High_quality/kashmir/1.avif',
   kerala: '/catalog-photos/High_quality/Kerala/1.avif',
-  shimla: '/catalog-photos/High_quality/shimla/1.avif',
-  kasol: '/catalog-photos/High_quality/Manali/9.avif',
 }
 
 /**

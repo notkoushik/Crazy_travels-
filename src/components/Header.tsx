@@ -76,15 +76,6 @@ export function Header({
           </button>
           <button
             type="button"
-            onClick={onOpenCurrency}
-            className="site-nav-action site-currency-button"
-            aria-label={`Display currency (${currentCurrency})`}
-            title={`Display currency (${currentCurrency})`}
-          >
-            <Icon name="globe" size={17} />
-          </button>
-          <button
-            type="button"
             onClick={() => handleNav('manage-booking')}
             className="site-nav-action site-account-button"
             aria-label="Track trip"
@@ -130,8 +121,8 @@ export function Header({
           >
             <Icon name="whatsapp" size={17} /> WhatsApp
           </a>
-          <button type="button" onClick={onOpenCurrency} aria-label={`Display currency (${currentCurrency})`}>
-            <Icon name="globe" size={16} /> {currentCurrency}
+          <button type="button" onClick={onOpenCurrency}>
+            <Icon name="globe" size={16} /> EN / {currentCurrency}
           </button>
         </div>
       </nav>

@@ -10,7 +10,7 @@ export const heroVideoConfig = {
   videoUrl: '/Video/optimized/destination_himachal.mp4',
   posterUrl: '/Video/optimized/destination_himachal_poster.jpg',
   eyebrow: 'TRAVEL WITH A LOCAL TOUCH',
-  title: 'CRAZY TOURS TRAVELS',
+  title: 'Crazy Tours',
   subtitle: 'Handcrafted Journeys Across India & Beyond',
 }
 

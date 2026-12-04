@@ -1220,7 +1220,6 @@ app.get('/api/stories', async (req, res) => {
 // 8. OFFERS & PROMOTIONS
 // ========================================================
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-const offerDatePattern = /^\d{4}-\d{1,2}-\d{1,2}$/
 
 function offerExpiry(label) {
   if (isTravelDate(label)) return label
@@ -1241,14 +1240,12 @@ async function fetchPublicOffers(includeExpired = false) {
     discountText: r.discount_text,
     tag: r.tag,
     validTill: r.valid_till,
-    expiresOn: offerExpiry(r.valid_till?.trim() ?? ''),
+    expiresOn: offerExpiry(r.valid_till),
     description: r.description,
     minBooking: r.min_booking,
     image: r.image,
   }))
-  return includeExpired ? formatted : formatted.filter((offer) =>
-    offer.expiresOn ? offer.expiresOn >= today : !offerDatePattern.test(offer.validTill?.trim() ?? ''),
-  )
+  return includeExpired ? formatted : formatted.filter((offer) => !offer.expiresOn || offer.expiresOn >= today)
 }
 
 async function listOffers(req, res) {
@@ -1266,10 +1263,6 @@ app.post('/api/offers', requireAdminAuth, async (req, res) => {
   try {
     const o = req.body
     const id = o.id || `offer-${Date.now()}`
-    const validTill = typeof o.validTill === 'string' ? o.validTill.trim() : o.validTill
-    if (offerDatePattern.test(validTill) && !isTravelDate(validTill)) {
-      return res.status(400).json({ error: 'Enter a valid expiry date in YYYY-MM-DD format.' })
-    }
     await pool.query(
       `INSERT INTO offers (id, code, title, discount_text, tag, valid_till, description, min_booking, image)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
@@ -1282,7 +1275,7 @@ app.post('/api/offers', requireAdminAuth, async (req, res) => {
          description = EXCLUDED.description,
          min_booking = EXCLUDED.min_booking,
          image = EXCLUDED.image`,
-      [id, o.code, o.title, o.discountText, o.tag, validTill, o.description, o.minBooking, o.image]
+      [id, o.code, o.title, o.discountText, o.tag, o.validTill, o.description, o.minBooking, o.image]
     )
     res.json({ success: true, id })
   } catch (err) {

@@ -110,7 +110,6 @@ export function StorefrontStudioPage({
 }: StorefrontStudioPageProps) {
   const [activeSection, setActiveSection] = useState<StudioSection>('hero')
   const [saving, setSaving] = useState(false)
-  const [galleryBusy, setGalleryBusy] = useState(false)
   const [editingImageSlug, setEditingImageSlug] = useState<string | null>(null)
   const [draftDestinationImage, setDraftDestinationImage] = useState('')
   const [savingDestinationImage, setSavingDestinationImage] = useState(false)
@@ -790,7 +789,6 @@ export function StorefrontStudioPage({
                         onChange={(nextGallery) =>
                           setSpecialForm((prev) => ({ ...prev, gallery: nextGallery }))
                         }
-                        onBusyChange={setGalleryBusy}
                       />
                     )
                   })()}
@@ -800,7 +798,7 @@ export function StorefrontStudioPage({
               <div className="flex justify-end pt-2">
                 <button
                   type="button"
-                  disabled={saving || galleryBusy}
+                  disabled={saving}
                   onClick={handleSaveSpecial}
                   className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
                 >

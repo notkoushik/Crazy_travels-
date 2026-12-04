@@ -178,7 +178,7 @@ export const DEFAULT_MANALI_CUSTOMIZATION_STOPS: DestinationCustomizationStop[] 
   },
 ]
 
-const rawNationalDestinations: DestinationItem[] = [
+export const nationalDestinations: DestinationItem[] = [
   {
     slug: 'manali',
     city: 'Manali',
@@ -261,7 +261,7 @@ const rawNationalDestinations: DestinationItem[] = [
     idealFor: 'Bachelors, Couples & Relaxed Family Getaways',
     isTrending: true,
     adventureEnabled: false,
-    displayOrder: 5,
+    displayOrder: 2,
     customizationOptions: DEFAULT_MANALI_CUSTOMIZATION_STOPS,
     nearestAirport: 'Bhuntar Airport (Kullu–Manali, approx. 31 km)',
     nearestRailway: 'Chandigarh Junction / Pathankot',
@@ -311,7 +311,7 @@ const rawNationalDestinations: DestinationItem[] = [
     idealFor: 'Families, Honeymoon Couples & Road Trip Squads',
     isTrending: true,
     adventureEnabled: false,
-    displayOrder: 4,
+    displayOrder: 3,
     customizationOptions: DEFAULT_MANALI_CUSTOMIZATION_STOPS,
     nearestAirport: 'Shimla Airport (Jubbarhatti) / Chandigarh (IXC)',
     nearestRailway: 'Kalka Railway Station / Chandigarh Junction',
@@ -360,7 +360,7 @@ const rawNationalDestinations: DestinationItem[] = [
     "idealFor": "Couples, Families & Group Getaways",
     "isTrending": true,
     "adventureEnabled": false,
-    "displayOrder": 2,
+    "displayOrder": 4,
     "customizationOptions": [],
     "nearestAirport": "Sheikh ul-Alam International Airport, Srinagar (SXR)",
     "nearestRailway": "Jammu Tawi / Udhampur / Banihal Railway Station",
@@ -426,7 +426,7 @@ const rawNationalDestinations: DestinationItem[] = [
     "idealFor": "Couples, Families & Bachelors Squads",
     "isTrending": true,
     "adventureEnabled": false,
-    "displayOrder": 3,
+    "displayOrder": 5,
     "customizationOptions": [],
     "nearestAirport": "Cochin International Airport (COK) / Trivandrum (TRV)",
     "nearestRailway": "Ernakulam Junction (ERS) / Thiruvananthapuram Central (TVC)",
@@ -463,10 +463,6 @@ const rawNationalDestinations: DestinationItem[] = [
     "networkCoverage": "Strong 4G/5G coverage across Cochin, Munnar, Thekkady, Alleppey, Varkala & Trivandrum"
   }
 ]
-
-export const nationalDestinations: DestinationItem[] = [...rawNationalDestinations].sort(
-  (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
-)
 
 export const destinations = nationalDestinations
 
