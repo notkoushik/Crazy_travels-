@@ -339,9 +339,12 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
                         <h3 className="text-xl font-bold font-serif text-gray-900 mb-1">
                           Accommodation & Transport Preferences
                         </h3>
-                        <p className="text-xs text-gray-500 mb-4">
-                          Select the style of stays you enjoy most.
+                        <p className="text-xs text-gray-500 mb-3">
+                          Select the style of stays you prefer.
                         </p>
+                        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/75 px-3.5 py-2.5 text-[11px] font-medium text-amber-900">
+                          <strong>Stays directory coming soon:</strong> We don’t display standalone hotel listings yet—our specialists will share matched stay options inside your custom itinerary quote.
+                        </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {[
                             'Boutique Heritage Havelis & Resorts',

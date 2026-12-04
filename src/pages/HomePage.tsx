@@ -1454,16 +1454,15 @@ export function HomePage({
         <div className="shell section">
           <div className="section-heading">
             <div>
-              <span className="kicker">{headers.stays?.kicker || 'Stay somewhere memorable'}</span>
-              <h2>{headers.stays?.title || 'Explore boutique hotel stays'}</h2>
+              <span className="kicker">{headers.stays?.kicker || 'Stays & Resorts · Coming Soon'}</span>
+              <h2>{headers.stays?.title || 'Stays & Hotels Coming Soon'}</h2>
             </div>
             <button onClick={() => navigate('stays')} className="section-link">
-              Hotels preview <Icon name="arrow" size={17} />
+              Stays coming soon <Icon name="arrow" size={17} />
             </button>
           </div>
           <HotelComingSoonShowcase
-            stays={store.stays}
-            onRequestStay={() => onBook('Custom Boutique Hotel Stay Request', 0)}
+            onBrowsePackages={() => navigate('packages')}
           />
         </div>
       </section>

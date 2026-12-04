@@ -769,7 +769,12 @@ export function TripRequestPage({
                   </div>
                 ) : (
                   <div className="space-y-2.5">
-                    <span className="block text-sm font-semibold text-[#173631]">Accommodation preference</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="block text-sm font-semibold text-[#173631]">Accommodation preference</span>
+                      <span className="text-[11px] font-medium text-[#5c706a]">
+                        Standalone stays coming soon · shared during specialist review
+                      </span>
+                    </div>
                     <div className="grid gap-2.5 sm:grid-cols-2">
                       {accommodationOptions.map((option) => {
                         const active = hotelType === option.value

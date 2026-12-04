@@ -160,7 +160,7 @@ export function Footer({ navigate }: FooterProps) {
               </li>
               <li>
                 <button onClick={() => navigate('stays')} className="hover:text-white transition-colors">
-                  Boutique Stays & Havelis
+                  Stays &amp; Resorts (Coming Soon)
                 </button>
               </li>
               <li>
