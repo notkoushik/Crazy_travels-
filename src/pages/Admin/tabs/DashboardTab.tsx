@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import { AdminTab } from '../types'
 import { BookingSubmission, InquirySubmission } from '../../../types/travel'
 import { Icon } from '../../../components/Icon'
@@ -30,6 +30,35 @@ export function DashboardTab({
   onAddNewDestination,
   onAddNewPackage,
 }: DashboardTabProps) {
+  const [quickQuery, setQuickQuery] = useState('')
+
+  const quickMatches = useMemo(() => {
+    const q = quickQuery.trim().toLowerCase()
+    if (!q) return { bookings: [] as BookingSubmission[], inquiries: [] as InquirySubmission[] }
+    return {
+      bookings: bookings
+        .filter((b) =>
+          [b.bookingId, b.customerName, b.customerPhone, b.packageName, b.travelDate, b.submittedAt?.slice(0, 10)]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase()
+            .includes(q),
+        )
+        .slice(0, 6),
+      inquiries: inquiries
+        .filter((i) =>
+          [i.id, i.fullName, i.phone, i.preferredDestination, i.travelMonth, i.travelStart, i.createdAt?.slice(0, 10)]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase()
+            .includes(q),
+        )
+        .slice(0, 6),
+    }
+  }, [quickQuery, bookings, inquiries])
+
+  const hasQuickQuery = quickQuery.trim().length > 0
+
   return (
     <div className="w-full space-y-6 font-inter">
       {/* Header & Quick Actions */}
@@ -56,6 +85,74 @@ export function DashboardTab({
             <Icon name="plus" size={14} /> Add Tour Package
           </button>
         </div>
+      </div>
+
+      {/* Global Booking & Lead Quick Search */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs space-y-3">
+        <div className="relative">
+          <Icon name="search" size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={quickQuery}
+            onChange={(e) => setQuickQuery(e.target.value)}
+            placeholder="Quick find any Booking or Custom Lead by Reference ID (CT- / INQ-), customer name, phone, or travel date (YYYY-MM-DD)…"
+            aria-label="Search bookings and inquiries by ID, customer name, phone, or date"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-9 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-slate-900 focus:bg-white focus:ring-2 focus:ring-slate-900/10"
+          />
+          {hasQuickQuery && (
+            <button
+              type="button"
+              onClick={() => setQuickQuery('')}
+              aria-label="Clear quick search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700"
+            >
+              <Icon name="x" size={14} />
+            </button>
+          )}
+        </div>
+
+        {hasQuickQuery && (
+          <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/40 overflow-hidden">
+            {quickMatches.bookings.length === 0 && quickMatches.inquiries.length === 0 ? (
+              <p className="px-4 py-3 text-xs text-slate-500">
+                No bookings or custom leads matching “{quickQuery.trim()}”.
+              </p>
+            ) : (
+              <>
+                {quickMatches.bookings.map((b) => (
+                  <button
+                    key={b.bookingId}
+                    type="button"
+                    onClick={() => setSelectedBooking(b)}
+                    className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white transition-colors text-xs"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono font-bold text-slate-900 mr-2">{b.bookingId}</span>
+                      <span className="font-semibold text-slate-800 mr-2">{b.customerName}</span>
+                      <span className="text-slate-500 truncate">{b.packageName} · {b.travelDate || 'Flexible'}</span>
+                    </div>
+                    <span className="shrink-0 font-bold text-slate-900">Open Audit →</span>
+                  </button>
+                ))}
+                {quickMatches.inquiries.map((inq) => (
+                  <button
+                    key={inq.id}
+                    type="button"
+                    onClick={() => setSelectedInquiry(inq)}
+                    className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white transition-colors text-xs"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono font-bold text-blue-700 mr-2">{inq.id}</span>
+                      <span className="font-semibold text-slate-800 mr-2">{inq.fullName}</span>
+                      <span className="text-slate-500 truncate">{inq.preferredDestination} · {inq.travelMonth}</span>
+                    </div>
+                    <span className="shrink-0 font-bold text-slate-900">Open Audit →</span>
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 4 Clean Summary Cards */}

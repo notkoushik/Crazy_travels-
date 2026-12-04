@@ -200,10 +200,14 @@ export function validateSeasonLock(
   if (analysis.classification === 'split-season') {
     const firstPeak = formatShortIso(analysis.peakDatesList[0])
     const firstOff = formatShortIso(analysis.offSeasonDatesList[0])
+    const startsInPeak = isDateInPeakSeason(startIso, pricingTiers)
+    const spanOrder = startsInPeak
+      ? `Peak Season (${firstPeak}) and extends into Off-Season (${firstOff})`
+      : `Off-Season (${firstOff}) and continues into Peak Season (${firstPeak})`
     return {
       blocked: true,
       kind: 'split-season',
-      message: `Split-season conflict: This ${analysis.daysCount}-day trip includes both Off-Season (${firstOff}) and Peak Season (${firstPeak}) days. Opposite season dates are blocked from mixing — choose either pure Off-Season (${offWindowLabel}) or pure Peak Season (${peakWindowLabel}).`,
+      message: `Your ${analysis.daysCount}-day journey starts in ${spanOrder}. Because Peak Season (${peakWindowLabel}) and Off-Season (${offWindowLabel}) use different tariffs, dates that cross between both seasons are unavailable together—please pick dates that stay within one season.`,
       analysis,
     }
   }
@@ -212,7 +216,7 @@ export function validateSeasonLock(
     return {
       blocked: true,
       kind: 'opposite-season',
-      message: `${formatShortIso(startIso)} falls in Peak Season (${peakWindowLabel}). Opposite-season dates are locked under Off-Season pricing — switch to Peak Season pricing or choose an Off-Season date.`,
+      message: `${formatShortIso(startIso)} falls during Peak Season (${peakWindowLabel}), so those dates are unavailable under Off-Season pricing. Switch to Peak Season rates below or choose an Off-Season departure date.`,
       analysis,
     }
   }
@@ -221,7 +225,7 @@ export function validateSeasonLock(
     return {
       blocked: true,
       kind: 'opposite-season',
-      message: `${formatShortIso(startIso)} falls in Off-Season (${offWindowLabel}). Opposite-season dates are locked under Peak Season pricing — switch to Off-Season pricing or choose a Peak Season date.`,
+      message: `${formatShortIso(startIso)} falls during Off-Season (${offWindowLabel}), so those dates are unavailable under Peak Season pricing. Switch to Off-Season rates below or choose a Peak Season departure date.`,
       analysis,
     }
   }

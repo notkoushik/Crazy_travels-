@@ -1,5 +1,6 @@
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import { BookingSubmission } from '../../../types/travel'
+import { Icon } from '../../../components/Icon'
 
 interface BookingsTabProps {
   bookings: BookingSubmission[]
@@ -20,46 +21,100 @@ export function BookingsTab({
   onSelectBooking,
   onUpdateBookingStatus,
 }: BookingsTabProps) {
-  const filteredBookings = bookings.filter(
-    (b) => bookingFilter === 'ALL' || b.status === bookingFilter
-  )
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredBookings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return bookings.filter((b) => {
+      const statusOk = bookingFilter === 'ALL' || b.status === bookingFilter
+      if (!statusOk) return false
+      if (!q) return true
+      const submittedIso = b.submittedAt ? b.submittedAt.slice(0, 10) : ''
+      const haystack = [
+        b.bookingId,
+        b.customerName,
+        b.customerPhone,
+        b.customerEmail,
+        b.packageName,
+        b.packageId,
+        b.travelDate,
+        submittedIso,
+        b.status,
+        b.callStatus,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(q)
+    })
+  }, [bookings, bookingFilter, searchQuery])
 
   return (
-    <div className="space-y-6 max-w-7xl font-inter">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
-            Customer Bookings & Operations
-          </h1>
-          <p className="text-xs md:text-sm text-slate-500 mt-1">
-            Quotation-based reservation requests. Tap any booking to open the full audit & package view.
-          </p>
+    <div className="space-y-5 max-w-7xl font-inter">
+      <div className="flex flex-col gap-4 pb-5 border-b border-slate-200">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
+              Customer Bookings &amp; Operations
+            </h1>
+            <p className="text-xs md:text-sm text-slate-500 mt-1">
+              Search by Reference ID, customer name, phone, package, or travel date (YYYY-MM-DD). Tap any row to open full audit.
+            </p>
+          </div>
+
+          {/* Search Input */}
+          <div className="relative w-full lg:w-88 shrink-0">
+            <Icon name="search" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search Ref ID, name, phone, or date (2027-04-16)…"
+              aria-label="Search bookings by Reference ID, customer name, phone, or date"
+              className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear booking search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700"
+              >
+                <Icon name="x" size={13} />
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-          {[
-            'ALL',
-            'Pending',
-            'Acknowledged',
-            'Will Contact Soon',
-            'Contacted',
-            'Need Confirmation',
-            'Confirmed',
-            'Completed',
-          ].map((filter) => (
-            <button
-              key={filter}
-              onClick={() => setBookingFilter(filter)}
-              className={`shrink-0 px-3 py-1.5 rounded-lg font-medium transition-all ${
-                bookingFilter === filter
-                  ? 'bg-slate-900 text-white shadow-2xs font-inter-tight'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {filter}
-            </button>
-          ))}
+        {/* Filter Pills (Wrap cleanly) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              'ALL',
+              'Pending',
+              'Acknowledged',
+              'Will Contact Soon',
+              'Contacted',
+              'Need Confirmation',
+              'Confirmed',
+              'Completed',
+            ].map((filter) => (
+              <button
+                key={filter}
+                onClick={() => setBookingFilter(filter)}
+                className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
+                  bookingFilter === filter
+                    ? 'bg-slate-900 text-white shadow-2xs font-inter-tight'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+          <span className="text-[11px] font-medium text-slate-500">
+            Showing {filteredBookings.length} of {bookings.length}
+          </span>
         </div>
       </div>
 
@@ -79,7 +134,26 @@ export function BookingsTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
-              {filteredBookings.map((b) => {
+              {filteredBookings.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 px-4 text-center text-slate-500">
+                    <p className="font-semibold text-slate-800">No bookings found matching your filters</p>
+                    <p className="mt-1 text-[11px] text-slate-500">Try a different Reference ID, customer name, phone number, or travel date.</p>
+                    {(searchQuery || bookingFilter !== 'ALL') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('')
+                          setBookingFilter('ALL')
+                        }}
+                        className="mt-3 rounded-lg bg-slate-900 px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800"
+                      >
+                        Reset search &amp; filters
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ) : filteredBookings.map((b) => {
                 const dialNumber = (b.customerPhone || '').replace(/[^0-9+]/g, '')
                 return (
                   <tr

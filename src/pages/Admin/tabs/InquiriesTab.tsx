@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import { InquirySubmission } from '../../../types/travel'
 import { Icon } from '../../../components/Icon'
 
@@ -13,22 +13,119 @@ export function InquiriesTab({
   onUpdateInquiryStatus,
   onSelectInquiry,
 }: InquiriesTabProps) {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('ALL')
+
+  const filteredInquiries = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return inquiries.filter((inq) => {
+      if (statusFilter !== 'ALL' && inq.status !== statusFilter) return false
+      if (!q) return true
+      const createdIso = inq.createdAt ? inq.createdAt.slice(0, 10) : ''
+      const haystack = [
+        inq.id,
+        inq.fullName,
+        inq.phone,
+        inq.email,
+        inq.preferredDestination,
+        inq.sourceTitle,
+        inq.travelMonth,
+        inq.travelStart,
+        inq.travelEnd,
+        createdIso,
+        inq.status,
+        inq.callStatus,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(q)
+    })
+  }, [inquiries, searchQuery, statusFilter])
+
   return (
-    <div className="space-y-6 max-w-7xl font-inter">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
-            Custom Trip Inquiries CRM
-          </h1>
-          <p className="text-xs md:text-sm text-slate-500 mt-1">
-            Manage incoming leads from the "Plan Custom Trip" form and convert them into handcrafted bookings.
-          </p>
+    <div className="space-y-5 max-w-7xl font-inter">
+      <div className="flex flex-col gap-4 pb-5 border-b border-slate-200">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight font-inter-tight">
+              Custom Trip Inquiries CRM
+            </h1>
+            <p className="text-xs md:text-sm text-slate-500 mt-1">
+              Search leads by Reference ID, customer name, phone, destination, or travel date.
+            </p>
+          </div>
+
+          <div className="relative w-full lg:w-88 shrink-0">
+            <Icon name="search" size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search INQ ID, name, phone, destination, or month…"
+              aria-label="Search custom inquiries by ID, customer name, phone, or date"
+              className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear inquiry search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700"
+              >
+                <Icon name="x" size={13} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {['ALL', 'New', 'Acknowledged', 'Will Contact Soon', 'Contacted', 'Need Confirmation', 'Quoted', 'Converted'].map(
+              (filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => setStatusFilter(filter)}
+                  className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
+                    statusFilter === filter
+                      ? 'bg-slate-900 text-white shadow-2xs font-inter-tight'
+                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {filter}
+                </button>
+              ),
+            )}
+          </div>
+          <span className="text-[11px] font-medium text-slate-500">
+            Showing {filteredInquiries.length} of {inquiries.length}
+          </span>
         </div>
       </div>
 
+      {filteredInquiries.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-3">
+          <p className="text-sm font-bold text-slate-900">No matching custom leads found</p>
+          <p className="text-xs text-slate-500">Try a different Reference ID, customer name, phone, or clear the filters.</p>
+          {(searchQuery || statusFilter !== 'ALL') && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('')
+                setStatusFilter('ALL')
+              }}
+              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
+      ) : null}
+
       {/* Inquiry Lead Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {inquiries.map((inq) => {
+        {filteredInquiries.map((inq) => {
           const dialNumber = (inq.phone || '').replace(/[^0-9+]/g, '')
           const waNumber = (inq.phone || '').replace(/[^0-9]/g, '')
           return (

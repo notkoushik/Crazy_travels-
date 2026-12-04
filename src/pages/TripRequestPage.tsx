@@ -525,15 +525,15 @@ export function TripRequestPage({
                   Plan your departure
                 </h2>
 
-                {/* Season Lock Separation */}
+                {/* Travel Season Selection */}
                 {hasTieredPricing && (
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="block text-sm font-semibold text-[#173631]">
-                        Travel Season Lock
+                        Select Travel Season
                       </span>
-                      <span className="text-[11px] font-semibold text-[#5c706a]">
-                        Opposite-season dates are separated to guarantee accurate rates
+                      <span className="text-[11px] font-medium text-[#5c706a]">
+                        Peak &amp; standard Off-Season calendars carry separate seasonal tariffs
                       </span>
                     </div>
                     <div className="grid gap-2.5 sm:grid-cols-2">
@@ -603,7 +603,7 @@ export function TripRequestPage({
                       }}
                       className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#173631] outline-none focus:ring-2 ${
                         seasonValidation.blocked
-                          ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
+                          ? 'border-amber-400 focus:border-amber-500 focus:ring-amber-500/15'
                           : 'border-[#cfd8d2] focus:border-[#0b4941] focus:ring-[#0b4941]/15'
                       }`}
                     />
@@ -612,27 +612,29 @@ export function TripRequestPage({
                     <Icon name="compass" size={18} className="shrink-0 text-blue-600" />
                     <p className="text-xs leading-relaxed text-[#354c46]">
                       {hasTieredPricing
-                        ? `Trip span: ${tripDays} days (${activeSeasonLabel} selected). Dates crossing into the opposite season are blocked automatically.`
+                        ? `Your ${tripDays}-day trip follows the ${activeSeasonLabel} calendar. Dates outside ${activeSeasonLabel} are unavailable under this rate.`
                         : 'Not sure about exact dates? Leave departure blank and we’ll suggest the best weather window.'}
                     </p>
                   </div>
                 </div>
 
-                {/* Season Conflict Blocking Banner */}
+                {/* Friendly Seasonal Date Guidance Banner */}
                 {seasonValidation.blocked && seasonValidation.message && (
                   <div
                     role="alert"
-                    className="rounded-2xl border border-red-200 bg-red-50/90 p-4 space-y-3 text-xs text-red-900"
+                    className="rounded-2xl border border-amber-200 bg-amber-50/85 p-4 space-y-3 text-xs text-slate-800"
                   >
                     <div className="flex items-start gap-2.5">
-                      <Icon name="shield" size={16} className="shrink-0 text-red-600 mt-0.5" />
+                      <Icon name="calendar" size={16} className="shrink-0 text-amber-700 mt-0.5" />
                       <div className="space-y-1">
-                        <p className="font-bold text-red-900">
+                        <p className="font-bold text-slate-900">
                           {seasonValidation.kind === 'split-season'
-                            ? 'Mixed Peak + Off-Season Dates Blocked'
-                            : 'Opposite-Season Date Blocked'}
+                            ? 'Selected dates cross between Off-Season & Peak Season'
+                            : seasonValidation.analysis?.classification === 'pure-peak'
+                              ? 'Selected date falls in Peak Season'
+                              : 'Selected date falls in Off-Season'}
                         </p>
-                        <p className="leading-relaxed text-red-800">{seasonValidation.message}</p>
+                        <p className="leading-relaxed text-slate-700">{seasonValidation.message}</p>
                       </div>
                     </div>
 
@@ -667,7 +669,7 @@ export function TripRequestPage({
                               }}
                               className="rounded-full bg-[#0b4941] px-4 py-2 text-xs font-bold text-white hover:bg-[#072f2b]"
                             >
-                              Use Pure Off-Season (Starts {dateLabel(seasonValidation.analysis.suggestedPureOffStart)})
+                              Choose Off-Season ({dateLabel(seasonValidation.analysis.suggestedPureOffStart)})
                             </button>
                           )}
                           {seasonValidation.analysis.suggestedPurePeakStart && (
@@ -680,7 +682,7 @@ export function TripRequestPage({
                               }}
                               className="rounded-full bg-[#ef4934] px-4 py-2 text-xs font-bold text-white hover:bg-[#d83e2a]"
                             >
-                              Use Pure Peak Season (Starts {dateLabel(seasonValidation.analysis.suggestedPurePeakStart)})
+                              Choose Peak Season ({dateLabel(seasonValidation.analysis.suggestedPurePeakStart)})
                             </button>
                           )}
                         </>
@@ -692,7 +694,7 @@ export function TripRequestPage({
                           setTravelDate('')
                           setError('')
                         }}
-                        className="rounded-full border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                        className="rounded-full border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                       >
                         Clear date
                       </button>
@@ -704,9 +706,8 @@ export function TripRequestPage({
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs font-medium text-emerald-900 flex items-center gap-2">
                     <Icon name="check" size={14} className="text-emerald-700 shrink-0" />
                     <span>
-                      Confirmed <strong>{activeSeasonLabel}</strong> window (
+                      Confirmed <strong>{activeSeasonLabel}</strong> dates:{' '}
                       {dateLabel(seasonValidation.analysis.startIso)} – {dateLabel(seasonValidation.analysis.endIso)}
-                      ) · Opposite-season dates separated cleanly.
                     </span>
                   </div>
                 )}
@@ -940,7 +941,7 @@ export function TripRequestPage({
                 {busy
                   ? 'Sending request…'
                   : seasonValidation.blocked
-                    ? 'Resolve date season conflict'
+                    ? 'Choose matching seasonal dates'
                     : step === 1
                       ? 'Continue to contact details'
                       : 'Send quote request'}
