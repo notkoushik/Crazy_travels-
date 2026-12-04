@@ -203,7 +203,7 @@ export const defaultStorefrontConfig: StorefrontConfig = {
   sectionHeaders: {
     hero: {
       kicker: 'Travel with a local touch',
-      title: 'Crazy Tours Travel',
+      title: 'CRAZY TOURS TRAVELS',
       subtitle: 'Handcrafted journeys across India and beyond',
     },
     hero_video: {

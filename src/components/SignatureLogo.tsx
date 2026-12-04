@@ -181,7 +181,7 @@ export function SignatureLogoIntro({ onReveal, onFinish }: { onReveal: () => voi
   }, [onReveal, onFinish])
 
   return (
-    <div className="signature-intro" ref={screen} role="img" aria-label="Crazy Tours Travel">
+    <div className="signature-intro" ref={screen} role="img" aria-label="CRAZY TOURS TRAVELS">
       <svg className="signature-logo-mark" viewBox="-145 -181 1517 1517" fill="currentColor" aria-hidden="true">
         <defs>
           <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="1227" height="1155">
@@ -198,8 +198,8 @@ export function SignatureLogoIntro({ onReveal, onFinish }: { onReveal: () => voi
         <path ref={finished} d={OFFICIAL_LOGO_PATH} />
       </svg>
       <span className="signature-logo-name" ref={wordmark}>
-        <span>Crazy Tours</span>{' '}
-        <span className="signature-logo-descriptor">Travel</span>
+        <span>CRAZY TOURS</span>{' '}
+        <span className="signature-logo-descriptor">TRAVELS</span>
       </span>
     </div>
   )
