@@ -103,8 +103,8 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
   const hasRate = !!request?.price && request.price > 0
   const priceUnit = request?.priceUnit?.toLowerCase()
   const estimate = hasRate && request && children === 0
-    ? /^per (person|travell?er|adult)$/.test(priceUnit ?? '') ? request.price * adults
-      : priceUnit === 'per couple' && adults === 2 ? request.price : 0
+    ? /^per (person|travell?er|adult)$/.test(priceUnit ?? '') ? Math.round(request.price * adults)
+      : priceUnit === 'per couple' && adults === 2 ? Math.round(request.price) : 0
     : 0
   const guests = `${adults} ${adults === 1 ? 'adult' : 'adults'}${children ? ` · ${children} ${children === 1 ? 'child' : 'children'}` : ''}`
 
@@ -136,8 +136,11 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
       setError('Enter your name and a phone number where we can reach you.')
       return
     }
+    const fullTitle = request.title.trim()
+    const safePackageName =
+      fullTitle.length > 255 ? `${fullTitle.slice(0, 252).trimEnd()}...` : fullTitle
     const details = {
-      packageName: request.title,
+      packageName: safePackageName,
       travelDate,
       adults,
       children,
@@ -145,8 +148,16 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
       customerName: name.trim(),
       customerPhone: phone.trim(),
       customerEmail: email.trim(),
-      specialRequests: [notes.trim(), offerCode.trim() && `Offer code for review: ${offerCode.trim()}`].filter(Boolean).join('\n'),
-      totalPrice: estimate,
+      specialRequests: [
+        fullTitle.length > 255 ? `Selected Customized Package: ${fullTitle}` : '',
+        request.detail && request.detail !== fullTitle ? `Route / Duration: ${request.detail}` : '',
+        notes.trim(),
+        offerCode.trim() && `Offer code for review: ${offerCode.trim()}`,
+      ]
+        .filter(Boolean)
+        .join('\n')
+        .slice(0, 1500),
+      totalPrice: Math.round(estimate),
     }
     const fingerprint = JSON.stringify(details)
     if (attempt.current?.fingerprint !== fingerprint) {
