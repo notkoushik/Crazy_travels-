@@ -62,7 +62,7 @@ export function DashboardTab({
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Booked Revenue</span>
+            <span>Confirmed Quotations</span>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <Icon name="wallet" size={16} />
             </div>
@@ -70,7 +70,7 @@ export function DashboardTab({
           <div className="text-2xl font-bold text-slate-900 mt-3 tracking-tight tabular-nums font-inter-tight">
             ₹{totalRevenue.toLocaleString('en-IN')}
           </div>
-          <p className="text-xs text-slate-500 mt-1.5">Confirmed &amp; completed trips</p>
+          <p className="text-xs text-slate-500 mt-1.5">Quoted value of confirmed trips</p>
         </div>
 
         <button
@@ -147,39 +147,62 @@ export function DashboardTab({
           </div>
 
           <div className="divide-y divide-slate-100">
-            {bookings.slice(0, 5).map((b) => (
-              <div
-                key={b.bookingId}
-                onClick={() => setSelectedBooking(b)}
-                className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/90 cursor-pointer transition-colors"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-slate-900 truncate">{b.customerName}</span>
-                    <span
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                        b.status === 'Confirmed' || b.status === 'Voucher Issued' || b.status === 'Completed'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
-                      }`}
-                    >
-                      {b.status}
-                    </span>
+            {bookings.slice(0, 5).map((b) => {
+              const dialNumber = (b.customerPhone || '').replace(/[^0-9+]/g, '')
+              return (
+                <div
+                  key={b.bookingId}
+                  onClick={() => setSelectedBooking(b)}
+                  className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/90 cursor-pointer transition-colors"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-sm text-slate-900 truncate">{b.customerName}</span>
+                      <span
+                        className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          b.status === 'Confirmed' || b.status === 'Voucher Issued' || b.status === 'Completed'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}
+                      >
+                        {b.status}
+                      </span>
+                      {b.callStatus && b.callStatus !== 'Not Called' && (
+                        <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                          {b.callStatus}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate mt-0.5">
+                      <span className="font-mono text-[11px] text-slate-400 mr-1.5">{b.bookingId}</span>
+                      · {b.packageName}
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500 truncate mt-0.5">
-                    <span className="font-mono text-[11px] text-slate-400 mr-1.5">{b.bookingId}</span>
-                    · {b.packageName}
-                  </div>
-                </div>
 
-                <div className="text-right shrink-0">
-                  <div className="font-bold text-slate-900 text-sm tabular-nums font-inter-tight">
-                    ₹{b.totalPrice.toLocaleString('en-IN')}
+                  <div className="text-right shrink-0 flex items-center gap-3">
+                    {dialNumber && (
+                      <a
+                        href={`tel:${dialNumber}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="hidden sm:inline-flex items-center rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        Call
+                      </a>
+                    )}
+                    <div>
+                      <div
+                        className={`font-bold text-sm tabular-nums font-inter-tight ${
+                          b.totalPrice ? 'text-slate-900' : 'text-amber-700'
+                        }`}
+                      >
+                        {b.totalPrice ? `₹${b.totalPrice.toLocaleString('en-IN')}` : 'Quote needed'}
+                      </div>
+                      <span className="text-[11px] text-slate-500 font-medium">Open Audit →</span>
+                    </div>
                   </div>
-                  <span className="text-[11px] text-slate-500 font-medium">Open →</span>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </section>
 
@@ -201,38 +224,59 @@ export function DashboardTab({
           </div>
 
           <div className="divide-y divide-slate-100">
-            {inquiries.slice(0, 5).map((inq) => (
-              <div
-                key={inq.id}
-                onClick={() => setSelectedInquiry(inq)}
-                className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/90 cursor-pointer transition-colors"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-slate-900 truncate">{inq.fullName}</span>
-                    <span
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                        inq.status === 'New'
-                          ? 'bg-blue-50 text-blue-700 border-blue-200'
-                          : 'bg-slate-100 text-slate-700 border-slate-200'
-                      }`}
-                    >
-                      {inq.status}
-                    </span>
+            {inquiries.slice(0, 5).map((inq) => {
+              const dialNumber = (inq.phone || '').replace(/[^0-9+]/g, '')
+              return (
+                <div
+                  key={inq.id}
+                  onClick={() => setSelectedInquiry(inq)}
+                  className="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/90 cursor-pointer transition-colors"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-sm text-slate-900 truncate">{inq.fullName}</span>
+                      <span
+                        className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          inq.status === 'New'
+                            ? 'bg-blue-50 text-blue-700 border-blue-200'
+                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {inq.status}
+                      </span>
+                      {inq.callStatus && inq.callStatus !== 'Not Called' && (
+                        <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                          {inq.callStatus}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate mt-0.5">
+                      {inq.preferredDestination} · {inq.travelMonth} · {inq.phone}
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500 truncate mt-0.5">
-                    {inq.preferredDestination} · {inq.travelMonth} · {inq.phone}
-                  </div>
-                </div>
 
-                <div className="text-right shrink-0">
-                  <div className="text-xs font-semibold text-slate-700 font-mono">
-                    {inq.budgetPerPerson || 'Custom'}
+                  <div className="text-right shrink-0 flex items-center gap-3">
+                    {dialNumber && (
+                      <a
+                        href={`tel:${dialNumber}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="hidden sm:inline-flex items-center rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        Call
+                      </a>
+                    )}
+                    <div>
+                      <div className="text-xs font-semibold text-slate-700 font-mono">
+                        {inq.quotedPrice
+                          ? `₹${inq.quotedPrice.toLocaleString('en-IN')}`
+                          : inq.budgetPerPerson || 'Custom'}
+                      </div>
+                      <span className="text-[11px] text-slate-500 font-medium">Open Audit →</span>
+                    </div>
                   </div>
-                  <span className="text-[11px] text-slate-500 font-medium">Open →</span>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </section>
       </div>

@@ -8,10 +8,12 @@ import type { BookingSubmission, Currency, RouteName, TravelSearch } from '../ty
 
 export interface TripRequestIntent {
   entryId: string
+  packageId?: string
   title: string
   price: number
   returnTo: RouteName
   priceUnit?: string
+  initialHotelType?: BookingSubmission['hotelType']
   image?: string
   detail?: string
   travelSearch?: TravelSearch
@@ -96,7 +98,9 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
   const [travelDate, setTravelDate] = useState(request?.travelSearch?.departure ?? '')
   const [adults, setAdults] = useState(request?.travelSearch?.adults ?? 2)
   const [children, setChildren] = useState(request?.travelSearch?.children ?? 0)
-  const [hotelType, setHotelType] = useState<BookingSubmission['hotelType']>('Flexible')
+  const [hotelType, setHotelType] = useState<BookingSubmission['hotelType']>(
+    request?.initialHotelType ?? 'Flexible',
+  )
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
@@ -117,9 +121,10 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
   const backRoute = request?.returnTo ?? 'packages'
   const hasRate = !!request?.price && request.price > 0
   const priceUnit = request?.priceUnit?.toLowerCase()
-  const estimate = hasRate && request && children === 0
-    ? /^per (person|travell?er|adult)$/.test(priceUnit ?? '') ? Math.round(request.price * adults)
-      : priceUnit === 'per couple' && adults === 2 ? Math.round(request.price) : 0
+  const estimate = hasRate && request
+    ? priceUnit === 'per couple'
+      ? Math.round(request.price * Math.max(1, Math.ceil(adults / 2)))
+      : Math.round(request.price * adults)
     : 0
   const guests = `${adults} ${adults === 1 ? 'adult' : 'adults'}${children ? ` · ${children} ${children === 1 ? 'child' : 'children'}` : ''}`
 
@@ -155,6 +160,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
     const safePackageName =
       fullTitle.length > 255 ? `${fullTitle.slice(0, 252).trimEnd()}...` : fullTitle
     const details = {
+      packageId: request.packageId,
       packageName: safePackageName,
       travelDate,
       adults,
@@ -165,7 +171,8 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
       customerEmail: email.trim(),
       specialRequests: [
         fullTitle.length > 255 ? `Selected Customized Package: ${fullTitle}` : '',
-        request.detail && request.detail !== fullTitle ? `Route / Duration: ${request.detail}` : '',
+        request.detail && request.detail !== fullTitle ? `Route / Tier: ${request.detail}` : '',
+        children > 0 ? `Children included: ${children} (child pricing to be added on final quotation)` : '',
         notes.trim(),
         offerCode.trim() && `Offer code for review: ${offerCode.trim()}`,
       ]
@@ -222,7 +229,7 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 Our travel specialist will review availability and contact you with a personalised quote.
               </p>
             </div>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#e6ece7] bg-white p-4 text-left">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border border-[#e6ece7] bg-white p-4 text-left">
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Request reference</dt>
                 <dd className="quote-reference mt-0.5 font-mono text-base font-bold text-[#072f2b]">{reference}</dd>
@@ -234,12 +241,14 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 </div>
               )}
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Status</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-blue-700">Awaiting confirmation</dd>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Quotation estimate</dt>
+                <dd className="mt-0.5 text-sm font-bold text-[#072f2b]">
+                  {estimate > 0 ? formatPrice(estimate, currency) : 'Custom quote requested'}
+                </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Payment</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-[#173631]">No payment taken</dd>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#5c706a]">Status &amp; Payment</dt>
+                <dd className="mt-0.5 text-sm font-semibold text-blue-700">Pending Review · No payment taken</dd>
               </div>
             </dl>
             <p className="text-xs text-[#52635d]">
@@ -590,9 +599,17 @@ export function TripRequestPage({ request, currency, navigate, onTrack }: {
                 <div className="quote-pricing rounded-2xl border border-blue-200/80 bg-blue-50/70 p-4 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold text-blue-900">
-                      {estimate ? 'Starting estimate for your group' : request.priceUnit ? `Listed rate · ${request.priceUnit}` : 'Listed starting rate'}
+                      {estimate
+                        ? `Estimated quotation (${adults} ${adults === 1 ? 'adult' : 'adults'})`
+                        : request.priceUnit
+                          ? `Listed rate · ${request.priceUnit}`
+                          : 'Listed starting rate'}
                     </p>
-                    <p className="text-[11px] text-blue-700/90 mt-0.5">Final quote confirmed after review</p>
+                    <p className="text-[11px] text-blue-700/90 mt-0.5">
+                      {children > 0
+                        ? `Includes ${children} child/kids to be finalized on call · No online payment`
+                        : 'No online payment · Final quote sent directly to you'}
+                    </p>
                   </div>
                   <strong className="text-xl font-bold text-[#072f2b] shrink-0">
                     {formatPrice(estimate || request.price, currency)}

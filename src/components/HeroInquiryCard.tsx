@@ -33,7 +33,7 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
   const [travelers, setTravelers] = useState('Couple (2 Adults)')
   const [customTravelerCount, setCustomTravelerCount] = useState('8')
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState(false)
+  const [sentRef, setSentRef] = useState('')
   const [error, setError] = useState('')
   const pending = useRef(false)
   const destination = context.destination || selected.trim()
@@ -66,7 +66,7 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
     pending.current = true
     setBusy(true)
     try {
-      await dataStore.addInquiry({
+      const savedId = await dataStore.addInquiry({
         id: `INQ-${crypto.randomUUID()}`,
         fullName: name.trim(),
         phone: phone.trim(),
@@ -87,7 +87,7 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
         status: 'New',
         createdAt: new Date().toISOString(),
       })
-      setSent(true)
+      setSentRef(savedId)
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not send your inquiry. Try again.')
     } finally {
@@ -109,24 +109,41 @@ export function HeroInquiryCard({ context, popularDestinations, onClose }: {
           <Icon name="x" size={18} />
         </button>
       </div>
-      {sent ? (
+      {sentRef ? (
         <div className="space-y-3 pb-2" role="status">
-          <h2 className="text-xl font-bold">Inquiry received</h2>
+          <h2 className="text-xl font-bold text-[#072f2b]">Inquiry received</h2>
           <p className="text-sm text-[#51645d]">
-            Our team has your trip details for {destination}
+            Our team has your trip details for <strong>{destination}</strong>
             {range.start ? ` from ${dateLabel(range.start)} to ${dateLabel(range.end)}` : ''}.
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSent(false)
-              setName('')
-              setPhone('')
-            }}
-            className="rounded-lg border border-[#d5e2da] px-3 py-2 text-sm font-semibold text-[#0b4941]"
-          >
-            Send another inquiry
-          </button>
+          <div className="rounded-xl border border-[#dce5de] bg-[#f7faf8] px-3 py-2 text-xs">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#587068]">Your Reference ID</span>
+            <strong className="font-mono text-sm text-[#072f2b] select-all">{sentRef}</strong>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                window.history.pushState({ bookingLookupReference: sentRef }, '', '#/manage-booking')
+                window.dispatchEvent(new HashChangeEvent('hashchange'))
+              }}
+              className="rounded-lg bg-[#0b4941] px-3 py-2 text-xs font-semibold text-white hover:bg-[#072f2b]"
+            >
+              Track status
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSentRef('')
+                setName('')
+                setPhone('')
+              }}
+              className="rounded-lg border border-[#d5e2da] px-3 py-2 text-xs font-semibold text-[#0b4941]"
+            >
+              Send another
+            </button>
+          </div>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-2.5">

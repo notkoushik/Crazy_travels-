@@ -729,13 +729,24 @@ export const dataStore = {
   updateBookingStatus: async (
     bookingId: string,
     status: BookingSubmission['status'],
-    paymentStatus?: BookingSubmission['paymentStatus']
+    paymentStatusOrUpdates?:
+      | BookingSubmission['paymentStatus']
+      | {
+          paymentStatus?: BookingSubmission['paymentStatus']
+          callStatus?: BookingSubmission['callStatus']
+          adminNotes?: string
+          totalPrice?: number
+        }
   ) => {
     try {
+      const extra =
+        typeof paymentStatusOrUpdates === 'string'
+          ? { paymentStatus: paymentStatusOrUpdates }
+          : (paymentStatusOrUpdates ?? {})
       const res = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}/status`, {
         method: 'PATCH',
         headers: getAdminHeaders(),
-        body: JSON.stringify({ status, paymentStatus }),
+        body: JSON.stringify({ status, ...extra }),
       })
       if (!res.ok) throw new Error('Failed to update booking status')
       await dataStore.fetchAdminData()
@@ -762,13 +773,24 @@ export const dataStore = {
   updateInquiryStatus: async (
     id: string,
     status: InquirySubmission['status'],
-    assignedAgent?: string
+    agentOrUpdates?:
+      | string
+      | {
+          assignedAgent?: string
+          callStatus?: InquirySubmission['callStatus']
+          adminNotes?: string
+          quotedPrice?: number
+        }
   ) => {
     try {
+      const extra =
+        typeof agentOrUpdates === 'string'
+          ? { assignedAgent: agentOrUpdates }
+          : (agentOrUpdates ?? {})
       const res = await fetch(`/api/inquiries/${encodeURIComponent(id)}/status`, {
         method: 'PATCH',
         headers: getAdminHeaders(),
-        body: JSON.stringify({ status, assignedAgent }),
+        body: JSON.stringify({ status, ...extra }),
       })
       if (!res.ok) throw new Error('Failed to update inquiry status')
       await dataStore.fetchAdminData()

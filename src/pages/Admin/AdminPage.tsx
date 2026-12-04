@@ -33,9 +33,9 @@ import { PackageEditor } from './components/PackageEditor'
 import { StayEditor } from './components/StayEditor'
 import { OfferModal } from './modals/OfferModal'
 
-// Drawers
-import { BookingDrawer } from './drawers/BookingDrawer'
-import { InquiryDrawer } from './drawers/InquiryDrawer'
+// Audit Views
+import { BookingAuditView } from './components/BookingAuditView'
+import { InquiryAuditView } from './components/InquiryAuditView'
 
 const adminTabs = {
   dashboard: 'Dashboard',
@@ -66,8 +66,15 @@ function AdminDashboardContent({
   const [, tab, mode, recordId] = route.split('/')
   const activeTab = (Object.keys(adminTabs) as AdminTab[]).find((item) => item === tab) ?? 'dashboard'
   const editorOpen = (mode === 'new' || mode === 'edit') && ['packages', 'stays', 'destinations'].includes(activeTab)
+  const auditBookingId = activeTab === 'bookings' && mode === 'view' && recordId ? decodeURIComponent(recordId) : null
+  const auditInquiryId = activeTab === 'inquiries' && mode === 'view' && recordId ? decodeURIComponent(recordId) : null
+  const auditOpen = Boolean(auditBookingId || auditInquiryId)
   const setActiveTab = (next: AdminTab) => navigate(next === 'dashboard' ? 'admin' : `admin/${next}`)
   const closeEditor = () => setActiveTab(activeTab)
+  const openBookingAudit = (booking: BookingSubmission) =>
+    navigate(`admin/bookings/view/${encodeURIComponent(booking.bookingId)}`)
+  const openInquiryAudit = (inquiry: InquirySubmission) =>
+    navigate(`admin/inquiries/view/${encodeURIComponent(inquiry.id)}`)
   const workArea = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -79,9 +86,8 @@ function AdminDashboardContent({
   const [editingOffer, setEditingOffer] = useState<OfferItem | null>(null)
   const [isNewOffer, setIsNewOffer] = useState(false)
 
-  // Drawers state
-  const [selectedBooking, setSelectedBooking] = useState<BookingSubmission | null>(null)
-  const [selectedInquiry, setSelectedInquiry] = useState<InquirySubmission | null>(null)
+  const auditBooking = auditBookingId ? store.bookings.find((b) => b.bookingId === auditBookingId) ?? null : null
+  const auditInquiry = auditInquiryId ? store.inquiries.find((i) => i.id === auditInquiryId) ?? null : null
 
   // Booking status filter
   const [bookingFilter, setBookingFilter] = useState<string>('ALL')
@@ -185,7 +191,7 @@ function AdminDashboardContent({
     setIsNewOffer(true)
   }
 
-  // Handlers - Bookings & Inquiries Status
+  // Handlers - Bookings & Inquiries Status & Dedicated Audit
   const handleUpdateBookingStatus = async (
     bookingId: string,
     status: BookingSubmission['status']
@@ -198,13 +204,17 @@ function AdminDashboardContent({
     }
   }
 
-  const handleIssueVoucher = async (booking: BookingSubmission) => {
+  const handleSaveBookingAudit = async (
+    bookingId: string,
+    status: BookingSubmission['status'],
+    updates: Parameters<typeof store.updateBookingStatus>[2]
+  ) => {
     try {
-      await store.updateBookingStatus(booking.bookingId, 'Voucher Issued')
-      onToast(`Voucher status updated for #${booking.bookingId}.`)
-      setSelectedBooking(null)
+      await store.updateBookingStatus(bookingId, status, updates)
+      onToast(`Booking ${bookingId} audit saved (${status})`)
     } catch (err: any) {
-      onToast(`Error issuing voucher: ${err.message}`)
+      onToast(`Failed to save booking audit: ${err.message}`)
+      throw err
     }
   }
 
@@ -214,6 +224,20 @@ function AdminDashboardContent({
       onToast(`Inquiry ${id} updated in PostgreSQL as ${status}!`)
     } catch (err: any) {
       onToast(`Failed to update inquiry: ${err.message}`)
+    }
+  }
+
+  const handleSaveInquiryAudit = async (
+    id: string,
+    status: InquirySubmission['status'],
+    updates: Parameters<typeof store.updateInquiryStatus>[2]
+  ) => {
+    try {
+      await store.updateInquiryStatus(id, status, updates)
+      onToast(`Lead ${id} audit saved (${status})`)
+    } catch (err: any) {
+      onToast(`Failed to save lead audit: ${err.message}`)
+      throw err
     }
   }
 
@@ -290,8 +314,8 @@ function AdminDashboardContent({
               bookings={store.bookings}
               inquiries={store.inquiries}
               setActiveTab={setActiveTab}
-              setSelectedBooking={setSelectedBooking}
-              setSelectedInquiry={setSelectedInquiry}
+              setSelectedBooking={openBookingAudit}
+              setSelectedInquiry={openInquiryAudit}
               onAddNewDestination={() => navigate('admin/destinations/new')}
               onAddNewPackage={() => navigate('admin/packages/new')}
             />
@@ -339,21 +363,69 @@ function AdminDashboardContent({
           )}
 
           {activeTab === 'bookings' && (
-            <BookingsTab
-              bookings={store.bookings}
-              bookingFilter={bookingFilter}
-              setBookingFilter={setBookingFilter}
-              onSelectBooking={setSelectedBooking}
-              onUpdateBookingStatus={handleUpdateBookingStatus}
-            />
+            auditBooking ? (
+              <BookingAuditView
+                booking={auditBooking}
+                packages={store.packages}
+                onBack={() => setActiveTab('bookings')}
+                onNavigateDashboard={() => setActiveTab('dashboard')}
+                onNavigate={navigate}
+                onSaveAudit={handleSaveBookingAudit}
+                onToast={onToast}
+              />
+            ) : auditBookingId ? (
+              <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center">
+                <p className="text-base font-bold text-slate-900">Booking {auditBookingId} not found</p>
+                <p className="mt-1 text-sm text-slate-500">It may have been removed or is still loading.</p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('bookings')}
+                  className="mt-5 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+                >
+                  Back to Bookings
+                </button>
+              </div>
+            ) : (
+              <BookingsTab
+                bookings={store.bookings}
+                bookingFilter={bookingFilter}
+                setBookingFilter={setBookingFilter}
+                onSelectBooking={openBookingAudit}
+                onUpdateBookingStatus={handleUpdateBookingStatus}
+              />
+            )
           )}
 
           {activeTab === 'inquiries' && (
-            <InquiriesTab
-              inquiries={store.inquiries}
-              onUpdateInquiryStatus={handleUpdateInquiryStatus}
-              onSelectInquiry={setSelectedInquiry}
-            />
+            auditInquiry ? (
+              <InquiryAuditView
+                inquiry={auditInquiry}
+                packages={store.packages}
+                onBack={() => setActiveTab('inquiries')}
+                onNavigateDashboard={() => setActiveTab('dashboard')}
+                onNavigate={navigate}
+                onSaveAudit={handleSaveInquiryAudit}
+                onToast={onToast}
+              />
+            ) : auditInquiryId ? (
+              <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center">
+                <p className="text-base font-bold text-slate-900">Lead {auditInquiryId} not found</p>
+                <p className="mt-1 text-sm text-slate-500">It may have been removed or is still loading.</p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('inquiries')}
+                  className="mt-5 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+                >
+                  Back to Custom Leads
+                </button>
+              </div>
+            ) : (
+              <InquiriesTab
+                inquiries={store.inquiries}
+                onUpdateInquiryStatus={handleUpdateInquiryStatus}
+                onSelectInquiry={openInquiryAudit}
+              />
+            )
           )}
 
           {activeTab === 'offers' && (
@@ -423,22 +495,7 @@ function AdminDashboardContent({
         />
       )}
 
-      {/* Drawers */}
-      {selectedBooking && (
-        <BookingDrawer
-          booking={selectedBooking}
-          onClose={() => setSelectedBooking(null)}
-          onIssueVoucher={() => handleIssueVoucher(selectedBooking)}
-        />
-      )}
 
-      {selectedInquiry && (
-        <InquiryDrawer
-          inquiry={selectedInquiry}
-          onClose={() => setSelectedInquiry(null)}
-          onUpdateStatus={handleUpdateInquiryStatus}
-        />
-      )}
     </div>
   )
 }

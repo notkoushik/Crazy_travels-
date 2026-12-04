@@ -40,7 +40,11 @@ interface PackageDetailPageProps {
   destinations?: DestinationItem[]
   reels?: InstagramReelItem[]
   navigate: (route: RouteName) => void
-  onBook: (title: string, price: number) => void
+  onBook: (
+    title: string,
+    price: number,
+    meta?: { tierName?: string; seasonLabel?: string },
+  ) => void
   onOpenStory?: (
     story: InstagramReelItem,
     index?: number,
@@ -1829,11 +1833,16 @@ export function PackageDetailPage({
             <div className="space-y-2.5">
               <button
                 type="button"
-                onClick={() => onBook(customizedBookingTitle, finalPrice)}
+                onClick={() =>
+                  onBook(customizedBookingTitle, finalPrice, {
+                    tierName: activeTier?.name,
+                    seasonLabel: selectedSeason === 'season' ? 'Peak Season' : 'Off-Season',
+                  })
+                }
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ef4934] px-4 text-sm font-bold text-white shadow-md shadow-[#ef4934]/25 hover:bg-[#d83e2a]"
               >
                 <Icon name="calendar" size={17} className="shrink-0" />
-                <span>Book / Request Quote</span>
+                <span>Proceed to Quote Checkout</span>
               </button>
 
               <a

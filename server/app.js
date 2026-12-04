@@ -84,9 +84,35 @@ function sanitizeText(str) {
 }
 
 const localToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
-const bookingStatuses = new Set(['Pending', 'Confirmed', 'Voucher Issued', 'Completed', 'Cancelled'])
+const bookingStatuses = new Set([
+  'Pending',
+  'Acknowledged',
+  'Will Contact Soon',
+  'Contacted',
+  'Need Confirmation',
+  'Confirmed',
+  'Voucher Issued',
+  'Completed',
+  'Cancelled',
+])
 const paymentStatuses = new Set(['Unpaid', 'Deposit Paid', 'Fully Paid', 'Refunded'])
-const inquiryStatuses = new Set(['New', 'Contacted', 'Quoted', 'Converted', 'Closed'])
+const inquiryStatuses = new Set([
+  'New',
+  'Acknowledged',
+  'Will Contact Soon',
+  'Contacted',
+  'Need Confirmation',
+  'Quoted',
+  'Converted',
+  'Closed',
+])
+const callStatuses = new Set([
+  'Not Called',
+  'Call Attempted',
+  'Spoke — Need Confirmation',
+  'Call Done — Confirmed',
+  'WhatsApp Only',
+])
 
 const app = express()
 
@@ -161,34 +187,78 @@ app.post('/api/bookings/lookup', lookupLimiter, async (req, res) => {
       [cleanInputId]
     )
 
-    if (rows.length === 0) {
-      return res.status(404).json({
-        error: 'Not Found',
-        message: 'No matching reservation found for the provided Booking Reference and Phone number.',
+    if (rows.length > 0) {
+      const booking = rows[0]
+      if (normalizeBookingPhone(booking.customer_phone) !== cleanInputPhone) {
+        return res.status(404).json({
+          error: 'Not Found',
+          message: 'No matching reservation found for the provided Booking Reference and Phone number.',
+        })
+      }
+
+      res.set('Cache-Control', 'no-store')
+      return res.json({
+        success: true,
+        booking: {
+          recordType: 'booking',
+          bookingId: booking.booking_id,
+          packageId: booking.package_id || undefined,
+          packageName: booking.package_name,
+          travelDate: booking.travel_date,
+          adults: booking.adults,
+          children: booking.children,
+          hotelType: booking.hotel_type,
+          totalPrice: booking.total_price ?? 0,
+          status: booking.status,
+          callStatus: booking.call_status || 'Not Called',
+          adminNotes: booking.admin_notes || '',
+          paymentStatus: booking.payment_status,
+          submittedAt: booking.submitted_at,
+          statusUpdatedAt: booking.status_updated_at || booking.submitted_at,
+        },
       })
     }
 
-    const booking = rows[0]
-    if (normalizeBookingPhone(booking.customer_phone) !== cleanInputPhone) {
+    // Fallback: check custom trip inquiries (INQ-... / SUP-...)
+    const inqRes = await pool.query(
+      'SELECT * FROM inquiries WHERE UPPER(id) = $1 LIMIT 1',
+      [cleanInputId]
+    )
+
+    if (inqRes.rows.length === 0) {
       return res.status(404).json({
         error: 'Not Found',
-        message: 'No matching reservation found for the provided Booking Reference and Phone number.',
+        message: 'No matching booking or inquiry found for that Reference ID and Phone number.',
+      })
+    }
+
+    const inq = inqRes.rows[0]
+    if (normalizeBookingPhone(inq.phone) !== cleanInputPhone) {
+      return res.status(404).json({
+        error: 'Not Found',
+        message: 'No matching booking or inquiry found for that Reference ID and Phone number.',
       })
     }
 
     res.set('Cache-Control', 'no-store')
-    res.json({
+    return res.json({
       success: true,
       booking: {
-        bookingId: booking.booking_id,
-        packageName: booking.package_name,
-        travelDate: booking.travel_date,
-        adults: booking.adults,
-        children: booking.children,
-        hotelType: booking.hotel_type,
-        status: booking.status,
-        paymentStatus: booking.payment_status,
-        submittedAt: booking.submitted_at,
+        recordType: 'inquiry',
+        bookingId: inq.id,
+        packageName: inq.travel_details?.sourceTitle || inq.preferred_destination || 'Custom Trip Inquiry',
+        travelDate: inq.travel_month || 'Flexible',
+        adults: 0,
+        children: 0,
+        travelersCount: inq.travelers_count || '',
+        hotelType: 'Flexible',
+        totalPrice: inq.quoted_price ?? 0,
+        status: inq.status,
+        callStatus: inq.call_status || 'Not Called',
+        adminNotes: inq.admin_notes || '',
+        paymentStatus: 'Unpaid',
+        submittedAt: inq.created_at,
+        statusUpdatedAt: inq.status_updated_at || inq.created_at,
       },
     })
   } catch (err) {
@@ -909,11 +979,29 @@ app.delete('/api/packages/:id', requireAdminAuth, async (req, res) => {
 // ========================================================
 // 3. BOOKINGS & OPERATIONS (PII RESTRICTED TO ADMIN)
 // ========================================================
+let bookingsAuditSchema
+const ensureBookingsAuditSchema = () => {
+  bookingsAuditSchema ??= pool
+    .query(`
+      ALTER TABLE bookings ADD COLUMN IF NOT EXISTS package_id VARCHAR(120);
+      ALTER TABLE bookings ADD COLUMN IF NOT EXISTS call_status VARCHAR(60) DEFAULT 'Not Called';
+      ALTER TABLE bookings ADD COLUMN IF NOT EXISTS admin_notes TEXT DEFAULT '';
+      ALTER TABLE bookings ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMPTZ DEFAULT NOW();
+    `)
+    .catch((error) => {
+      bookingsAuditSchema = undefined
+      throw error
+    })
+  return bookingsAuditSchema
+}
+
 app.get('/api/bookings', requireAdminAuth, async (req, res) => {
   try {
+    await ensureBookingsAuditSchema().catch(() => {})
     const { rows } = await pool.query('SELECT * FROM bookings ORDER BY submitted_at DESC')
     const formatted = rows.map((r) => ({
       bookingId: r.booking_id,
+      packageId: r.package_id || undefined,
       packageName: r.package_name,
       travelDate: r.travel_date,
       adults: r.adults,
@@ -926,6 +1014,9 @@ app.get('/api/bookings', requireAdminAuth, async (req, res) => {
       totalPrice: r.total_price,
       status: r.status,
       paymentStatus: r.payment_status,
+      callStatus: r.call_status || 'Not Called',
+      adminNotes: r.admin_notes || '',
+      statusUpdatedAt: r.status_updated_at || r.submitted_at,
       submittedAt: r.submitted_at,
     }))
     res.json(formatted)
@@ -937,8 +1028,10 @@ app.get('/api/bookings', requireAdminAuth, async (req, res) => {
 // Public booking submission with rate-limiting and sanitization
 app.post('/api/bookings', publicSubmissionLimiter, async (req, res) => {
   try {
+    await ensureBookingsAuditSchema().catch(() => {})
     const b = req.body || {}
     const bookingId = sanitizeText(b.bookingId).toUpperCase() || `CT-${crypto.randomUUID().slice(0, 13).replace('-', '').toUpperCase()}`
+    const packageId = typeof b.packageId === 'string' ? sanitizeText(b.packageId).slice(0, 120) : ''
     const customerName = sanitizeText(b.customerName)
     const customerEmail = sanitizeText(b.customerEmail)
     const customerPhone = sanitizeText(b.customerPhone)
@@ -965,12 +1058,12 @@ app.post('/api/bookings', publicSubmissionLimiter, async (req, res) => {
     }
 
     const details = [
-      bookingId, packageName, travelDate, adults, children,
+      bookingId, packageId || null, packageName, travelDate, adults, children,
       hotelType, customerName, customerEmail, customerPhone, specialRequests, totalPrice,
     ]
     const inserted = await pool.query(
-      `INSERT INTO bookings (booking_id, package_name, travel_date, adults, children, hotel_type, customer_name, customer_email, customer_phone, special_requests, total_price, status, payment_status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'Pending', 'Unpaid')
+      `INSERT INTO bookings (booking_id, package_id, package_name, travel_date, adults, children, hotel_type, customer_name, customer_email, customer_phone, special_requests, total_price, status, payment_status, call_status, status_updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'Pending', 'Unpaid', 'Not Called', NOW())
        ON CONFLICT (booking_id) DO NOTHING RETURNING booking_id`,
       details,
     )
@@ -980,7 +1073,7 @@ app.post('/api/bookings', publicSubmissionLimiter, async (req, res) => {
          WHERE booking_id = $1 AND package_name = $2 AND travel_date = $3 AND adults = $4
          AND children = $5 AND hotel_type = $6 AND customer_name = $7 AND customer_email = $8
          AND customer_phone = $9 AND special_requests = $10 AND total_price = $11`,
-        details,
+        [bookingId, packageName, travelDate, adults, children, hotelType, customerName, customerEmail, customerPhone, specialRequests, totalPrice],
       )
       if (!previous.rows.length) return res.status(409).json({ error: 'This reference is already in use. Return to the journey and start a new request.' })
     }
@@ -992,21 +1085,42 @@ app.post('/api/bookings', publicSubmissionLimiter, async (req, res) => {
 
 app.patch('/api/bookings/:bookingId/status', requireAdminAuth, async (req, res) => {
   try {
+    await ensureBookingsAuditSchema().catch(() => {})
     const { bookingId } = req.params
-    const { status, paymentStatus } = req.body
-    if ((!status && !paymentStatus) || (status && !bookingStatuses.has(status)) || (paymentStatus && !paymentStatuses.has(paymentStatus))) {
-      return res.status(400).json({ error: 'Choose a valid booking or payment status.' })
+    const { status, paymentStatus, callStatus, adminNotes, totalPrice } = req.body || {}
+    const parsedPrice = totalPrice !== undefined && totalPrice !== null ? Number(totalPrice) : null
+
+    if (
+      (status === undefined && paymentStatus === undefined && callStatus === undefined && adminNotes === undefined && parsedPrice === null) ||
+      (status !== undefined && !bookingStatuses.has(status)) ||
+      (paymentStatus !== undefined && !paymentStatuses.has(paymentStatus)) ||
+      (callStatus !== undefined && !callStatuses.has(callStatus)) ||
+      (adminNotes !== undefined && (typeof adminNotes !== 'string' || adminNotes.length > 1500)) ||
+      (parsedPrice !== null && (!Number.isInteger(parsedPrice) || parsedPrice < 0 || parsedPrice > 2_147_483_647))
+    ) {
+      return res.status(400).json({ error: 'Choose valid booking status, call status, or quotation details.' })
     }
 
     const result = await pool.query(
       `UPDATE bookings
        SET status = COALESCE($1, status),
-           payment_status = COALESCE($2, payment_status)
-       WHERE booking_id = $3`,
-      [status, paymentStatus, bookingId]
+           payment_status = COALESCE($2, payment_status),
+           call_status = COALESCE($3, call_status),
+           admin_notes = COALESCE($4, admin_notes),
+           total_price = COALESCE($5, total_price),
+           status_updated_at = NOW()
+       WHERE booking_id = $6`,
+      [
+        status ?? null,
+        paymentStatus ?? null,
+        callStatus ?? null,
+        adminNotes !== undefined ? sanitizeText(adminNotes) : null,
+        parsedPrice,
+        bookingId,
+      ]
     )
     if (!result.rowCount) return res.status(404).json({ error: 'Booking not found.' })
-    res.json({ success: true, bookingId, status, paymentStatus })
+    res.json({ success: true, bookingId, status, paymentStatus, callStatus, adminNotes, totalPrice: parsedPrice })
   } catch (err) {
     res.status(500).json({ error: err.message })
   }
@@ -1025,8 +1139,26 @@ app.delete('/api/bookings/:bookingId', requireAdminAuth, async (req, res) => {
 // ========================================================
 // 4. CUSTOM TRIP INQUIRIES (CRM LEADS - RESTRICTED TO ADMIN)
 // ========================================================
+let inquiryDetailsSchema
+const ensureInquiryDetailsSchema = () => {
+  inquiryDetailsSchema ??= pool
+    .query(`
+      ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS travel_details JSONB;
+      ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS call_status VARCHAR(60) DEFAULT 'Not Called';
+      ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS admin_notes TEXT DEFAULT '';
+      ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS quoted_price INTEGER DEFAULT 0;
+      ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMPTZ DEFAULT NOW();
+    `)
+    .catch((error) => {
+      inquiryDetailsSchema = undefined
+      throw error
+    })
+  return inquiryDetailsSchema
+}
+
 app.get('/api/inquiries', requireAdminAuth, async (req, res) => {
   try {
+    await ensureInquiryDetailsSchema().catch(() => {})
     const { rows } = await pool.query('SELECT * FROM inquiries ORDER BY created_at DESC')
     const formatted = rows.map((r) => ({
       id: r.id,
@@ -1046,6 +1178,10 @@ app.get('/api/inquiries', requireAdminAuth, async (req, res) => {
       notes: r.notes,
       status: r.status,
       assignedAgent: r.assigned_agent,
+      callStatus: r.call_status || 'Not Called',
+      adminNotes: r.admin_notes || '',
+      quotedPrice: r.quoted_price ?? 0,
+      statusUpdatedAt: r.status_updated_at || r.created_at,
       createdAt: r.created_at,
     }))
     res.json(formatted)
@@ -1053,15 +1189,6 @@ app.get('/api/inquiries', requireAdminAuth, async (req, res) => {
     res.status(500).json({ error: err.message })
   }
 })
-
-let inquiryDetailsSchema
-const ensureInquiryDetailsSchema = () => {
-  inquiryDetailsSchema ??= pool.query('ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS travel_details JSONB').catch((error) => {
-    inquiryDetailsSchema = undefined
-    throw error
-  })
-  return inquiryDetailsSchema
-}
 
 function isTravelDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -1131,21 +1258,41 @@ app.post('/api/inquiries', publicSubmissionLimiter, async (req, res) => {
 
 app.patch('/api/inquiries/:id/status', requireAdminAuth, async (req, res) => {
   try {
+    await ensureInquiryDetailsSchema().catch(() => {})
     const { id } = req.params
-    const { status, assignedAgent } = req.body
-    if ((status && !inquiryStatuses.has(status)) || (assignedAgent != null && (typeof assignedAgent !== 'string' || assignedAgent.length > 120))) {
-      return res.status(400).json({ error: 'Choose a valid inquiry status and agent name.' })
+    const { status, assignedAgent, callStatus, adminNotes, quotedPrice } = req.body || {}
+    const parsedPrice = quotedPrice !== undefined && quotedPrice !== null ? Number(quotedPrice) : null
+
+    if (
+      (status !== undefined && !inquiryStatuses.has(status)) ||
+      (assignedAgent != null && (typeof assignedAgent !== 'string' || assignedAgent.length > 120)) ||
+      (callStatus !== undefined && !callStatuses.has(callStatus)) ||
+      (adminNotes !== undefined && (typeof adminNotes !== 'string' || adminNotes.length > 1500)) ||
+      (parsedPrice !== null && (!Number.isInteger(parsedPrice) || parsedPrice < 0 || parsedPrice > 2_147_483_647))
+    ) {
+      return res.status(400).json({ error: 'Choose a valid inquiry status, call status, or quotation details.' })
     }
 
     const result = await pool.query(
       `UPDATE inquiries
        SET status = COALESCE($1, status),
-           assigned_agent = COALESCE($2, assigned_agent)
-       WHERE id = $3`,
-      [status, assignedAgent, id]
+           assigned_agent = COALESCE($2, assigned_agent),
+           call_status = COALESCE($3, call_status),
+           admin_notes = COALESCE($4, admin_notes),
+           quoted_price = COALESCE($5, quoted_price),
+           status_updated_at = NOW()
+       WHERE id = $6`,
+      [
+        status ?? null,
+        assignedAgent ?? null,
+        callStatus ?? null,
+        adminNotes !== undefined ? sanitizeText(adminNotes) : null,
+        parsedPrice,
+        id,
+      ]
     )
     if (!result.rowCount) return res.status(404).json({ error: 'Inquiry not found.' })
-    res.json({ success: true, id, status, assignedAgent })
+    res.json({ success: true, id, status, assignedAgent, callStatus, adminNotes, quotedPrice: parsedPrice })
   } catch (err) {
     res.status(500).json({ error: err.message })
   }

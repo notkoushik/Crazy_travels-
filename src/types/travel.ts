@@ -329,6 +329,10 @@ export type RouteName =
 
 export type BookingStatus =
   | 'Pending'
+  | 'Acknowledged'
+  | 'Will Contact Soon'
+  | 'Contacted'
+  | 'Need Confirmation'
   | 'Confirmed'
   | 'Voucher Issued'
   | 'Completed'
@@ -340,8 +344,16 @@ export type PaymentStatus =
   | 'Fully Paid'
   | 'Refunded'
 
+export type CallStatus =
+  | 'Not Called'
+  | 'Call Attempted'
+  | 'Spoke — Need Confirmation'
+  | 'Call Done — Confirmed'
+  | 'WhatsApp Only'
+
 export interface BookingSubmission {
   bookingId: string
+  packageId?: string
   packageName: string
   travelDate: string
   adults: number
@@ -355,11 +367,17 @@ export interface BookingSubmission {
   submittedAt: string
   status?: BookingStatus
   paymentStatus?: PaymentStatus
+  callStatus?: CallStatus
+  adminNotes?: string
+  statusUpdatedAt?: string
 }
 
 export type InquiryStatus =
   | 'New'
+  | 'Acknowledged'
+  | 'Will Contact Soon'
   | 'Contacted'
+  | 'Need Confirmation'
   | 'Quoted'
   | 'Converted'
   | 'Closed'
@@ -382,5 +400,9 @@ export interface InquirySubmission {
   notes?: string
   status: InquiryStatus
   assignedAgent?: string
+  callStatus?: CallStatus
+  adminNotes?: string
+  quotedPrice?: number
+  statusUpdatedAt?: string
   createdAt: string
 }

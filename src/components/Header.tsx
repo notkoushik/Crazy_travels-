@@ -78,10 +78,10 @@ export function Header({
             type="button"
             onClick={() => handleNav('manage-booking')}
             className="site-nav-action site-account-button"
-            aria-label="Track trip"
+            aria-label="Track Booking"
           >
             <Icon name="calendar" size={17} />
-            <span>Track trip</span>
+            <span>Track Booking</span>
           </button>
           <button
             type="button"
@@ -111,7 +111,7 @@ export function Header({
           ))}
         </div>
         <div className="site-mobile-tools">
-          <button type="button" onClick={() => handleNav('manage-booking')}>Manage My Booking</button>
+          <button type="button" onClick={() => handleNav('manage-booking')}>Track Booking &amp; Quotes</button>
           <button type="button" onClick={() => handleNav('contact')}>Contact Us</button>
           <button type="button" onClick={() => handleNav('help')}>Help Centre</button>
           <a

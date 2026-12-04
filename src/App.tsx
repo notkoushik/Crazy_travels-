@@ -248,6 +248,7 @@ export default function App() {
     price: number,
     selectedPackageId?: string,
     customAdults?: number,
+    meta?: { tierName?: string; seasonLabel?: string },
   ) => {
     const pkg = selectedPackageId
       ? catalogPackages.find((item) => item.id === selectedPackageId)
@@ -262,14 +263,25 @@ export default function App() {
             guests: String(Math.min(99, customAdults)),
           }
         : travelSearch
+    const tierSuffix = meta?.tierName
+      ? ` · ${meta.tierName}${meta.seasonLabel ? ` (${meta.seasonLabel})` : ''}`
+      : ''
+    const initialHotelType =
+      meta?.tierName && /premium/i.test(meta.tierName)
+        ? 'Deluxe'
+        : meta?.tierName && /standard/i.test(meta.tierName)
+          ? 'Standard'
+          : undefined
     const request: TripRequestIntent = {
       entryId: crypto.randomUUID(),
+      packageId: pkg?.id ?? selectedPackageId,
       title,
       price,
       returnTo: route,
       priceUnit: pkg ? getPackageLowestPrice(pkg).perUnit : undefined,
+      initialHotelType,
       image: pkg?.image ?? routeDestination?.image,
-      detail: pkg?.duration ?? routeDestination?.city,
+      detail: `${pkg?.duration ?? routeDestination?.city ?? ''}${tierSuffix}`.trim(),
       travelSearch: effectiveSearch,
     }
     setSavedDrawerOpen(false)
@@ -332,7 +344,7 @@ export default function App() {
           destinations={catalogDestinations}
           reels={catalogReels}
           navigate={navigate}
-          onBook={(title, price) => handleOpenBooking(title, price, pkg.id)}
+          onBook={(title, price, meta) => handleOpenBooking(title, price, pkg.id, undefined, meta)}
           onOpenStory={handleOpenStory}
           saved={saved.includes(pkg.id)}
           onToggleSave={() => toggleSaved(pkg.id)}

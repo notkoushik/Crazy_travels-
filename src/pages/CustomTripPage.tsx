@@ -48,7 +48,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [notes, setNotes] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+  const [submittedRef, setSubmittedRef] = useState('')
 
   const availableDests = [...new Set(catalogDestinations.map(({ city }) => city))]
 
@@ -66,7 +66,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
     }
     const inqId = `INQ-${Math.floor(1000 + Math.random() * 9000)}`
     try {
-      await dataStore.addInquiry({
+      const savedId = await dataStore.addInquiry({
         id: inqId,
         fullName: name,
         email,
@@ -81,7 +81,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
         assignedAgent: 'Unassigned',
         createdAt: new Date().toISOString(),
       })
-      setSubmitted(true)
+      setSubmittedRef(savedId)
       onToast('Your tailor-made itinerary request has been received.')
     } catch (err) {
       console.error('Failed to submit inquiry:', err)
@@ -113,7 +113,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
           {/* Left Form: Wizard Steps */}
           <div className="lg:col-span-2">
             <div className="bg-white p-8 sm:p-10 rounded-3xl border border-gray-100 shadow-sm space-y-8">
-              {submitted ? (
+              {submittedRef ? (
                 <div className="text-center py-12 space-y-4">
                   <div className="w-16 h-16 rounded-full bg-green-100 text-green-700 flex items-center justify-center mx-auto">
                     <Icon name="check" size={32} />
@@ -121,10 +121,23 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
                   <h3 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900">
                     Your Custom Itinerary Is Being Designed!
                   </h3>
+                  <div className="inline-block rounded-xl border border-[#dce5de] bg-[#f7faf8] px-4 py-2 text-xs">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#587068]">Tracking Reference</span>
+                    <strong className="font-mono text-base text-[#072f2b] select-all">{submittedRef}</strong>
+                  </div>
                   <p className="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
                     Thank you, <strong>{name}</strong>. Our travel team will review your preferences and contact you at <strong>{phone}</strong> to discuss your itinerary.
                   </p>
-                  <div className="pt-4 flex justify-center gap-4">
+                  <div className="pt-4 flex flex-wrap justify-center gap-3">
+                    <button
+                      onClick={() => {
+                        window.history.pushState({ bookingLookupReference: submittedRef }, '', '#/manage-booking')
+                        navigate('manage-booking')
+                      }}
+                      className="px-6 py-2.5 rounded-full bg-[#ef4934] text-white text-xs font-bold hover:bg-[#d83e2a]"
+                    >
+                      Track Lead Status
+                    </button>
                     <button
                       onClick={() => navigate('packages')}
                       className="px-6 py-2.5 rounded-full bg-[#0b4941] text-white text-xs font-bold"
@@ -133,7 +146,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
                     </button>
                     <button
                       onClick={() => {
-                        setSubmitted(false)
+                        setSubmittedRef('')
                         setStep(1)
                       }}
                       className="px-6 py-2.5 rounded-full border border-gray-200 text-gray-700 text-xs font-bold hover:bg-gray-50"

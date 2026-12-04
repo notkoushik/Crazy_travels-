@@ -32,17 +32,26 @@ export function BookingsTab({
             Customer Bookings & Operations
           </h1>
           <p className="text-xs md:text-sm text-slate-500 mt-1">
-            Track reservation lifecycles, payment schedules, and traveler requests.
+            Quotation-based reservation requests. Tap any booking to open the full audit & package view.
           </p>
         </div>
 
         {/* Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-          {['ALL', 'Confirmed', 'Voucher Issued', 'Pending', 'Completed'].map((filter) => (
+          {[
+            'ALL',
+            'Pending',
+            'Acknowledged',
+            'Will Contact Soon',
+            'Contacted',
+            'Need Confirmation',
+            'Confirmed',
+            'Completed',
+          ].map((filter) => (
             <button
               key={filter}
               onClick={() => setBookingFilter(filter)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
+              className={`shrink-0 px-3 py-1.5 rounded-lg font-medium transition-all ${
                 bookingFilter === filter
                   ? 'bg-slate-900 text-white shadow-2xs font-inter-tight'
                   : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -61,69 +70,111 @@ export function BookingsTab({
             <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase font-semibold text-[11px] tracking-wider font-inter-tight">
               <tr>
                 <th className="py-3 px-4">Booking Ref</th>
-                <th className="py-3 px-4">Traveler</th>
+                <th className="py-3 px-4">Traveler & Contact</th>
                 <th className="py-3 px-4">Package</th>
                 <th className="py-3 px-4">Date & Pax</th>
-                <th className="py-3 px-4">Total Amount</th>
-                <th className="py-3 px-4">Status Workflow</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">Quotation & Call</th>
+                <th className="py-3 px-4">Customer Status</th>
+                <th className="py-3 px-4 text-right">Audit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
-              {filteredBookings.map((b) => (
-                <tr key={b.bookingId} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3.5 px-4 font-mono font-semibold text-slate-900">
-                    {b.bookingId}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="font-semibold text-slate-900 font-inter-tight">{b.customerName}</div>
-                    <div className="text-slate-400 text-[11px]">{b.customerPhone}</div>
-                  </td>
-                  <td className="py-3.5 px-4 font-medium text-slate-800 max-w-[200px] truncate">
-                    {b.packageName}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="text-slate-800 font-medium">{b.travelDate}</div>
-                    <div className="text-slate-400 text-[11px]">
-                      {b.adults} adults{b.children ? `, ${b.children} kids` : ''} · {b.hotelType}
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="font-mono font-bold text-slate-900 font-inter-tight">
-                      {b.totalPrice ? `₹${b.totalPrice.toLocaleString('en-IN')}` : 'Quote pending'}
-                    </div>
-                    <span className="text-[10px] text-emerald-600 font-medium">
-                      {b.paymentStatus || 'Unpaid'}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <select
-                      value={b.status || 'Pending'}
-                      onChange={(e) =>
-                        onUpdateBookingStatus(
-                          b.bookingId,
-                          e.target.value as BookingSubmission['status']
-                        )
-                      }
-                      className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1 outline-none focus:ring-1 focus:ring-slate-900"
-                    >
-                      <option value="Pending">Pending</option>
-                      <option value="Confirmed">Confirmed</option>
-                      <option value="Voucher Issued">Voucher Issued</option>
-                      <option value="Completed">Completed</option>
-                      <option value="Cancelled">Cancelled</option>
-                    </select>
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <button
-                      onClick={() => onSelectBooking(b)}
-                      className="px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors text-[11px]"
-                    >
-                      View Drawer
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {filteredBookings.map((b) => {
+                const dialNumber = (b.customerPhone || '').replace(/[^0-9+]/g, '')
+                return (
+                  <tr
+                    key={b.bookingId}
+                    onClick={() => onSelectBooking(b)}
+                    className="hover:bg-slate-50/80 cursor-pointer transition-colors"
+                  >
+                    <td className="py-3.5 px-4 font-mono font-semibold text-slate-900">
+                      {b.bookingId}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="font-semibold text-slate-900 font-inter-tight">{b.customerName}</div>
+                      <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
+                        <span className="font-mono">{b.customerPhone}</span>
+                        {dialNumber && (
+                          <a
+                            href={`tel:${dialNumber}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-100"
+                          >
+                            Call
+                          </a>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 font-medium text-slate-800 max-w-[220px]">
+                      <div className="truncate">{b.packageName}</div>
+                      {b.packageId && (
+                        <div className="font-mono text-[10px] text-slate-400 truncate">{b.packageId}</div>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="text-slate-800 font-medium">{b.travelDate}</div>
+                      <div className="text-slate-400 text-[11px]">
+                        {b.adults} adults{b.children ? `, ${b.children} kids` : ''} · {b.hotelType}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div
+                        className={`font-mono font-bold font-inter-tight ${
+                          b.totalPrice ? 'text-slate-900' : 'text-amber-700'
+                        }`}
+                      >
+                        {b.totalPrice ? `₹${b.totalPrice.toLocaleString('en-IN')}` : 'Quote needed'}
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] text-slate-500 font-medium">
+                          {b.paymentStatus === 'Fully Paid' || b.paymentStatus === 'Deposit Paid'
+                            ? 'Confirmed offline'
+                            : 'Quotation Only'}
+                        </span>
+                        {b.callStatus && b.callStatus !== 'Not Called' && (
+                          <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
+                            {b.callStatus}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
+                      <select
+                        value={b.status || 'Pending'}
+                        onChange={(e) =>
+                          onUpdateBookingStatus(
+                            b.bookingId,
+                            e.target.value as BookingSubmission['status']
+                          )
+                        }
+                        className="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1 outline-none focus:ring-1 focus:ring-slate-900"
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Acknowledged">Acknowledged</option>
+                        <option value="Will Contact Soon">Will Contact Soon</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Need Confirmation">Need Confirmation</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Voucher Issued">Voucher Issued</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onSelectBooking(b)
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition-colors text-[11px]"
+                      >
+                        Open Audit →
+                      </button>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
