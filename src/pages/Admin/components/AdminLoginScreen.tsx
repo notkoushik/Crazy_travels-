@@ -65,7 +65,7 @@ export function AdminLoginScreen({ onLoginSuccess, navigate, onToast, resetToken
   return (
     <div className="min-h-screen bg-[#072f2b] flex items-center justify-center p-4 relative overflow-hidden font-inter">
       <div className="absolute w-[600px] h-[600px] rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none -top-40 -left-40" />
-      <div className="absolute w-[500px] h-[500px] rounded-full bg-[#ef4934]/10 blur-[100px] pointer-events-none -bottom-20 -right-20" />
+      <div className="absolute w-[500px] h-[500px] rounded-full bg-emerald-500/10 blur-[100px] pointer-events-none -bottom-20 -right-20" />
       <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 relative z-10">
         <header className="bg-gradient-to-br from-[#072f2b] via-[#0b4941] to-[#05211e] p-7 text-white text-center">
           <img src="/IMG_1611.PNG" alt="Crazy Tours Travel" className="mx-auto mb-4 h-16 w-16 rounded-2xl object-cover ring-4 ring-white/10" />

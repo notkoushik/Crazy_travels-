@@ -924,15 +924,15 @@ export function PackageDetailPage({
                         onClick={() => setActiveCustomStopId(stop.id)}
                         className={`shrink-0 md:shrink flex items-center md:items-start gap-3 rounded-2xl border p-3 text-left transition-all ${
                           isCurrent
-                            ? 'border-[#ef4934] bg-[#ef4934] text-white shadow-md'
-                            : 'border-dashed border-[#ef4934]/60 bg-[#fff9f7] text-[#072f2b] hover:border-[#ef4934]'
+                            ? 'border-[#072f2b] bg-[#072f2b] text-white shadow-md'
+                            : 'border-dashed border-[#0b4941]/40 bg-[#f4f9f7] text-[#072f2b] hover:border-[#0b4941]'
                         }`}
                       >
                         <span
                           className={`grid size-8 shrink-0 place-items-center rounded-xl text-[11px] font-bold ${
                             isCurrent
-                              ? 'bg-white text-[#ef4934]'
-                              : 'bg-[#ef4934]/15 text-[#c25132]'
+                              ? 'bg-white text-[#072f2b]'
+                              : 'bg-[#e9f3ef] text-[#0b4941]'
                           }`}
                         >
                           +{idx + 1}
@@ -940,7 +940,7 @@ export function PackageDetailPage({
                         <div className="min-w-0">
                           <span
                             className={`block text-[10px] font-bold uppercase tracking-wider ${
-                              isCurrent ? 'text-white/90' : 'text-[#c25132]'
+                              isCurrent ? 'text-white/90' : 'text-[#0b4941]'
                             }`}
                           >
                             + Custom Stop {idx + 1}
@@ -956,10 +956,10 @@ export function PackageDetailPage({
 
                 {/* Center Detail Card (either Active Custom Stop OR Active Day 1..N) */}
                 {activeCustomStop ? (
-                  <article className="rounded-[24px] border border-[#ef4934]/35 bg-white p-6 sm:p-7 shadow-[0_10px_30px_rgba(7,47,43,0.06)] space-y-5">
+                  <article className="rounded-[24px] border border-[#0b4941]/25 bg-white p-6 sm:p-7 shadow-[0_10px_30px_rgba(7,47,43,0.06)] space-y-5">
                     <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#efe9de]">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef4934]/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#c25132]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9f3ef] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0b4941]">
                           + Custom Stop {activeCustomStopIndex + 1} · +{activeCustomStop.extraDays}D / +{activeCustomStop.extraNights}N
                         </span>
                         <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-medium text-[#072f2b]">
@@ -1028,7 +1028,7 @@ export function PackageDetailPage({
                       <button
                         type="button"
                         onClick={() => toggleCustomStop(activeCustomStop.id)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#ef4934]/12 px-4 py-2 text-xs font-bold text-[#c25132] hover:bg-[#ef4934] hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#e9f3ef] border border-[#0b4941]/15 px-4 py-2 text-xs font-bold text-[#0b4941] hover:bg-[#ef4934] hover:border-[#ef4934] hover:text-white transition-colors"
                       >
                         <Icon name="trash" size={14} />
                         <span>Remove {activeCustomStop.name}</span>
@@ -1039,7 +1039,7 @@ export function PackageDetailPage({
                   <article className="rounded-[24px] border border-[#e6dfd3] bg-white p-6 sm:p-7 shadow-[0_10px_30px_rgba(7,47,43,0.05)] space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#efe9de]">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef4934]/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#c25132]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9f3ef] border border-[#0b4941]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0b4941]">
                           Day {currentDayObj.day} of {packageItem.itinerary.length}
                         </span>
                         <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-medium text-[#072f2b]">
@@ -1156,7 +1156,7 @@ export function PackageDetailPage({
 
                         {currentDayObj.meals && (
                           <div className="rounded-2xl border border-[#e6dfd3] bg-white p-4 flex items-start gap-3">
-                            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ef4934]/12 text-[#c25132]">
+                            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#e9f3ef] text-[#0b4941]">
                               <Icon name="sparkle" size={17} />
                             </span>
                             <div>
@@ -1528,7 +1528,7 @@ export function PackageDetailPage({
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-[#072f2b]">{tier.name}</span>
                                     {meta.badge && (
-                                      <span className="rounded-full bg-[#ef4934]/10 px-2 py-0.5 text-[10px] font-bold text-[#c25132]">
+                                      <span className="rounded-full bg-[#e9f3ef] px-2 py-0.5 text-[10px] font-bold text-[#0b4941]">
                                         {meta.badge}
                                       </span>
                                     )}
@@ -1569,7 +1569,7 @@ export function PackageDetailPage({
                                 {tier.name}
                               </h3>
                               {meta.badge && (
-                                <span className="rounded-full bg-[#ef4934]/10 px-2 py-0.5 text-[10px] font-bold text-[#c25132]">
+                                <span className="rounded-full bg-[#e9f3ef] px-2 py-0.5 text-[10px] font-bold text-[#0b4941]">
                                   {meta.badge}
                                 </span>
                               )}

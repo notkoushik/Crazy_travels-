@@ -39,7 +39,7 @@ export function HotelComingSoonShowcase({
 
         {/* Right Copy */}
         <div className="p-6 sm:p-10 flex flex-col justify-center space-y-5 bg-white">
-          <div className="inline-flex self-start items-center gap-2 rounded-full border border-[#ef4934]/25 bg-[#ef4934]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#b83222]">
+          <div className="inline-flex self-start items-center gap-2 rounded-full border border-[#0b4941]/20 bg-[#e9f3ef] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0b4941]">
             <Icon name="hotel" size={14} />
             <span>Stays &amp; Hotels · Coming Soon</span>
           </div>

@@ -1093,8 +1093,8 @@ export function HomePage({
         <div className="section shell">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ef4934]/10 text-[#b33326] text-xs font-bold tracking-wider uppercase mb-2.5">
-                <Icon name="sparkle" size={12} />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e9f3ef] border border-[#0b4941]/15 text-[#0b4941] text-xs font-bold tracking-wider uppercase mb-2.5">
+                <Icon name="sparkle" size={12} className="text-[#0b4941]" />
                 <span>{headers.trending?.kicker || 'India, beautifully explored'}</span>
               </div>
               <h2 className="font-serif text-3xl md:text-4xl lg:text-[44px] text-[#072f2b] tracking-tight font-normal">

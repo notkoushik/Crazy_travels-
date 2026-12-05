@@ -664,7 +664,7 @@ export function StorefrontStudioPage({
                     onClick={() => handleSelectSpecialSlot(s.slot)}
                     className={`text-left p-3.5 rounded-xl border transition-all ${
                       isSelected
-                        ? 'border-[#ef4934] ring-2 ring-[#ef4934]/15 bg-[#ef4934]/5 shadow-xs'
+                        ? 'border-[#0b4941] ring-2 ring-[#0b4941]/15 bg-emerald-50/70 shadow-xs'
                         : 'border-slate-200 hover:border-slate-300 bg-white'
                     }`}
                   >

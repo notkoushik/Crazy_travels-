@@ -346,8 +346,8 @@ export function DestinationPage({
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="space-y-6 lg:col-span-7">
               <div className="space-y-3">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#ef4934]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#b83222]">
-                  <Icon name="pin" size={12} className="text-[#ef4934]" />
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#e9f3ef] border border-[#0b4941]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0b4941]">
+                  <Icon name="pin" size={12} className="text-[#0b4941]" />
                   <span>
                     About {destination.city} · {destination.state || destination.country || 'Himachal Pradesh'}
                   </span>

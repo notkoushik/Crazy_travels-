@@ -905,7 +905,7 @@ export function CategoryVideoReviews({
       <div className="rounded-[28px] border border-[#e6dfd3] bg-white p-6 sm:p-8 shadow-[0_14px_38px_rgba(7,39,77,0.06)]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#efe9de]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ef4934]/12 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#c25132]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9f3ef] border border-[#0b4941]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0b4941]">
               <Icon name="instagram" size={13} />
               <span>Real Guest Stories</span>
             </span>

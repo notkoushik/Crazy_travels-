@@ -206,7 +206,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
                               onClick={() => toggleDest(d)}
                               className={`p-3 rounded-xl border text-xs font-semibold text-left transition-all ${
                                 destinations.includes(d)
-                                  ? 'border-[#ef4934] bg-[#ef4934]/5 text-[#ef4934] shadow-xs'
+                                  ? 'border-[#0b4941] bg-[#eef6f3] text-[#0b4941] shadow-xs'
                                   : 'border-gray-200 text-gray-700 hover:border-gray-300'
                               }`}
                             >
@@ -283,7 +283,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
                               onClick={() => setDuration(d)}
                               className={`p-3 rounded-xl border text-xs font-semibold text-center transition-all ${
                                 duration === d
-                                  ? 'border-[#ef4934] bg-[#ef4934]/5 text-[#ef4934]'
+                                  ? 'border-[#0b4941] bg-[#eef6f3] text-[#0b4941]'
                                   : 'border-gray-200 text-gray-700'
                               }`}
                             >
@@ -384,7 +384,7 @@ export function CustomTripPage({ navigate, onToast, catalogDestinations, destina
                               onClick={() => setTransport(v)}
                               className={`p-3 rounded-xl border text-xs font-semibold text-center transition-all ${
                                 transport === v
-                                  ? 'border-[#ef4934] bg-[#ef4934]/5 text-[#ef4934]'
+                                  ? 'border-[#0b4941] bg-[#eef6f3] text-[#0b4941]'
                                   : 'border-gray-200 text-gray-600'
                               }`}
                             >

@@ -70,7 +70,7 @@ export function ContactPage() {
                   className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-3">
-                    <span className="w-8 h-8 rounded-lg bg-[#ef4934]/10 text-[#ef4934] flex items-center justify-center font-bold">
+                    <span className="w-8 h-8 rounded-lg bg-[#e9f3ef] text-[#0b4941] flex items-center justify-center font-bold">
                       <Icon name="pin" size={18} />
                     </span>
                     <h3 className="font-bold text-base text-gray-900">{loc.city}</h3>

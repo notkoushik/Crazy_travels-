@@ -66,7 +66,7 @@ export function CurrencyModal({
                   }}
                   className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all ${
                     currentCurrency === item.code
-                      ? 'border-[#ef4934] bg-[#ef4934]/5 shadow-sm'
+                      ? 'border-[#0b4941] bg-[#eef6f3] shadow-sm'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >

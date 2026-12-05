@@ -570,7 +570,7 @@ export function TripRequestPage({
                         aria-pressed={selectedSeason === 'season'}
                         className={`rounded-2xl border p-3.5 text-left transition-all ${
                           selectedSeason === 'season'
-                            ? 'border-[#ef4934] bg-[#fff5f3] ring-2 ring-[#ef4934]/15'
+                            ? 'border-[#072f2b] bg-[#eef6f3] ring-2 ring-[#072f2b]/15'
                             : 'border-[#dfe5df] bg-white hover:border-[#b9c8c0]'
                         }`}
                       >
